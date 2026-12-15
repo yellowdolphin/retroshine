@@ -1,0 +1,43 @@
+[project]
+name = "RetroShine"
+version = "0.0.0"
+description = "GUI application for autolevels image processing"
+authors = [
+    { name = "Marius Wanko", email = "contact@retroshine.eu" }
+]
+dependencies = [
+    "PyQt6==6.9.1",
+    "autolevels==1.2.1",
+    "pillow==11.3.0",
+    "pyinstaller==6.14.2",
+    "onnxruntime==1.22",
+]
+requires-python = ">=3.12"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[project.scripts]
+retroshine = "retroshine.main:main"
+
+[tool.ruff]
+select = ["E", "F", "I", "N"]
+line-length = 100
+
+# Add this section to specify the source directory
+[tool.hatch.build.targets.wheel]
+packages = ["src/retroshine"]
+
+# Run uvx pip-licenses --python .venv/bin/python --without-license-paths to update NOTICE.txt
+[tool.pip-licenses]
+format = "plain-vertical"
+with-license-file = true
+without-license-paths = true
+with-urls = true
+without-version = true
+output-file = "NOTICE.txt"
+ignore-packages = ["RetroShine"]

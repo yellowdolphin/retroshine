@@ -1,0 +1,87 @@
+from PyQt6.QtWidgets import (
+    QMainWindow,
+    QWidget,
+    QHBoxLayout,
+    QSplitter,
+    QStatusBar,
+)
+from PyQt6.QtCore import Qt, pyqtSlot
+from PyQt6.QtGui import QIcon
+from retroshine.gui.file_management_panel import FileManagementPanel
+from retroshine.gui.preview_widget import PreviewWidget
+from retroshine.gui.control_panel import ControlPanel
+from retroshine.utils.packaging import resource_path
+
+class MainWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("RetroShine")
+        icon_path = resource_path('_internal/icons/icon128.png')
+        self.setWindowIcon(QIcon(str(icon_path)))  # On GNOME there are no title bar icons
+        self.setMinimumSize(1170, 580)
+        self.resize(1366, 700)  # Set the initial size
+
+        # Create splitter for resizable panels
+        splitter = QSplitter(Qt.Orientation.Horizontal)
+        splitter.setHandleWidth(13)  # default is 4
+
+        # Create central widget
+        central_widget = QWidget()
+        self.setCentralWidget(central_widget)
+        main_layout = QHBoxLayout(central_widget)
+        main_layout.setContentsMargins(0, 0, 0, 0)  # left, top, right, bottom
+
+        # Create file management panel (left)
+        self.file_panel = FileManagementPanel()
+        splitter.addWidget(self.file_panel)
+
+        # Create preview panel (center)
+        self.preview = PreviewWidget()
+        splitter.addWidget(self.preview)
+
+        # Create control panel (right)
+        self.control_panel = ControlPanel()
+        splitter.addWidget(self.control_panel)
+
+        # Set initial sizes for the panels (proportionally)
+        splitter.setSizes([320, 640, 200])
+
+        # Set stretch factors to keep control panel's width
+        splitter.setStretchFactor(0, 1)  # internally normalized to 0 or 1
+        splitter.setStretchFactor(1, 1)
+        splitter.setStretchFactor(2, 0)
+
+        # Add splitter to main layout
+        main_layout.addWidget(splitter)
+
+        # Create status bar
+        self.statusBar = QStatusBar()
+        self.setStatusBar(self.statusBar)
+        self.statusBar.showMessage("Ready")
+
+        # Connect signals
+        self.file_panel.input_file_selected.connect(self.preview.update_preview)
+        self.file_panel.output_file_selected.connect(self.preview.update_preview)
+        self.control_panel.parameters_changed.connect(self.preview.update_parameters)
+        self.control_panel.model_changed.connect(self.preview.load_model)
+
+        # Connect the status update signals
+        self.preview.status_updated.connect(self.update_status)
+        self.file_panel.status_updated.connect(self.update_status)
+
+        print("Signal connection complete.")
+
+        # Initialize current_parameters
+        self.control_panel._on_parameters_changed()
+
+        # Load default model
+        self.preview.load_model(self.control_panel.model_combo.currentData())
+
+    @pyqtSlot(str)
+    def update_status(self, message):
+        """Update the status bar with the given message."""
+        self.statusBar.showMessage(message)
+
+    def closeEvent(self, event):
+        """Clean up resources before closing."""
+        super().closeEvent(event)
