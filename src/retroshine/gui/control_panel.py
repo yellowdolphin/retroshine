@@ -228,7 +228,7 @@ class ControlPanel(QWidget):
 
         mode_label = QLabel("Mode:")
         self.mode_combo = QComboBox()
-        self.mode_combo.addItems(["smooth", "smoother", "hist", "perceptive"])
+        self.mode_combo.addItems(["smooth", "smoother", "histogram", "perceptive"])
         self.mode_combo.setCurrentText("smooth")
         self.mode_combo.currentTextChanged.connect(self._on_parameters_changed)
 
@@ -447,27 +447,11 @@ class ControlPanel(QWidget):
         self.model_combo.setCurrentText(DEFAULT_MODEL)
         self.automatic_curve_correction.setChecked(True)
 
-        # Clear preview files
-        self._clear_preview_files()
-
         # Update parameters
         self._on_parameters_changed()
 
-    def _clear_preview_files(self):
-        """Delete all preview files when parameters change."""
-        temp_dir = Path(Path.home()) / ".cache" / "retroshine_preview"
-        if temp_dir.exists():
-            for file in temp_dir.glob("*"):
-                try:
-                    file.unlink()
-                except Exception as e:
-                    print(f"Could not delete preview file {file}: {e}")
-
     def _on_parameters_changed(self, *args, **kwargs):
         """Update parameters when any control changes."""
-        # Clear preview files first
-        self._clear_preview_files()
-
         # Update parameters
         params = {}
 
@@ -479,6 +463,8 @@ class ControlPanel(QWidget):
 
         # Mode
         params["mode"] = self.mode_combo.currentText()
+        if params["mode"] == "histogram":
+            params["mode"] = "hist"
 
         # Gamma
         gamma = self.gamma_spin.value()
@@ -541,7 +527,7 @@ class ControlPanel(QWidget):
         file_path, _ = QFileDialog.getOpenFileName(
             self,
             "Select ICC Profile",
-            str(Path.home()),
+            self.icc_path.text() or "",
             "ICC Profiles (*.icc *.icm *.ICC *.ICM)"
         )
         if file_path:
@@ -561,7 +547,7 @@ class ControlPanel(QWidget):
         QMessageBox.information(self, "Black/White Point Sampling Mode",
                                 'When black and white points are simply calculated as minimum '
                                 '(maximum) pixel values, the result is strongly affected by '
-                                'noise, sharpening, and compression artifacts. To mitigate '
+                                'noise, sharpening, and compression artifacts. To avoid '
                                 'this, select one of the following methods:'
                                 '<dl><dt><b>smooth</b></dt><dd style="margin-bottom: 12px;">'
                                 'Takes the pixel min/max values from a copy of the image '
@@ -569,11 +555,10 @@ class ControlPanel(QWidget):
                                 'noise/sharpen effects.</dd>'
                                 '<dt><b>smoother</b></dt><dd style="margin-bottom: 12px;">'
                                 'Does the same with a 5x5 envelope.</dd>'
-                                '<dt><b>hist</b></dt><dd style="margin-bottom: 12px;">'
-                                'Calculates the values at which a certain '
-                                'fraction of pixels is darker '
+                                '<dt><b>histogram</b></dt><dd style="margin-bottom: 12px;">'
+                                'Allows a certain fraction of pixels (clipping threshold) to be darker '
                                 '(brighter) than the black (white) point, respectively. '
-                                'The fractions can be set on the "Levels" tab (Clip Settings). </dd>'
+                                'The clipping thresholds can be set on the "Levels" tab (Clip Settings). </dd>'
                                 '<dt><b>perceptive</b></dt><dd style="margin-bottom: 12px;">'
                                 'Does the same with a weighted histogram, '
                                 'which is slower but can improve the blackpoint of '

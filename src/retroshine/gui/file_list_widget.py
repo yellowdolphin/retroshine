@@ -32,7 +32,7 @@ class FileListWidget(QWidget):
             self,
             "Select Images",
             "",
-            "Images (*.png *.jpg *.jpeg *.tiff *.bmp)"
+            "Images (*.png *.jpg *.jpeg *.tiff *.webp *.bmp)"
         )
         for file in files:
             self.list_widget.addItem(file)

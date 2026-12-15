@@ -26,7 +26,7 @@ Clone this repository:
 
 Create a virtual environment with all dependencies:
 
-    uv sync --python 3.12
+    uv sync --python 3.13
 
 Activate the virtual environment (**Linux**):
 

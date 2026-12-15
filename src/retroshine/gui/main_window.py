@@ -69,7 +69,23 @@ class MainWindow(QMainWindow):
         self.preview.status_updated.connect(self.update_status)
         self.file_panel.status_updated.connect(self.update_status)
 
+        # Connect the progress bar to signals from the callback
+        self.file_panel.progress_bar_updated.connect(self.file_panel.progress_bar.setValue)
+
         print("Signal connection complete.")
+
+        # Don't use tempfile.gettempdir(): causes access violation in snaps
+        # Use tempfile.mkdtemp(prefix="retroshine_cache_") instead
+
+        # Test ways to convert fuse paths
+        #print("Environment variables:")
+        #import os
+        #for key, value in os.environ.items():
+        #    if not ('/user/' in value or f'{os.environ['USER']}' in value):
+        #        continue
+        #    print(f"{key:<20}: {value}")
+        #print("realpath:", os.path.realpath(__file__))
+
 
         # Initialize current_parameters
         self.control_panel._on_parameters_changed()
@@ -84,4 +100,6 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event):
         """Clean up resources before closing."""
+        self.preview._cleanup_temp_dir()
         super().closeEvent(event)
+        event.accept()

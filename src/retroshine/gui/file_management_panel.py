@@ -19,10 +19,25 @@ from retroshine.utils.autolevels_wrapper import process_image
 from retroshine.utils.async_processor import AsyncProcessor
 
 
+def get_ui_path(path):
+    # TODO: remove this once xdg-desktop-portal 1.19 is out
+    if not str(path).startswith("/run/user/"):
+        return path
+
+    s = str(path) if isinstance(path, Path) else path
+    s = '/'.join(s.split('/')[6:])
+    home_path = os.getenv("SNAP_REAL_HOME")
+    if home_path:
+        s = home_path + "/" + s
+
+    return Path(s) if isinstance(path, Path) else s
+
+
 class FileManagementPanel(QWidget):
     input_file_selected = pyqtSignal(str)  # absolute path
     output_file_selected = pyqtSignal(tuple)  # (absolute_path, exists_bool)
     status_updated = pyqtSignal(str)  # Status update for the main window status bar
+    progress_bar_updated = pyqtSignal(int)  # Progress bar value update
 
     def __init__(self):
         super().__init__()
@@ -38,6 +53,7 @@ class FileManagementPanel(QWidget):
         self.folder_path = QLineEdit()
         self.folder_path.setPlaceholderText("Select input folder...")
         self.folder_path.textChanged.connect(self._update_file_lists)
+        self.folder_path_portal = ""  # folder_path: realpath
 
         browse_folder_button = QPushButton("Browse...")
         browse_folder_button.clicked.connect(self._browse_folder)
@@ -63,6 +79,7 @@ class FileManagementPanel(QWidget):
         self.output_dir = QLineEdit()
         self.output_dir.setPlaceholderText("Output directory (optional)...")
         self.output_dir.textChanged.connect(self._update_file_lists)
+        self.output_dir_portal = ""  # output_dir: realpath
 
         browse_output_button = QPushButton("Browse...")
         browse_output_button.clicked.connect(self._browse_output_dir)
@@ -126,27 +143,32 @@ class FileManagementPanel(QWidget):
         # Tracking variables for batch processing
         self.total_files = 0
         self.completed_files = 0
+        self.files_with_errors = 0
         self.current_parameters = {}
 
     def _browse_folder(self):
-        # QDir.homePath() does not return home/user inside snap
-        # Use os.getenv("SNAP_REAL_HOME") or QDir.homePath()
-        folder_path = QFileDialog.getExistingDirectory(
+        # print(f'trying to open QFileDialog.getExistingDirectory with dir="{self.folder_path_portal}"...')
+        s = QFileDialog.getExistingDirectory(
             self,
             "Select Input Folder",
-            self.folder_path.text() or os.getenv('SNAP_REAL_HOME') or QDir.homePath()
+            self.folder_path_portal or os.getenv('SNAP_REAL_HOME') or QDir.homePath()
         )
-        if folder_path:
-            self.folder_path.setText(folder_path)
+        # print("return value:", s)
+        self.folder_path_portal = s
+        self.folder_path_ui = get_ui_path(self.folder_path_portal)  # make transparent once xdg-desktop-portal 1.19 is out
+        self.folder_path.setText(self.folder_path_ui)
 
     def _browse_output_dir(self):
-        dir_path = QFileDialog.getExistingDirectory(
+        dir = self.output_dir_portal or self.folder_path_portal or os.getenv('SNAP_REAL_HOME') or QDir.homePath()
+        # print(f"opening QFileDialog.getExistingDirectory with dir={dir}")
+        self.output_dir_portal = QFileDialog.getExistingDirectory(
             self,
             "Select Output Directory",
-            self.output_dir.text() or self.folder_path.text() or os.getenv('SNAP_REAL_HOME') or QDir.homePath()
+            dir
         )
-        if dir_path:
-            self.output_dir.setText(dir_path)
+        # print("return value:", self.output_dir_portal)
+        self.output_dir_ui = get_ui_path(self.output_dir_portal)  # make transparent once xdg-desktop-portal 1.19 is out
+        self.output_dir.setText(self.output_dir_ui)
 
     def _update_file_lists(self):
         # Remember current selection by filename rather than index
@@ -159,7 +181,7 @@ class FileManagementPanel(QWidget):
         self.output_list.clear()
 
         # Get input folder and filter
-        folder = self.folder_path.text()
+        folder = self.folder_path_portal
         if not folder:
             return
 
@@ -171,7 +193,7 @@ class FileManagementPanel(QWidget):
         pattern = self.file_filter.text() or "*.jpg"
 
         # Get output directory (use input directory if not specified)
-        output_dir = Path(self.output_dir.text()) if self.output_dir.text() else folder_path
+        output_dir = Path(self.output_dir_portal) if self.output_dir_portal else folder_path
 
         # Get custom suffix if provided
         custom_suffix = self.output_suffix.text()
@@ -234,7 +256,7 @@ class FileManagementPanel(QWidget):
 
             # Emit the signal for the selected input file
             self.input_file_selected.emit(
-                str(Path(self.folder_path.text()) / current.text())
+                str(Path(self.folder_path_portal) / current.text())
             )
 
     def _on_output_file_selected(self, current, previous):
@@ -270,7 +292,7 @@ class FileManagementPanel(QWidget):
             self,
             "Write Output Files",
             (f"Process {self.output_list.count()} images with current settings?\n"
-             f"Outputs will be written to \n{self.output_dir.text() or 'original folder'}."),
+             f"Outputs will be written to \n{self.output_dir_portal or 'original folder'}."),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
         )
 
@@ -278,7 +300,7 @@ class FileManagementPanel(QWidget):
             return
 
         # Get folder path
-        folder_path = self.folder_path.text()
+        folder_path = self.folder_path_portal
         if not folder_path:
             QMessageBox.warning(self, "Error", "Please select an input folder")
             return
@@ -286,6 +308,7 @@ class FileManagementPanel(QWidget):
         # Reset progress tracking
         self.total_files = self.output_list.count()
         self.completed_files = 0
+        self.files_with_errors = 0
 
         # Show and reset progress bar
         self.progress_bar.setVisible(True)
@@ -333,7 +356,7 @@ class FileManagementPanel(QWidget):
                 input_paths,
                 folder_path,
                 self.current_parameters,
-                output_folder=self.output_dir.text(),
+                output_folder=self.output_dir_portal,
                 output_suffix=self.output_suffix.text(),
                 callback=self._on_batch_processing_complete
             )
@@ -353,7 +376,7 @@ class FileManagementPanel(QWidget):
                     input_path,
                     folder_path,
                     self.current_parameters,
-                    output_folder=self.output_dir.text(),
+                    output_folder=self.output_dir_portal,
                     output_suffix=self.output_suffix.text()
                 )
 
@@ -362,7 +385,7 @@ class FileManagementPanel(QWidget):
         self.completed_files += 1
 
         # Update progress bar
-        self.progress_bar.setValue(self.completed_files)
+        self.progress_bar_updated.emit(self.completed_files)
 
         # Update status
         status = f"Processed {self.completed_files}/{self.total_files}: "
@@ -370,6 +393,7 @@ class FileManagementPanel(QWidget):
             status += f"{input_path} - Success"
         else:
             status += f"{input_path} - Failed: {message}"
+            self.files_with_errors += 1
 
         self.status_updated.emit(status)
 
@@ -377,8 +401,8 @@ class FileManagementPanel(QWidget):
         for i in range(self.output_list.count()):
             item = self.output_list.item(i)
             output_path = item.data(Qt.ItemDataRole.UserRole)
-            input_list_path = self.input_list.item(i).text()
-            if input_list_path == input_path:
+            input_list_file_name = self.input_list.item(i).text()
+            if input_list_file_name == Path(input_path).name:
                 if Path(output_path).exists():
                     item_text = f"[✓] {output_path}"
                 else:
@@ -389,8 +413,12 @@ class FileManagementPanel(QWidget):
         # Check if all files are processed
         if self.completed_files >= self.total_files:
             self.write_button.setEnabled(True)
-            self.status_updated.emit("Batch processing complete. "
-                                     f"{self.completed_files} files processed.")
+            status_message = f"Batch processing complete. {self.completed_files} files processed"
+            if self.files_with_errors > 0:
+                status_message += f", {self.files_with_errors} with errors."
+            else:
+                status_message += "."
+            self.status_updated.emit(status_message)
 
             # Hide progress bar when processing is complete
             self.progress_bar.setVisible(False)
@@ -404,7 +432,7 @@ class FileManagementPanel(QWidget):
     def get_processing_parameters(self) -> dict:
         """Get parameters needed for autolevels processing."""
         return {
-            "folder": self.folder_path.text(),
+            "folder": self.folder_path_portal,
             "files": self.file_filter.text() or "*.jpeg",
-            "output_dir": self.output_dir.text()
+            "output_dir": self.output_dir_portal
         }

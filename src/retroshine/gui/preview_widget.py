@@ -88,10 +88,12 @@ class PreviewWidget(QWidget):
         self.current_file = None
         self.current_parameters = {}
         self.model = ModelWrapper()
-        self.temp_dir = Path(tempfile.gettempdir()) / "retroshine_preview"
+        self.temp_dir = Path(tempfile.mkdtemp(prefix="retroshine_cache_"))
+        print(f"Preview images will be cached in {self.temp_dir}")
 
         # Clean up any existing preview files from previous sessions
-        self._cleanup_temp_dir()
+        #self._cleanup_temp_dir()
+        # Not necessary, is called when setting model and mode params below.
 
         # Create cache for currently displayed preview image
         self.cached_pixmap = None
@@ -146,7 +148,7 @@ class PreviewWidget(QWidget):
                 if output_idx is not None:
                     input_item = file_panel.input_list.item(output_idx)
                     if input_item:
-                        input_path = str(Path(file_panel.folder_path.text()) / input_item.text())
+                        input_path = str(Path(file_panel.folder_path_portal) / input_item.text())
                         self._show_image(input_path)
             else:
                 # We already have an input file selected
@@ -168,7 +170,7 @@ class PreviewWidget(QWidget):
                 input_path = self.current_file
                 for i in range(file_panel.input_list.count()):
                     item = file_panel.input_list.item(i)
-                    if str(Path(file_panel.folder_path.text()) / item.text()) == input_path:
+                    if str(Path(file_panel.folder_path_portal) / item.text()) == input_path:
                         output_item = file_panel.output_list.item(i)
                         if output_item:
                             output_path = output_item.data(Qt.ItemDataRole.UserRole)
@@ -195,7 +197,7 @@ class PreviewWidget(QWidget):
                 input_path = self.current_file
                 for i in range(file_panel.input_list.count()):
                     item = file_panel.input_list.item(i)
-                    if str(Path(file_panel.folder_path.text()) / item.text()) == input_path:
+                    if str(Path(file_panel.folder_path_portal) / item.text()) == input_path:
                         output_item = file_panel.output_list.item(i)
                         if output_item:
                             output_path = output_item.data(Qt.ItemDataRole.UserRole)
@@ -221,6 +223,8 @@ class PreviewWidget(QWidget):
                         print(f"Could not delete preview file {file_path}: {e}")
         except Exception as e:
             print(f"Error cleaning up temporary directory: {e}")
+        print("Preview images purged.")
+
 
     def _get_preview_path(self, output_path: str) -> Path:
         """Generate preview path from output path.
@@ -282,7 +286,7 @@ class PreviewWidget(QWidget):
                 # Find the index of this input file
                 for i in range(file_panel.input_list.count()):
                     item = file_panel.input_list.item(i)
-                    if str(Path(file_panel.folder_path.text()) / item.text()) == input_path:
+                    if str(Path(file_panel.folder_path_portal) / item.text()) == input_path:
                         # Select the corresponding output file without triggering signals
                         file_panel.output_list.blockSignals(True)
                         file_panel.output_list.setCurrentRow(i)
@@ -364,7 +368,7 @@ class PreviewWidget(QWidget):
         self.preview_processor.process_preview(
             process_image,
             input_path,
-            file_panel.folder_path.text(),
+            file_panel.folder_path_portal,
             current_params_copy,
             output_folder=str(self.temp_dir),
             output_suffix='_al.jpg',
@@ -402,7 +406,7 @@ class PreviewWidget(QWidget):
                 self._show_processing(output_path)
                 return
 
-        # Rest of the handler remains the same...
+        # Get file panel to identify currently selected file
         file_panel = self._find_file_panel()
         if not file_panel:
             print("Error: Could not access file management panel for output_files_list")
@@ -443,7 +447,7 @@ class PreviewWidget(QWidget):
             # We have an input file selected
             for i in range(file_panel.input_list.count()):
                 item = file_panel.input_list.item(i)
-                if str(Path(file_panel.folder_path.text()) / item.text()) == self.current_file:
+                if str(Path(file_panel.folder_path_portal) / item.text()) == self.current_file:
                     current_input_path = item.text()
                     break
 
@@ -463,9 +467,9 @@ class PreviewWidget(QWidget):
                     else:
                         self.status_updated.emit(f"Preview generated for: {output_path}")
                 else:
+                    # Why success and message "Processing complete" but preview file does not exist?
                     print(f"Warning: Preview file does not exist at {preview_path}")
-            # else:
-            #     print(f"Not in preview mode (current mode: {self.current_view_mode})")
+                    self.status_updated.emit(f"Processing failed, no preview for {input_path}.")
 
         # Update status if this is for our current file
         if current_input_path == input_path:
@@ -537,7 +541,7 @@ class PreviewWidget(QWidget):
             current_input_path = Path(self.current_file).name
             for i in range(file_panel.input_list.count()):
                 item = file_panel.input_list.item(i)
-                if str(Path(file_panel.folder_path.text()) / item.text()) == self.current_file:
+                if str(Path(file_panel.folder_path_portal) / item.text()) == self.current_file:
                     current_input_path = item.text()
                     break
 
@@ -617,7 +621,7 @@ class PreviewWidget(QWidget):
                     input_path = self.current_file
                     for i in range(file_panel.input_list.count()):
                         item = file_panel.input_list.item(i)
-                        if str(Path(file_panel.folder_path.text()) / item.text()) == input_path:
+                        if str(Path(file_panel.folder_path_portal) / item.text()) == input_path:
                             output_item = file_panel.output_list.item(i)
                             if output_item:
                                 output_path = output_item.data(Qt.ItemDataRole.UserRole)

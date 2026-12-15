@@ -74,45 +74,43 @@ class AnimatedToggle(QCheckBox):
         contRect = self.contentsRect()
         handleRadius = round(0.16 * contRect.height())
 
-        p = QPainter(self)
-        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        with QPainter(self) as p:
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
 
-        p.setPen(self._transparent_pen)
-        barRect = QRectF(
-            0, 0,
-            contRect.width() + 0.6 * handleRadius, 0.40 * contRect.height()
-        )
-        barRect.moveCenter(QPointF(contRect.center()))
-        rounding = barRect.height() / 2
+            p.setPen(self._transparent_pen)
+            barRect = QRectF(
+                0, 0,
+                contRect.width() + 0.6 * handleRadius, 0.40 * contRect.height()
+            )
+            barRect.moveCenter(QPointF(contRect.center()))
+            rounding = barRect.height() / 2
 
-        # the handle will move along this line
-        trailLength = contRect.width() - 2 * handleRadius
+            # the handle will move along this line
+            trailLength = contRect.width() - 2 * handleRadius
 
-        xPos = contRect.x() + 0.9 * handleRadius + trailLength * self._handle_position
+            xPos = contRect.x() + 0.9 * handleRadius + trailLength * self._handle_position
 
-        if self.pulse_anim.state() == QPropertyAnimation.State.Running:
-            p.setBrush(
-                self._pulse_checked_animation if
-                self.isChecked() else self._pulse_unchecked_animation)
-            p.drawEllipse(QPointF(xPos, barRect.center().y()),
-                          self._pulse_radius, self._pulse_radius)
+            if self.pulse_anim.state() == QPropertyAnimation.State.Running:
+                p.setBrush(
+                    self._pulse_checked_animation if
+                    self.isChecked() else self._pulse_unchecked_animation)
+                p.drawEllipse(QPointF(xPos, barRect.center().y()),
+                            self._pulse_radius, self._pulse_radius)
 
-        if self.isChecked():
-            p.setBrush(self._bar_checked_brush)
-            p.drawRoundedRect(barRect, rounding, rounding)
-            p.setBrush(self._handle_checked_brush)
+            if self.isChecked():
+                p.setBrush(self._bar_checked_brush)
+                p.drawRoundedRect(barRect, rounding, rounding)
+                p.setBrush(self._handle_checked_brush)
 
-        else:
-            p.setBrush(self._bar_brush)
-            p.drawRoundedRect(barRect, rounding, rounding)
-            p.setPen(self._light_grey_pen)
-            p.setBrush(self._handle_brush)
+            else:
+                p.setBrush(self._bar_brush)
+                p.drawRoundedRect(barRect, rounding, rounding)
+                p.setPen(self._light_grey_pen)
+                p.setBrush(self._handle_brush)
 
-        p.drawEllipse(
-            QPointF(xPos, barRect.center().y()),
-            handleRadius, handleRadius)
-
-        p.end()
+            p.drawEllipse(
+                QPointF(xPos, barRect.center().y()),
+                handleRadius, handleRadius)
 
     @pyqtProperty(float)
     def handle_position(self):
