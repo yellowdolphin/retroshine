@@ -120,8 +120,8 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event):
         """Clean up resources before closing."""
+        self.preview.exported_curves.unlink(missing_ok=True)
         self.preview._cleanup_temp_dir(rmdir=True)
-        self.control_panel.exported_curves.unlink(missing_ok=True)
 
         super().closeEvent(event)
         event.accept()

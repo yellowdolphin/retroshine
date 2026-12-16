@@ -1,3 +1,4 @@
+import os
 import autolevels as al
 import gettext
 from retroshine.utils.packaging import resource_path
@@ -105,6 +106,8 @@ def process_image(input_path: str, input_folder: str, parameters: dict,
         cmd.append(input_path)
 
     try:
+        os.chdir(output_folder)  # export curves in temp_dir
+
         # print(f'  calling autolevels {" ".join(cmd)}')
         error = al.main(callback=callback, loaded_model=loaded_model, argv=cmd)
         return (False, error) if error else (True, _("AutoLevels processing complete"))

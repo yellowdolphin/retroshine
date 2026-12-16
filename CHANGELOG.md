@@ -1,4 +1,9 @@
 # Changelog
+### v1.2.2
+Release date: 2025-12-10
+- Based on Python 3.13.9, autolevels 1.3.4
+- Fix: run autolevels/export curves in temp_dir
+
 ### v1.2.1
 Release date: 2025-12-09
 - Based on Python 3.13.9, autolevels 1.3.4

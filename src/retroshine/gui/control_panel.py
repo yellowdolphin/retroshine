@@ -99,8 +99,6 @@ class ControlPanel(QWidget):
         model_layout.addLayout(automatic_curve_correction_layout)
 
         # Define curves cache
-        self.exported_curves = Path('.autolevels_exported_curves.h5')
-        self.exported_curves.touch(exist_ok=True)
         self.curves_cache = {}
 
         # Add curve plot using pyqtgraph

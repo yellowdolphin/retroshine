@@ -10,7 +10,6 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
     QLabel,
     QScrollArea,
-    QApplication,
     QHBoxLayout,
     QPushButton,
     QButtonGroup,
@@ -106,6 +105,7 @@ class PreviewWidget(QWidget):
         self.model = ModelWrapper()
         self.temp_dir = Path(tempfile.mkdtemp(prefix="retroshine_cache_"))
         print(f"Preview images will be cached in {self.temp_dir}")
+        self.exported_curves = self.temp_dir / '.autolevels_exported_curves.h5'
 
         # Create cache for currently displayed preview image
         self.cached_pixmap = None
@@ -148,7 +148,8 @@ class PreviewWidget(QWidget):
             return
 
         file_panel = self._find_file_panel()
-        if not file_panel:
+        control_panel = self._find_control_panel()
+        if not (file_panel and control_panel):
             return
 
         if self.current_view_mode == "input":
@@ -170,7 +171,6 @@ class PreviewWidget(QWidget):
                 input_path = self.current_file
 
             # Show input image, clear curves, plot histogram
-            control_panel = self._find_control_panel()
             curve_plot = control_panel.curve_plot
             for plot_data_item in curve_plot[3:6]:
                 plot_data_item.setData([])
@@ -205,11 +205,9 @@ class PreviewWidget(QWidget):
                 output_path = output_item.data(Qt.ItemDataRole.UserRole)
                 preview_path = self._get_preview_path(output_path)
 
-            control_panel = self._find_control_panel()
             if preview_path.exists() and str(preview_path) in control_panel.curves_cache:
                 # Show cached preview, curves, histograms for preview image
                 self._show_image(str(preview_path))
-                control_panel = self._find_control_panel()
                 curve_plot = control_panel.curve_plot
                 curves = control_panel.curves_cache[str(preview_path)]
                 for plot_data_item, idx in zip(curve_plot[:3], (2, 0, 1)):
@@ -218,6 +216,7 @@ class PreviewWidget(QWidget):
                     plot_data_item.setData(curve)
             else:
                 # Generate preview
+                self.exported_curves.touch(exist_ok=True)
                 self._show_processing(output_path)
 
         elif self.current_view_mode == "output":
@@ -239,7 +238,6 @@ class PreviewWidget(QWidget):
                 output_path = output_item.data(Qt.ItemDataRole.UserRole)
 
             # Show output image, clear curves, plot histogram
-            control_panel = self._find_control_panel()
             curve_plot = control_panel.curve_plot
             for plot_data_item in curve_plot[3:6]:
                 plot_data_item.setData([])
@@ -270,7 +268,7 @@ class PreviewWidget(QWidget):
                         print(f"Could not delete preview file {file_path}: {e}")
         except Exception as e:
             print(f"Error cleaning up temporary directory: {e}")
-        print("Preview images purged.")
+        # print("Preview images purged.")
 
         if rmdir:
             try:
@@ -414,7 +412,10 @@ class PreviewWidget(QWidget):
             Qt.TransformationMode.SmoothTransformation
         )
 
-        self._calculate_histogram(scaled_pixmap)
+        if scaled_pixmap.width() * scaled_pixmap.height() < pixmap.width() * pixmap.height():
+            self._calculate_histogram(scaled_pixmap)
+        else:
+            self._calculate_histogram(pixmap)
         self.image_display.setPixmap(scaled_pixmap)
         self.status_updated.emit(_("Showing {filename}").format(filename=path))
 
@@ -441,7 +442,7 @@ class PreviewWidget(QWidget):
 
         image = image.bits()
         image.setsize(width * height * 4)  # make the sip.voidptr behave as a bytes-like object
-        image = np.frombuffer(image, np.uint8).copy().reshape(height, width, 4)[..., :3]
+        image = np.frombuffer(bytes(image), np.uint8).copy().reshape(height, width, 4)[..., :3]
 
         try:
             histograms = np.array(Image.fromarray(image).histogram()).reshape(3, 256)
@@ -596,7 +597,7 @@ class PreviewWidget(QWidget):
             gamma = 1 / np.array([gamma_r, gamma_g, gamma_b], dtype=np.float32)[:, None]
             if control_panel.automatic_curve_correction.isChecked():
                 # Update with last AutoLevels curves
-                with h5py.File(str(control_panel.exported_curves), 'r') as hdf_file:
+                with h5py.File(str(self.exported_curves), 'r') as hdf_file:
                     curves = np.array(hdf_file['001'])[-3:]
                 # Exported curves from autolevels are missing gamma correction
                 curves = np.power(curves, gamma)
@@ -644,34 +645,36 @@ class PreviewWidget(QWidget):
     def _find_file_panel(self):
         """Find the FileManagementPanel instance in the application."""
         # Try to get the main window from active window
-        main_window = QApplication.activeWindow()
-
-        # If that fails, try to find it by traversing the widget hierarchy
-        if not main_window or not hasattr(main_window, 'file_panel'):
-            # Walk up the parent chain to find the main window
-            parent = self.parent()
-            while parent:
-                if hasattr(parent, 'file_panel'):
-                    return parent.file_panel
-                parent = parent.parent()
+        main_window = self.window()
 
         # If we got a valid main window with file_panel, return it
         if main_window and hasattr(main_window, 'file_panel'):
             return main_window.file_panel
 
-        return None
+        # Might be obsolete: Walk up the parent chain to find the main window
+        if not main_window:
+            print("DEBUG: no self.window, searching file_panel in parents")
+        else:
+            print("DEBUG: self.window has no file_panel")
+        parent = self.parent()
+        while parent:
+            if hasattr(parent, 'file_panel'):
+                return parent.file_panel
+            parent = parent.parent()
 
     def _find_control_panel(self):
         """Find the ControlPanel instance in the application."""
-        # Try to get the main window from active window
-        main_window = QApplication.activeWindow()
+        main_window = self.window()
 
         # If we got a valid main window with control_panel, return it
         if main_window and hasattr(main_window, 'control_panel'):
             return main_window.control_panel
 
-        # Walk up the parent chain to find the main window
-        print("DEBUG: no activeWindow with control_panel")
+        # Might be obsolete: Walk up the parent chain to find the main window
+        if not main_window:
+            print("DEBUG: no self.window, searching control_panel in parents")
+        else:
+            print("DEBUG: self.window has no control_panel")
         parent = self.parent()
         while parent:
             if hasattr(parent, 'control_panel'):
