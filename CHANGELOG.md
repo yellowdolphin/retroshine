@@ -1,4 +1,12 @@
 # Changelog
+### v1.2.3
+Release date: 2025-12-19
+- Based on Python 3.13.9, autolevels 1.3.4 (7915ade)
+- Keep current value when QFileDialog is cancelled
+- Fix: missing .autolevels_exported_curves
+- Fix: cached curves plotted in wrong order
+- Fix: always append missing extension
+
 ### v1.2.2
 Release date: 2025-12-10
 - Based on Python 3.13.9, autolevels 1.3.4

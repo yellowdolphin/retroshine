@@ -32,18 +32,32 @@ translation.install()
 _ = translation.gettext
 
 
-def get_ui_path(path):
-    # TODO: remove this once xdg-desktop-portal 1.19 is out
-    if not str(path).startswith("/run/user/"):
+class DeFuse():
+    map = {}
+
+    @classmethod
+    def get_ui_path(cls, path):
+        # TODO: remove this once xdg-desktop-portal 1.19 is out
+        if not str(path).startswith("/run/user/"):
+            return path
+
+        s = str(path) if isinstance(path, Path) else path
+        s = '/'.join(s.split('/')[6:])
+        home_path = os.getenv("SNAP_REAL_HOME")
+        if home_path:
+            s = home_path + "/" + s
+
+        cls.map[s] = str(path)
+
+        return Path(s) if isinstance(path, Path) else s
+
+    @classmethod
+    def get_portal_path(cls, path):
+        # TODO: remove this once xdg-desktop-portal 1.19 is out
+        if str(path) in cls.map:
+            s = cls.map[str(path)]
+            return Path(s) if isinstance(path, Path) else s
         return path
-
-    s = str(path) if isinstance(path, Path) else path
-    s = '/'.join(s.split('/')[6:])
-    home_path = os.getenv("SNAP_REAL_HOME")
-    if home_path:
-        s = home_path + "/" + s
-
-    return Path(s) if isinstance(path, Path) else s
 
 
 class FileManagementPanel(QWidget):
@@ -167,21 +181,21 @@ class FileManagementPanel(QWidget):
             self.folder_path_portal or os.getenv('SNAP_REAL_HOME') or QDir.homePath()
         )
         # print("return value:", s)
-        self.folder_path_portal = s
-        self.folder_path_ui = get_ui_path(self.folder_path_portal)  # make transparent once xdg-desktop-portal 1.19 is out
-        self.folder_path.setText(self.folder_path_ui)
+        self.folder_path_portal = s or self.folder_path_portal  # keep if cancelled
+        folder_path_ui = DeFuse.get_ui_path(self.folder_path_portal)  # make transparent once xdg-desktop-portal 1.19 is out
+        self.folder_path.setText(folder_path_ui)
 
     def _browse_output_dir(self):
-        dir = self.output_dir_portal or self.folder_path_portal or os.getenv('SNAP_REAL_HOME') or QDir.homePath()
         # print(f"opening QFileDialog.getExistingDirectory with dir={dir}")
-        self.output_dir_portal = QFileDialog.getExistingDirectory(
+        s = QFileDialog.getExistingDirectory(
             self,
             _("Select Output Directory"),
-            dir
+            self.output_dir_portal or self.folder_path_portal or os.getenv('SNAP_REAL_HOME') or QDir.homePath()
         )
-        # print("return value:", self.output_dir_portal)
-        self.output_dir_ui = get_ui_path(self.output_dir_portal)  # make transparent once xdg-desktop-portal 1.19 is out
-        self.output_dir.setText(self.output_dir_ui)
+        # print("return value:", s)
+        self.output_dir_portal = s or self.output_dir_portal  # keep if cancelled
+        output_dir_ui = DeFuse.get_ui_path(self.output_dir_portal)  # make transparent once xdg-desktop-portal 1.19 is out
+        self.output_dir.setText(output_dir_ui)
 
     def _update_file_lists(self):
         # Remember current selection by filename rather than index
@@ -194,6 +208,8 @@ class FileManagementPanel(QWidget):
         self.output_list.clear()
 
         # Get input folder and filter
+        # print(f"Updating input folder, portal: {self.folder_path_portal} ui: {self.folder_path.text()}")
+        self.folder_path_portal = DeFuse.get_portal_path(self.folder_path.text())
         folder = self.folder_path_portal
         if not folder:
             return
@@ -206,6 +222,8 @@ class FileManagementPanel(QWidget):
         pattern = self.file_filter.text() or "*.jpg"
 
         # Get output directory (use input directory if not specified)
+        # print(f"Updating outdir, portal: {self.output_dir_portal}, ui: {self.output_dir.text()}")
+        self.output_dir_portal = DeFuse.get_portal_path(self.output_dir.text())
         output_dir = Path(self.output_dir_portal) if self.output_dir_portal else folder_path
 
         # Get custom suffix if provided

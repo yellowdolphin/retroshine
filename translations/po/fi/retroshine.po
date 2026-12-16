@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: retroshine 1.0\n"
 "Report-Msgid-Bugs-To: translations@retroshine.eu\n"
-"POT-Creation-Date: 2026-12-16 13:58+0100\n"
+"POT-Creation-Date: 2026-12-16 15:52+0100\n"
 "PO-Revision-Date: 2025-09-17 22:51+0200\n"
 "Last-Translator: anthropic/claude-sonnet-4.5\n"
 "Language-Team: none\n"
@@ -164,8 +164,8 @@ msgid "Select ICC profile file (.icc, .icm)"
 msgstr "Valitse ICC-profiilitiedosto (.icc, .icm)"
 
 #: src/retroshine/gui/control_panel.py:410
-#: src/retroshine/gui/file_management_panel.py:71
-#: src/retroshine/gui/file_management_panel.py:97
+#: src/retroshine/gui/file_management_panel.py:85
+#: src/retroshine/gui/file_management_panel.py:111
 msgid "Browse..."
 msgstr "Selaa..."
 
@@ -299,77 +299,77 @@ msgstr "Asennuksen poisto valmis"
 msgid "RetroShine has been removed from your system."
 msgstr "RetroShine on poistettu järjestelmästäsi."
 
-#: src/retroshine/gui/file_management_panel.py:63
+#: src/retroshine/gui/file_management_panel.py:77
 msgid "Input Folder"
 msgstr "Lähdekansio"
 
-#: src/retroshine/gui/file_management_panel.py:67
+#: src/retroshine/gui/file_management_panel.py:81
 msgid "Select folder..."
 msgstr "Valitse kansio..."
 
-#: src/retroshine/gui/file_management_panel.py:78
+#: src/retroshine/gui/file_management_panel.py:92
 msgid "File Filter"
 msgstr "Tiedostosuodatin"
 
-#: src/retroshine/gui/file_management_panel.py:80
+#: src/retroshine/gui/file_management_panel.py:94
 msgid "File pattern (e.g., *.jpeg)"
 msgstr "Tiedostomalli (esim. *.jpeg)"
 
-#: src/retroshine/gui/file_management_panel.py:84
+#: src/retroshine/gui/file_management_panel.py:98
 msgid "Input Files"
 msgstr "Lähdetiedostot"
 
-#: src/retroshine/gui/file_management_panel.py:89
+#: src/retroshine/gui/file_management_panel.py:103
 msgid "Output Folder"
 msgstr "Kohdekansio"
 
-#: src/retroshine/gui/file_management_panel.py:93
+#: src/retroshine/gui/file_management_panel.py:107
 msgid "Output folder (optional)"
 msgstr "Tulostuskansio (valinnainen)"
 
-#: src/retroshine/gui/file_management_panel.py:108
+#: src/retroshine/gui/file_management_panel.py:122
 msgid "Output Suffix"
 msgstr "Tulosteen liite"
 
-#: src/retroshine/gui/file_management_panel.py:110
+#: src/retroshine/gui/file_management_panel.py:124
 msgid "Default: _al.* (keeps original extension)"
 msgstr "Oletus: _al.* (säilyttää alkuperäisen tiedostopäätteen)"
 
-#: src/retroshine/gui/file_management_panel.py:114
+#: src/retroshine/gui/file_management_panel.py:128
 msgid "Output Files"
 msgstr "Kohdetiedostot"
 
-#: src/retroshine/gui/file_management_panel.py:119
-#: src/retroshine/gui/file_management_panel.py:306
+#: src/retroshine/gui/file_management_panel.py:133
+#: src/retroshine/gui/file_management_panel.py:324
 msgid "Write Output Files"
 msgstr "Kirjoita kohdetiedostot"
 
-#: src/retroshine/gui/file_management_panel.py:166
+#: src/retroshine/gui/file_management_panel.py:180
 msgid "Select Input Folder"
 msgstr "Valitse lähdekansio"
 
-#: src/retroshine/gui/file_management_panel.py:179
+#: src/retroshine/gui/file_management_panel.py:192
 msgid "Select Output Directory"
 msgstr "Valitse kohdekansio"
 
-#: src/retroshine/gui/file_management_panel.py:293
-#: src/retroshine/gui/file_management_panel.py:320
+#: src/retroshine/gui/file_management_panel.py:311
+#: src/retroshine/gui/file_management_panel.py:338
 msgid "Error"
 msgstr "Virhe"
 
-#: src/retroshine/gui/file_management_panel.py:293
+#: src/retroshine/gui/file_management_panel.py:311
 msgid "Could not access control panel"
 msgstr "Ohjauspaneelia ei voitu käyttää"
 
-#: src/retroshine/gui/file_management_panel.py:300
+#: src/retroshine/gui/file_management_panel.py:318
 msgid "No Files"
 msgstr "Ei tiedostoja"
 
-#: src/retroshine/gui/file_management_panel.py:300
+#: src/retroshine/gui/file_management_panel.py:318
 msgid "No output files to process"
 msgstr "Ei käsiteltäviä kohdetiedostoja"
 
-#: src/retroshine/gui/file_management_panel.py:307
+#: src/retroshine/gui/file_management_panel.py:325
 #, python-brace-format
 msgid ""
 "Process {N} images with current settings?\n"
@@ -380,38 +380,38 @@ msgstr ""
 "Tulokset kirjoitetaan kansioon:\n"
 "{filename}."
 
-#: src/retroshine/gui/file_management_panel.py:320
+#: src/retroshine/gui/file_management_panel.py:338
 msgid "Please select an input folder"
 msgstr "Valitse lähdekansio"
 
-#: src/retroshine/gui/file_management_panel.py:337
+#: src/retroshine/gui/file_management_panel.py:355
 #, python-brace-format
 msgid "Starting batch processing of {N} images..."
 msgstr "Käynnistetään {N} kuvan eräkäsittely..."
 
-#: src/retroshine/gui/file_management_panel.py:343
+#: src/retroshine/gui/file_management_panel.py:361
 msgid "Error: Number of input files and output files differ!"
 msgstr "Virhe: Lähde- ja kohdetiedostojen määrät eivät täsmää!"
 
-#: src/retroshine/gui/file_management_panel.py:409
+#: src/retroshine/gui/file_management_panel.py:427
 #, python-brace-format
 msgid "Processed {n}/{N}: "
 msgstr "Käsitelty {n}/{N}: "
 
-#: src/retroshine/gui/file_management_panel.py:411
+#: src/retroshine/gui/file_management_panel.py:429
 msgid " - Success"
 msgstr " - Onnistui"
 
-#: src/retroshine/gui/file_management_panel.py:413
+#: src/retroshine/gui/file_management_panel.py:431
 msgid " - Failed: "
 msgstr " - Epäonnistui: "
 
-#: src/retroshine/gui/file_management_panel.py:435
+#: src/retroshine/gui/file_management_panel.py:453
 #, python-brace-format
 msgid "Batch processing complete. {N} files processed, {M} with errors."
 msgstr "Eräkäsittely valmis. {N} tiedostoa käsitelty, {M} virheellä."
 
-#: src/retroshine/gui/file_management_panel.py:437
+#: src/retroshine/gui/file_management_panel.py:455
 #, python-brace-format
 msgid "Batch processing complete. {N} files processed."
 msgstr "Eräkäsittely valmis. {N} tiedostoa käsitelty."
@@ -441,60 +441,60 @@ msgstr "Tulos"
 msgid "Input file does not exist anymore: {path}"
 msgstr "Syötetiedostoa ei enää ole olemassa: {path}"
 
-#: src/retroshine/gui/preview_widget.py:250
+#: src/retroshine/gui/preview_widget.py:251
 #, python-brace-format
 msgid "Output file does not exist yet: {path}"
 msgstr "Tulostiedostoa ei ole vielä olemassa: {path}"
 
-#: src/retroshine/gui/preview_widget.py:290
-#: src/retroshine/gui/preview_widget.py:468
+#: src/retroshine/gui/preview_widget.py:291
+#: src/retroshine/gui/preview_widget.py:469
 msgid "Error: Could not access file management panel"
 msgstr "Virhe: Tiedostonhallintapaneelia ei voitu avata"
 
-#: src/retroshine/gui/preview_widget.py:296
-#: src/retroshine/gui/preview_widget.py:474
+#: src/retroshine/gui/preview_widget.py:297
+#: src/retroshine/gui/preview_widget.py:475
 msgid "Error: Could not find output file in list"
 msgstr "Virhe: Tulostiedostoa ei löytynyt listasta"
 
-#: src/retroshine/gui/preview_widget.py:302
-#: src/retroshine/gui/preview_widget.py:480
+#: src/retroshine/gui/preview_widget.py:303
+#: src/retroshine/gui/preview_widget.py:481
 msgid "Error: Could not find corresponding input file"
 msgstr "Virhe: Vastaavaa lähdetiedostoa ei löytynyt"
 
-#: src/retroshine/gui/preview_widget.py:388
+#: src/retroshine/gui/preview_widget.py:389
 #, python-brace-format
 msgid "Error: File not found: {path}"
 msgstr "Virhe: Tiedostoa ei löytynyt: {path}"
 
-#: src/retroshine/gui/preview_widget.py:403
+#: src/retroshine/gui/preview_widget.py:404
 #, python-brace-format
 msgid "Error: Could not load image {path}"
 msgstr "Virhe: Kuvan lataaminen epäonnistui {path}"
 
-#: src/retroshine/gui/preview_widget.py:420
+#: src/retroshine/gui/preview_widget.py:421
 #, python-brace-format
 msgid "Showing {filename}"
 msgstr "Näytetään {filename}"
 
-#: src/retroshine/gui/preview_widget.py:463
+#: src/retroshine/gui/preview_widget.py:464
 #, python-brace-format
 msgid "Processing preview for {filename}"
 msgstr "Käsitellään esikatselua tiedostolle {filename}"
 
-#: src/retroshine/gui/preview_widget.py:583
+#: src/retroshine/gui/preview_widget.py:587
 msgid "Preview generated for"
 msgstr "Esikatselu luotu kohteelle"
 
-#: src/retroshine/gui/preview_widget.py:638
+#: src/retroshine/gui/preview_widget.py:643
 #, python-brace-format
 msgid "Error: {message}"
 msgstr "Virhe: {message}"
 
-#: src/retroshine/gui/preview_widget.py:819
+#: src/retroshine/gui/preview_widget.py:824
 msgid "Preview generated successfully"
 msgstr "Esikatselu luotu onnistuneesti"
 
-#: src/retroshine/gui/preview_widget.py:819
+#: src/retroshine/gui/preview_widget.py:824
 msgid "Failed to generate preview"
 msgstr "Esikatselun luonti epäonnistui"
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: retroshine 1.0\n"
 "Report-Msgid-Bugs-To: translations@retroshine.eu\n"
-"POT-Creation-Date: 2026-12-16 13:58+0100\n"
+"POT-Creation-Date: 2026-12-16 15:52+0100\n"
 "PO-Revision-Date: 2025-09-17 22:51+0200\n"
 "Last-Translator: anthropic/claude-sonnet-4.5\n"
 "Language-Team: none\n"
@@ -164,8 +164,8 @@ msgid "Select ICC profile file (.icc, .icm)"
 msgstr "Seleziona il file del profilo ICC (.icc, .icm)"
 
 #: src/retroshine/gui/control_panel.py:410
-#: src/retroshine/gui/file_management_panel.py:71
-#: src/retroshine/gui/file_management_panel.py:97
+#: src/retroshine/gui/file_management_panel.py:85
+#: src/retroshine/gui/file_management_panel.py:111
 msgid "Browse..."
 msgstr "Sfoglia..."
 
@@ -299,77 +299,77 @@ msgstr "Disinstallazione completata"
 msgid "RetroShine has been removed from your system."
 msgstr "RetroShine è stato rimosso dal tuo sistema."
 
-#: src/retroshine/gui/file_management_panel.py:63
+#: src/retroshine/gui/file_management_panel.py:77
 msgid "Input Folder"
 msgstr "Cartella di input"
 
-#: src/retroshine/gui/file_management_panel.py:67
+#: src/retroshine/gui/file_management_panel.py:81
 msgid "Select folder..."
 msgstr "Seleziona cartella..."
 
-#: src/retroshine/gui/file_management_panel.py:78
+#: src/retroshine/gui/file_management_panel.py:92
 msgid "File Filter"
 msgstr "Filtro file"
 
-#: src/retroshine/gui/file_management_panel.py:80
+#: src/retroshine/gui/file_management_panel.py:94
 msgid "File pattern (e.g., *.jpeg)"
 msgstr "Modello file (es. *.jpeg)"
 
-#: src/retroshine/gui/file_management_panel.py:84
+#: src/retroshine/gui/file_management_panel.py:98
 msgid "Input Files"
 msgstr "File di input"
 
-#: src/retroshine/gui/file_management_panel.py:89
+#: src/retroshine/gui/file_management_panel.py:103
 msgid "Output Folder"
 msgstr "Cartella di output"
 
-#: src/retroshine/gui/file_management_panel.py:93
+#: src/retroshine/gui/file_management_panel.py:107
 msgid "Output folder (optional)"
 msgstr "Cartella di output (opzionale)"
 
-#: src/retroshine/gui/file_management_panel.py:108
+#: src/retroshine/gui/file_management_panel.py:122
 msgid "Output Suffix"
 msgstr "Suffisso output"
 
-#: src/retroshine/gui/file_management_panel.py:110
+#: src/retroshine/gui/file_management_panel.py:124
 msgid "Default: _al.* (keeps original extension)"
 msgstr "Predefinito: _al.* (mantiene l'estensione originale)"
 
-#: src/retroshine/gui/file_management_panel.py:114
+#: src/retroshine/gui/file_management_panel.py:128
 msgid "Output Files"
 msgstr "File di output"
 
-#: src/retroshine/gui/file_management_panel.py:119
-#: src/retroshine/gui/file_management_panel.py:306
+#: src/retroshine/gui/file_management_panel.py:133
+#: src/retroshine/gui/file_management_panel.py:324
 msgid "Write Output Files"
 msgstr "Scrivi file di output"
 
-#: src/retroshine/gui/file_management_panel.py:166
+#: src/retroshine/gui/file_management_panel.py:180
 msgid "Select Input Folder"
 msgstr "Seleziona cartella di input"
 
-#: src/retroshine/gui/file_management_panel.py:179
+#: src/retroshine/gui/file_management_panel.py:192
 msgid "Select Output Directory"
 msgstr "Seleziona directory di output"
 
-#: src/retroshine/gui/file_management_panel.py:293
-#: src/retroshine/gui/file_management_panel.py:320
+#: src/retroshine/gui/file_management_panel.py:311
+#: src/retroshine/gui/file_management_panel.py:338
 msgid "Error"
 msgstr "Errore"
 
-#: src/retroshine/gui/file_management_panel.py:293
+#: src/retroshine/gui/file_management_panel.py:311
 msgid "Could not access control panel"
 msgstr "Impossibile accedere al pannello di controllo"
 
-#: src/retroshine/gui/file_management_panel.py:300
+#: src/retroshine/gui/file_management_panel.py:318
 msgid "No Files"
 msgstr "Nessun file"
 
-#: src/retroshine/gui/file_management_panel.py:300
+#: src/retroshine/gui/file_management_panel.py:318
 msgid "No output files to process"
 msgstr "Nessun file di output da elaborare"
 
-#: src/retroshine/gui/file_management_panel.py:307
+#: src/retroshine/gui/file_management_panel.py:325
 #, python-brace-format
 msgid ""
 "Process {N} images with current settings?\n"
@@ -380,38 +380,38 @@ msgstr ""
 "Gli output verranno scritti in\n"
 "{filename}."
 
-#: src/retroshine/gui/file_management_panel.py:320
+#: src/retroshine/gui/file_management_panel.py:338
 msgid "Please select an input folder"
 msgstr "Seleziona una cartella di input"
 
-#: src/retroshine/gui/file_management_panel.py:337
+#: src/retroshine/gui/file_management_panel.py:355
 #, python-brace-format
 msgid "Starting batch processing of {N} images..."
 msgstr "Avvio elaborazione batch di {N} immagini..."
 
-#: src/retroshine/gui/file_management_panel.py:343
+#: src/retroshine/gui/file_management_panel.py:361
 msgid "Error: Number of input files and output files differ!"
 msgstr "Errore: Il numero di file di input e output differisce!"
 
-#: src/retroshine/gui/file_management_panel.py:409
+#: src/retroshine/gui/file_management_panel.py:427
 #, python-brace-format
 msgid "Processed {n}/{N}: "
 msgstr "Elaborati {n}/{N}: "
 
-#: src/retroshine/gui/file_management_panel.py:411
+#: src/retroshine/gui/file_management_panel.py:429
 msgid " - Success"
 msgstr " - Successo"
 
-#: src/retroshine/gui/file_management_panel.py:413
+#: src/retroshine/gui/file_management_panel.py:431
 msgid " - Failed: "
 msgstr " - Errore: "
 
-#: src/retroshine/gui/file_management_panel.py:435
+#: src/retroshine/gui/file_management_panel.py:453
 #, python-brace-format
 msgid "Batch processing complete. {N} files processed, {M} with errors."
 msgstr "Elaborazione batch completata. {N} file elaborati, {M} con errori."
 
-#: src/retroshine/gui/file_management_panel.py:437
+#: src/retroshine/gui/file_management_panel.py:455
 #, python-brace-format
 msgid "Batch processing complete. {N} files processed."
 msgstr "Elaborazione batch completata. {N} file elaborati."
@@ -441,60 +441,60 @@ msgstr "Output"
 msgid "Input file does not exist anymore: {path}"
 msgstr "Il file di input non esiste più: {path}"
 
-#: src/retroshine/gui/preview_widget.py:250
+#: src/retroshine/gui/preview_widget.py:251
 #, python-brace-format
 msgid "Output file does not exist yet: {path}"
 msgstr "Il file di output non esiste ancora: {path}"
 
-#: src/retroshine/gui/preview_widget.py:290
-#: src/retroshine/gui/preview_widget.py:468
+#: src/retroshine/gui/preview_widget.py:291
+#: src/retroshine/gui/preview_widget.py:469
 msgid "Error: Could not access file management panel"
 msgstr "Errore: Impossibile accedere al pannello di gestione file"
 
-#: src/retroshine/gui/preview_widget.py:296
-#: src/retroshine/gui/preview_widget.py:474
+#: src/retroshine/gui/preview_widget.py:297
+#: src/retroshine/gui/preview_widget.py:475
 msgid "Error: Could not find output file in list"
 msgstr "Errore: Impossibile trovare il file di output nell'elenco"
 
-#: src/retroshine/gui/preview_widget.py:302
-#: src/retroshine/gui/preview_widget.py:480
+#: src/retroshine/gui/preview_widget.py:303
+#: src/retroshine/gui/preview_widget.py:481
 msgid "Error: Could not find corresponding input file"
 msgstr "Errore: Impossibile trovare il file di input corrispondente"
 
-#: src/retroshine/gui/preview_widget.py:388
+#: src/retroshine/gui/preview_widget.py:389
 #, python-brace-format
 msgid "Error: File not found: {path}"
 msgstr "Errore: File non trovato: {path}"
 
-#: src/retroshine/gui/preview_widget.py:403
+#: src/retroshine/gui/preview_widget.py:404
 #, python-brace-format
 msgid "Error: Could not load image {path}"
 msgstr "Errore: Impossibile caricare l'immagine {path}"
 
-#: src/retroshine/gui/preview_widget.py:420
+#: src/retroshine/gui/preview_widget.py:421
 #, python-brace-format
 msgid "Showing {filename}"
 msgstr "Visualizzazione di {filename}"
 
-#: src/retroshine/gui/preview_widget.py:463
+#: src/retroshine/gui/preview_widget.py:464
 #, python-brace-format
 msgid "Processing preview for {filename}"
 msgstr "Elaborazione anteprima per {filename}"
 
-#: src/retroshine/gui/preview_widget.py:583
+#: src/retroshine/gui/preview_widget.py:587
 msgid "Preview generated for"
 msgstr "Anteprima generata per"
 
-#: src/retroshine/gui/preview_widget.py:638
+#: src/retroshine/gui/preview_widget.py:643
 #, python-brace-format
 msgid "Error: {message}"
 msgstr "Errore: {message}"
 
-#: src/retroshine/gui/preview_widget.py:819
+#: src/retroshine/gui/preview_widget.py:824
 msgid "Preview generated successfully"
 msgstr "Anteprima generata con successo"
 
-#: src/retroshine/gui/preview_widget.py:819
+#: src/retroshine/gui/preview_widget.py:824
 msgid "Failed to generate preview"
 msgstr "Impossibile generare l'anteprima"
 

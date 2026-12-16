@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: retroshine 1.0\n"
 "Report-Msgid-Bugs-To: translations@retroshine.eu\n"
-"POT-Creation-Date: 2026-12-16 13:58+0100\n"
+"POT-Creation-Date: 2026-12-16 15:52+0100\n"
 "PO-Revision-Date: 2025-09-17 22:51+0200\n"
 "Last-Translator: anthropic/claude-sonnet-4.5\n"
 "Language-Team: none\n"
@@ -164,8 +164,8 @@ msgid "Select ICC profile file (.icc, .icm)"
 msgstr "Виберіть файл ICC-профілю (.icc, .icm)"
 
 #: src/retroshine/gui/control_panel.py:410
-#: src/retroshine/gui/file_management_panel.py:71
-#: src/retroshine/gui/file_management_panel.py:97
+#: src/retroshine/gui/file_management_panel.py:85
+#: src/retroshine/gui/file_management_panel.py:111
 msgid "Browse..."
 msgstr "Огляд..."
 
@@ -299,77 +299,77 @@ msgstr "Видалення завершено"
 msgid "RetroShine has been removed from your system."
 msgstr "RetroShine було видалено з вашої системи."
 
-#: src/retroshine/gui/file_management_panel.py:63
+#: src/retroshine/gui/file_management_panel.py:77
 msgid "Input Folder"
 msgstr "Вхідна тека"
 
-#: src/retroshine/gui/file_management_panel.py:67
+#: src/retroshine/gui/file_management_panel.py:81
 msgid "Select folder..."
 msgstr "Вибрати папку..."
 
-#: src/retroshine/gui/file_management_panel.py:78
+#: src/retroshine/gui/file_management_panel.py:92
 msgid "File Filter"
 msgstr "Фільтр файлів"
 
-#: src/retroshine/gui/file_management_panel.py:80
+#: src/retroshine/gui/file_management_panel.py:94
 msgid "File pattern (e.g., *.jpeg)"
 msgstr "Шаблон файлів (напр., *.jpeg)"
 
-#: src/retroshine/gui/file_management_panel.py:84
+#: src/retroshine/gui/file_management_panel.py:98
 msgid "Input Files"
 msgstr "Вхідні файли"
 
-#: src/retroshine/gui/file_management_panel.py:89
+#: src/retroshine/gui/file_management_panel.py:103
 msgid "Output Folder"
 msgstr "Вихідна тека"
 
-#: src/retroshine/gui/file_management_panel.py:93
+#: src/retroshine/gui/file_management_panel.py:107
 msgid "Output folder (optional)"
 msgstr "Вихідна папка (необов'язково)"
 
-#: src/retroshine/gui/file_management_panel.py:108
+#: src/retroshine/gui/file_management_panel.py:122
 msgid "Output Suffix"
 msgstr "Вихідний суфікс"
 
-#: src/retroshine/gui/file_management_panel.py:110
+#: src/retroshine/gui/file_management_panel.py:124
 msgid "Default: _al.* (keeps original extension)"
 msgstr "За замовчуванням: _al.* (зберігає оригінальне розширення)"
 
-#: src/retroshine/gui/file_management_panel.py:114
+#: src/retroshine/gui/file_management_panel.py:128
 msgid "Output Files"
 msgstr "Вихідні файли"
 
-#: src/retroshine/gui/file_management_panel.py:119
-#: src/retroshine/gui/file_management_panel.py:306
+#: src/retroshine/gui/file_management_panel.py:133
+#: src/retroshine/gui/file_management_panel.py:324
 msgid "Write Output Files"
 msgstr "Записати вихідні файли"
 
-#: src/retroshine/gui/file_management_panel.py:166
+#: src/retroshine/gui/file_management_panel.py:180
 msgid "Select Input Folder"
 msgstr "Вибрати вхідну теку"
 
-#: src/retroshine/gui/file_management_panel.py:179
+#: src/retroshine/gui/file_management_panel.py:192
 msgid "Select Output Directory"
 msgstr "Вибрати вихідну теку"
 
-#: src/retroshine/gui/file_management_panel.py:293
-#: src/retroshine/gui/file_management_panel.py:320
+#: src/retroshine/gui/file_management_panel.py:311
+#: src/retroshine/gui/file_management_panel.py:338
 msgid "Error"
 msgstr "Помилка"
 
-#: src/retroshine/gui/file_management_panel.py:293
+#: src/retroshine/gui/file_management_panel.py:311
 msgid "Could not access control panel"
 msgstr "Не вдалося отримати доступ до панелі керування"
 
-#: src/retroshine/gui/file_management_panel.py:300
+#: src/retroshine/gui/file_management_panel.py:318
 msgid "No Files"
 msgstr "Файлів немає"
 
-#: src/retroshine/gui/file_management_panel.py:300
+#: src/retroshine/gui/file_management_panel.py:318
 msgid "No output files to process"
 msgstr "Немає вихідних файлів для обробки"
 
-#: src/retroshine/gui/file_management_panel.py:307
+#: src/retroshine/gui/file_management_panel.py:325
 #, python-brace-format
 msgid ""
 "Process {N} images with current settings?\n"
@@ -380,38 +380,38 @@ msgstr ""
 "Результати будуть записані до\n"
 "{filename}."
 
-#: src/retroshine/gui/file_management_panel.py:320
+#: src/retroshine/gui/file_management_panel.py:338
 msgid "Please select an input folder"
 msgstr "Будь ласка, виберіть вхідну теку"
 
-#: src/retroshine/gui/file_management_panel.py:337
+#: src/retroshine/gui/file_management_panel.py:355
 #, python-brace-format
 msgid "Starting batch processing of {N} images..."
 msgstr "Початок пакетної обробки {N} зображень..."
 
-#: src/retroshine/gui/file_management_panel.py:343
+#: src/retroshine/gui/file_management_panel.py:361
 msgid "Error: Number of input files and output files differ!"
 msgstr "Помилка: Кількість вхідних та вихідних файлів відрізняється!"
 
-#: src/retroshine/gui/file_management_panel.py:409
+#: src/retroshine/gui/file_management_panel.py:427
 #, python-brace-format
 msgid "Processed {n}/{N}: "
 msgstr "Оброблено {n}/{N}: "
 
-#: src/retroshine/gui/file_management_panel.py:411
+#: src/retroshine/gui/file_management_panel.py:429
 msgid " - Success"
 msgstr " - Успішно"
 
-#: src/retroshine/gui/file_management_panel.py:413
+#: src/retroshine/gui/file_management_panel.py:431
 msgid " - Failed: "
 msgstr " - Не вдалося: "
 
-#: src/retroshine/gui/file_management_panel.py:435
+#: src/retroshine/gui/file_management_panel.py:453
 #, python-brace-format
 msgid "Batch processing complete. {N} files processed, {M} with errors."
 msgstr "Пакетну обробку завершено. Оброблено {N} файлів, {M} з помилками."
 
-#: src/retroshine/gui/file_management_panel.py:437
+#: src/retroshine/gui/file_management_panel.py:455
 #, python-brace-format
 msgid "Batch processing complete. {N} files processed."
 msgstr "Пакетна обробка завершена. Оброблено файлів: {N}."
@@ -441,60 +441,60 @@ msgstr "Вихідний файл"
 msgid "Input file does not exist anymore: {path}"
 msgstr "Вхідний файл більше не існує: {path}"
 
-#: src/retroshine/gui/preview_widget.py:250
+#: src/retroshine/gui/preview_widget.py:251
 #, python-brace-format
 msgid "Output file does not exist yet: {path}"
 msgstr "Вихідний файл ще не існує: {path}"
 
-#: src/retroshine/gui/preview_widget.py:290
-#: src/retroshine/gui/preview_widget.py:468
+#: src/retroshine/gui/preview_widget.py:291
+#: src/retroshine/gui/preview_widget.py:469
 msgid "Error: Could not access file management panel"
 msgstr "Помилка: Не вдалося отримати доступ до панелі керування файлами"
 
-#: src/retroshine/gui/preview_widget.py:296
-#: src/retroshine/gui/preview_widget.py:474
+#: src/retroshine/gui/preview_widget.py:297
+#: src/retroshine/gui/preview_widget.py:475
 msgid "Error: Could not find output file in list"
 msgstr "Помилка: Не вдалося знайти вихідний файл у списку"
 
-#: src/retroshine/gui/preview_widget.py:302
-#: src/retroshine/gui/preview_widget.py:480
+#: src/retroshine/gui/preview_widget.py:303
+#: src/retroshine/gui/preview_widget.py:481
 msgid "Error: Could not find corresponding input file"
 msgstr "Помилка: Не вдалося знайти відповідний вхідний файл"
 
-#: src/retroshine/gui/preview_widget.py:388
+#: src/retroshine/gui/preview_widget.py:389
 #, python-brace-format
 msgid "Error: File not found: {path}"
 msgstr "Помилка: Файл не знайдено: {path}"
 
-#: src/retroshine/gui/preview_widget.py:403
+#: src/retroshine/gui/preview_widget.py:404
 #, python-brace-format
 msgid "Error: Could not load image {path}"
 msgstr "Помилка: Не вдалося завантажити зображення {path}"
 
-#: src/retroshine/gui/preview_widget.py:420
+#: src/retroshine/gui/preview_widget.py:421
 #, python-brace-format
 msgid "Showing {filename}"
 msgstr "Відображення {filename}"
 
-#: src/retroshine/gui/preview_widget.py:463
+#: src/retroshine/gui/preview_widget.py:464
 #, python-brace-format
 msgid "Processing preview for {filename}"
 msgstr "Обробка попереднього перегляду для {filename}"
 
-#: src/retroshine/gui/preview_widget.py:583
+#: src/retroshine/gui/preview_widget.py:587
 msgid "Preview generated for"
 msgstr "Попередній перегляд згенеровано для"
 
-#: src/retroshine/gui/preview_widget.py:638
+#: src/retroshine/gui/preview_widget.py:643
 #, python-brace-format
 msgid "Error: {message}"
 msgstr "Помилка: {message}"
 
-#: src/retroshine/gui/preview_widget.py:819
+#: src/retroshine/gui/preview_widget.py:824
 msgid "Preview generated successfully"
 msgstr "Попередній перегляд успішно згенеровано"
 
-#: src/retroshine/gui/preview_widget.py:819
+#: src/retroshine/gui/preview_widget.py:824
 msgid "Failed to generate preview"
 msgstr "Не вдалося згенерувати попередній перегляд"
 

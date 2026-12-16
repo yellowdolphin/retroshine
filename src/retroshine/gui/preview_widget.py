@@ -210,13 +210,14 @@ class PreviewWidget(QWidget):
                 self._show_image(str(preview_path))
                 curve_plot = control_panel.curve_plot
                 curves = control_panel.curves_cache[str(preview_path)]
+
+                # Plot histograms and curves in order Blue, Red, Green
                 for plot_data_item, idx in zip(curve_plot[:3], (2, 0, 1)):
                     plot_data_item.setData(range(-1, 256), self.histograms[idx])
-                for plot_data_item, curve in zip(curve_plot[3:6], curves):
-                    plot_data_item.setData(curve)
+                for plot_data_item, idx in zip(curve_plot[3:6], (2, 0, 1)):
+                    plot_data_item.setData(curves[idx])
             else:
                 # Generate preview
-                self.exported_curves.touch(exist_ok=True)
                 self._show_processing(output_path)
 
         elif self.current_view_mode == "output":
@@ -485,6 +486,9 @@ class PreviewWidget(QWidget):
         # Make a copy of current parameters to ensure we can detect changes
         current_params_copy = self.current_parameters.copy()
 
+        # Make sure .autolevels_exported_curves.h5 exists
+        self.exported_curves.touch(exist_ok=True)
+
         # Process the image asynchronously using the preview processor instead of AsyncProcessor
         self.preview_processor.process_preview(
             process_image,
@@ -627,6 +631,7 @@ class PreviewWidget(QWidget):
             preview_path = self._get_preview_path(output_path)
             control_panel.curves_cache[str(preview_path)] = curves
 
+            # Plot histograms and curves in order Blue, Red, Green
             for plot_data_item, idx in zip(curve_plot[:3], (2, 0, 1)):
                 plot_data_item.setData(range(-1, 256), self.histograms[idx])
             for plot_data_item, idx in zip(curve_plot[3:6], (2, 0, 1)):
