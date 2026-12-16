@@ -1,4 +1,11 @@
 # Changelog
+### v1.2.4
+Release date: 2026-05-10
+- Based on Python 3.14, autolevels 1.3.6
+- EXIF, IPTC, XMP metadata and ICC profile are preserved for all formats (whenever possible)
+- Fix: frombuffer runtime crash on Windows
+- Fix: replace 256 MB size limit (QPixmap) to PIL limit of 1 GB RGBA (178,956,970 pixels)
+
 ### v1.2.3
 Release date: 2025-12-19
 - Based on Python 3.13.9, autolevels 1.3.4 (7915ade)

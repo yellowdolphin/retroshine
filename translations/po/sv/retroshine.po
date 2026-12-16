@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: retroshine 1.0\n"
 "Report-Msgid-Bugs-To: translations@retroshine.eu\n"
-"POT-Creation-Date: 2026-12-16 15:52+0100\n"
+"POT-Creation-Date: 2025-12-19 01:06+0100\n"
 "PO-Revision-Date: 2025-09-17 22:51+0200\n"
 "Last-Translator: anthropic/claude-sonnet-4.5\n"
 "Language-Team: none\n"
@@ -340,7 +340,7 @@ msgid "Output Files"
 msgstr "Utdatabilder"
 
 #: src/retroshine/gui/file_management_panel.py:133
-#: src/retroshine/gui/file_management_panel.py:324
+#: src/retroshine/gui/file_management_panel.py:319
 msgid "Write Output Files"
 msgstr "Skriv utdatafiler"
 
@@ -352,24 +352,15 @@ msgstr "Välj indatamapp"
 msgid "Select Output Directory"
 msgstr "Välj utdatamapp"
 
-#: src/retroshine/gui/file_management_panel.py:311
-#: src/retroshine/gui/file_management_panel.py:338
-msgid "Error"
-msgstr "Fel"
-
-#: src/retroshine/gui/file_management_panel.py:311
-msgid "Could not access control panel"
-msgstr "Kunde inte komma åt kontrollpanelen"
-
-#: src/retroshine/gui/file_management_panel.py:318
+#: src/retroshine/gui/file_management_panel.py:313
 msgid "No Files"
 msgstr "Inga filer"
 
-#: src/retroshine/gui/file_management_panel.py:318
+#: src/retroshine/gui/file_management_panel.py:313
 msgid "No output files to process"
 msgstr "Inga utdatafiler att bearbeta"
 
-#: src/retroshine/gui/file_management_panel.py:325
+#: src/retroshine/gui/file_management_panel.py:320
 #, python-brace-format
 msgid ""
 "Process {N} images with current settings?\n"
@@ -380,38 +371,47 @@ msgstr ""
 "Utdata skrivs till\n"
 "{filename}."
 
-#: src/retroshine/gui/file_management_panel.py:338
+#: src/retroshine/gui/file_management_panel.py:333
+#: src/retroshine/gui/file_management_panel.py:347
+msgid "Error"
+msgstr "Fel"
+
+#: src/retroshine/gui/file_management_panel.py:333
+msgid "Could not access control panel"
+msgstr "Kunde inte komma åt kontrollpanelen"
+
+#: src/retroshine/gui/file_management_panel.py:347
 msgid "Please select an input folder"
 msgstr "Välj en indatamapp"
 
-#: src/retroshine/gui/file_management_panel.py:355
+#: src/retroshine/gui/file_management_panel.py:364
 #, python-brace-format
 msgid "Starting batch processing of {N} images..."
 msgstr "Startar batchbearbetning av {N} bilder..."
 
-#: src/retroshine/gui/file_management_panel.py:361
+#: src/retroshine/gui/file_management_panel.py:370
 msgid "Error: Number of input files and output files differ!"
 msgstr "Fel: Antalet indatafiler och utdatafiler skiljer sig åt!"
 
-#: src/retroshine/gui/file_management_panel.py:427
+#: src/retroshine/gui/file_management_panel.py:440
 #, python-brace-format
 msgid "Processed {n}/{N}: "
 msgstr "Bearbetade {n}/{N}: "
 
-#: src/retroshine/gui/file_management_panel.py:429
+#: src/retroshine/gui/file_management_panel.py:442
 msgid " - Success"
 msgstr " - Lyckades"
 
-#: src/retroshine/gui/file_management_panel.py:431
+#: src/retroshine/gui/file_management_panel.py:444
 msgid " - Failed: "
 msgstr " - Misslyckades: "
 
-#: src/retroshine/gui/file_management_panel.py:453
+#: src/retroshine/gui/file_management_panel.py:467
 #, python-brace-format
 msgid "Batch processing complete. {N} files processed, {M} with errors."
 msgstr "Batchbearbetning slutförd. {N} filer bearbetade, {M} med fel."
 
-#: src/retroshine/gui/file_management_panel.py:455
+#: src/retroshine/gui/file_management_panel.py:469
 #, python-brace-format
 msgid "Batch processing complete. {N} files processed."
 msgstr "Batchbearbetning slutförd. {N} filer bearbetade."
@@ -447,17 +447,17 @@ msgid "Output file does not exist yet: {path}"
 msgstr "Utdatafilen finns inte ännu: {path}"
 
 #: src/retroshine/gui/preview_widget.py:291
-#: src/retroshine/gui/preview_widget.py:469
+#: src/retroshine/gui/preview_widget.py:480
 msgid "Error: Could not access file management panel"
 msgstr "Fel: Kunde inte komma åt filhanteringspanelen"
 
 #: src/retroshine/gui/preview_widget.py:297
-#: src/retroshine/gui/preview_widget.py:475
+#: src/retroshine/gui/preview_widget.py:486
 msgid "Error: Could not find output file in list"
 msgstr "Fel: Kunde inte hitta utdatafilen i listan"
 
 #: src/retroshine/gui/preview_widget.py:303
-#: src/retroshine/gui/preview_widget.py:481
+#: src/retroshine/gui/preview_widget.py:492
 msgid "Error: Could not find corresponding input file"
 msgstr "Fel: Kunde inte hitta motsvarande indatafil"
 
@@ -466,43 +466,43 @@ msgstr "Fel: Kunde inte hitta motsvarande indatafil"
 msgid "Error: File not found: {path}"
 msgstr "Fel: Filen hittades inte: {path}"
 
-#: src/retroshine/gui/preview_widget.py:404
+#: src/retroshine/gui/preview_widget.py:415
 #, python-brace-format
 msgid "Error: Could not load image {path}"
 msgstr "Fel: Kunde inte ladda bilden {path}"
 
-#: src/retroshine/gui/preview_widget.py:421
+#: src/retroshine/gui/preview_widget.py:432
 #, python-brace-format
 msgid "Showing {filename}"
 msgstr "Visar {filename}"
 
-#: src/retroshine/gui/preview_widget.py:464
+#: src/retroshine/gui/preview_widget.py:475
 #, python-brace-format
 msgid "Processing preview for {filename}"
 msgstr "Bearbetar förhandsvisning för {filename}"
 
-#: src/retroshine/gui/preview_widget.py:587
+#: src/retroshine/gui/preview_widget.py:598
 msgid "Preview generated for"
 msgstr "Förhandsgranskning genererad för"
 
-#: src/retroshine/gui/preview_widget.py:643
+#: src/retroshine/gui/preview_widget.py:654
 #, python-brace-format
 msgid "Error: {message}"
 msgstr "Fel: {message}"
 
-#: src/retroshine/gui/preview_widget.py:824
+#: src/retroshine/gui/preview_widget.py:835
 msgid "Preview generated successfully"
 msgstr "Förhandsgranskning genererad"
 
-#: src/retroshine/gui/preview_widget.py:824
+#: src/retroshine/gui/preview_widget.py:835
 msgid "Failed to generate preview"
 msgstr "Misslyckades att generera förhandsgranskning"
 
-#: src/retroshine/utils/autolevels_wrapper.py:113
+#: src/retroshine/utils/autolevels_wrapper.py:121
 msgid "AutoLevels processing complete"
 msgstr "AutoLevels-bearbetning slutförd"
 
-#: src/retroshine/utils/autolevels_wrapper.py:115
+#: src/retroshine/utils/autolevels_wrapper.py:123
 #, python-brace-format
 msgid "AutoLevels error: {message}"
 msgstr "AutoLevels-fel: {message}"

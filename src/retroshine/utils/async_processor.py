@@ -53,33 +53,28 @@ class AsyncProcessor(QObject):
         try:
             return process_func(input_path, input_folder, parameters, output_folder, output_suffix)
         except Exception as e:
-            print(f"Error processing image: {e}")
             return False, str(e)
 
     def _task_completed(self, future, input_path):
         """Called when a task is completed."""
-        # print("_task_completed. grabbing futures lock.")
-        with self.lock:
-            if input_path in self.futures and self.futures[input_path] == future:
-                # print("input_path is still in self.futures, removing it...")
-                del self.futures[input_path]
-                try:
-                    result = future.result()
-                    # print("checking future.result...")
-                    if isinstance(result, tuple) and len(result) == 2:
-                        success, message = result
-                        # print(f"is tuple (message is {message}) and succes is {success}")
-                    else:
-                        success = bool(result)
-                        message = ""
-                        print(f"no message, success is {success}")
-                    # print("calling self.processing_complete.emit on input_path...")
-                    self.processing_complete.emit(input_path, success, message)
-                except concurrent.futures.CancelledError:
-                    pass
-                except Exception as e:
-                    print(f"Task error: {e}")
-                    self.processing_complete.emit(input_path, False, str(e))
+        # Remove from futures dict without lock to avoid deadlock
+        # This is safe because we're only removing our own entry
+        if input_path in self.futures and self.futures[input_path] == future:
+            del self.futures[input_path]
+
+        try:
+            result = future.result()
+            if isinstance(result, tuple) and len(result) == 2:
+                success, message = result
+            else:
+                print(f"WARNING: Expected tuple with 2 elements, got {type(result)} with {len(result)} elements")
+                success = bool(result)
+                message = ""
+            self.processing_complete.emit(input_path, success, message)
+        except concurrent.futures.CancelledError:
+            pass
+        except Exception as e:
+            self.processing_complete.emit(input_path, False, str(e))
 
     def cancel_task(self, input_path):
         """Cancel a task for the given output path if it exists."""

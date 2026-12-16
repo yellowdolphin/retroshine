@@ -268,10 +268,13 @@ class FileManagementPanel(QWidget):
                 # Find the item with the same filename
                 for i in range(self.input_list.count()):
                     if self.input_list.item(i).text() == current_input_filename:
-                        # Select this item in both lists
+                        # Select this item in both lists without triggering signals
+                        self.input_list.blockSignals(True)
+                        self.output_list.blockSignals(True)
                         self.input_list.setCurrentRow(i)
-                        # The selection handler will take care of selecting the output file
-                        # and emitting the appropriate signal
+                        self.output_list.setCurrentRow(i)
+                        self.input_list.blockSignals(False)
+                        self.output_list.blockSignals(False)
                         break
 
         except Exception as e:
@@ -305,14 +308,6 @@ class FileManagementPanel(QWidget):
 
     def _write_output_images(self):
         """Process all output images in the list."""
-        # Get the current parameters from the control panel
-        main_window = self.window()
-        if not hasattr(main_window, 'control_panel'):
-            QMessageBox.warning(self, _("Error"), _("Could not access control panel"))
-            return
-
-        self.current_parameters = main_window.control_panel.current_parameters
-
         # Check if we have any files to process
         if self.output_list.count() == 0:
             QMessageBox.information(self, _("No Files"), _("No output files to process"))
@@ -331,6 +326,20 @@ class FileManagementPanel(QWidget):
 
         if reply != QMessageBox.StandardButton.Yes:
             return
+
+        # Get the current parameters from the control panel
+        main_window = self.window()
+        if not hasattr(main_window, 'control_panel'):
+            QMessageBox.warning(self, _("Error"), _("Could not access control panel"))
+            return
+
+        self.current_parameters = main_window.control_panel.current_parameters
+
+        # Add exiftool path
+        exiftool_executable = 'exiftool.exe' if os.name == 'nt' else 'exiftool'
+        exiftool_path = resource_path(f'_internal/exiftool/{exiftool_executable}')
+        if exiftool_path:
+            self.current_parameters['exiftool'] = str(exiftool_path)
 
         # Get folder path
         folder_path = self.folder_path_portal
@@ -376,12 +385,16 @@ class FileManagementPanel(QWidget):
                     self.kwargs = kwargs
 
                 def run(self):
+                    callback = self.kwargs.get('callback')
                     try:
                         success, message = process_image(*self.args, **self.kwargs)
-                        if not success:
-                            print(message)
+                        if not success and callback:
+                            for input_path in input_paths:
+                                callback(input_path, False, message)
                     except Exception as e:
-                        print(f"Batch processing failed: {e}")
+                        if callback:
+                            for input_path in input_paths:
+                                callback(input_path, False, str(e))
 
             # Assign worker to class attribute to prevent garbage collection before
             # the worker has finished.
@@ -430,6 +443,7 @@ class FileManagementPanel(QWidget):
         else:
             status += str(input_path) + _(" - Failed: ") + str(message)
             self.files_with_errors += 1
+            print(message)  # console output for debugging
 
         self.status_updated.emit(status)
 

@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 import autolevels as al
 import gettext
 from retroshine.utils.packaging import resource_path
@@ -36,6 +37,8 @@ def process_image(input_path: str, input_folder: str, parameters: dict,
     cmd = []
 
     # Add folder parameter (input path)
+    if not Path(input_folder).exists():
+        return False, _(f'Error: {input_folder} does not exist')
     cmd.extend(["--folder", input_folder])
 
     # Mode
@@ -76,6 +79,9 @@ def process_image(input_path: str, input_folder: str, parameters: dict,
     if "model" in parameters:
         cmd.extend(["--model", parameters["model"]])
 
+    if "exiftool" in parameters:
+        cmd.extend(["--exiftool", parameters["exiftool"]])
+
     # Saturation
     if "saturation" in parameters:
         cmd.extend(["--saturation", parameters["saturation"]])
@@ -86,7 +92,11 @@ def process_image(input_path: str, input_folder: str, parameters: dict,
     # Add outdir parameter (output or preview path)
     # If not specified, use input_folder (CLI otherwise uses ".", which does not make sense here)
     output_folder = output_folder or input_folder
-    cmd.extend(["--outdir", output_folder])
+    if Path(input_folder).is_absolute() and not Path(output_folder).is_absolute():
+        output_folder = str(Path(input_folder) / output_folder)
+    if output_folder:
+        cmd.extend(["--outdir", output_folder])
+        Path(output_folder).mkdir(parents=True, exist_ok=True)
 
     # Add suffix parameter
     if output_suffix:
@@ -99,10 +109,8 @@ def process_image(input_path: str, input_folder: str, parameters: dict,
     # Add input_path(s) as final argument
     cmd.append("--")
     if isinstance(input_path, list):
-        num_input_files = len(input_path)
         cmd.extend(input_path)
     else:
-        num_input_files = 1
         cmd.append(input_path)
 
     try:

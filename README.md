@@ -120,6 +120,9 @@ On **Windows**: delete the following files:
     del .venv\Lib\site-packages\PyQt6\Qt6\bin\msvcp*.dll
     del .venv\Lib\site-packages\PyQt6\Qt6\bin\vcruntime*.dll
 
+Download exiftool, extract in folder exiftool (Windows: rename executable to exiftool.exe),
+delete earlier versions. Expected location: `exiftool/any_subfolder/exiftool(.exe)
+
 To generate mo files for GUI translation run:
 
     python scripts/build-mo.py
@@ -142,14 +145,15 @@ To test on Wayland or XCB:
 
 To update NOTICE.txt, run:
 
-    uvx pip-licenses --python .venv/bin/python --without-license-paths
+    uvx pip-licenses@5.5.5 --python .venv/bin/python --no-license-path
 
 ### Build Linux app (AppImage, deb)
 
     pyinstaller src/retroshine/main.py --name "RetroShine" \
         --add-data=models:models --add-data=icons:icons \
         --add-data=LICENSE:. --add-data=NOTICE.txt:. \
-        --add-data=translations/mo:locale
+        --add-data=translations/mo:locale \
+        --add-data=exiftool/Image-ExifTool-13.58:exiftool
     scripts/make_AppImage.sh
     scripts/make_deb.sh
 
@@ -159,7 +163,10 @@ To update NOTICE.txt, run:
         --icon=icons\retroshine.ico --windowed --manifest app.manifest ^
         --add-data=models:models --add-data=icons:icons ^
         --add-data=LICENSE:. --add-data=NOTICE.txt:. ^
-        --add-data=translations/mo:locale
+        --add-data=translations/mo:locale ^
+        --add-data=exiftool\exiftool-13.58_64:exiftool
+
+For debugging with console output, skip the `--windowed` option, add `--onedir --debug=all`.
 
 ## Legal
 

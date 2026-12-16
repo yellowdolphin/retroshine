@@ -448,7 +448,7 @@ class ControlPanel(QWidget):
         version_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         about_layout.addWidget(version_label)
 
-        copyright_label = QLabel("Copyright © 2025 Marius Wanko.\nAll rights reserved.")
+        copyright_label = QLabel("Copyright © 2026 Marius Wanko.\nAll rights reserved.")
         copyright_label.setWordWrap(True)
         copyright_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         about_layout.addWidget(copyright_label)

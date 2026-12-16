@@ -47,7 +47,10 @@ build/
 Thumbs.db
 
 # Models
-*.onnx
+models
+
+# Bundle
+exiftool
 
 # User, test
 notes.txt

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: retroshine 1.0\n"
 "Report-Msgid-Bugs-To: translations@retroshine.eu\n"
-"POT-Creation-Date: 2026-12-16 15:52+0100\n"
+"POT-Creation-Date: 2025-12-19 01:06+0100\n"
 "PO-Revision-Date: 2025-09-17 22:51+0200\n"
 "Last-Translator: anthropic/claude-sonnet-4.5\n"
 "Language-Team: none\n"
@@ -340,7 +340,7 @@ msgid "Output Files"
 msgstr "File di output"
 
 #: src/retroshine/gui/file_management_panel.py:133
-#: src/retroshine/gui/file_management_panel.py:324
+#: src/retroshine/gui/file_management_panel.py:319
 msgid "Write Output Files"
 msgstr "Scrivi file di output"
 
@@ -352,24 +352,15 @@ msgstr "Seleziona cartella di input"
 msgid "Select Output Directory"
 msgstr "Seleziona directory di output"
 
-#: src/retroshine/gui/file_management_panel.py:311
-#: src/retroshine/gui/file_management_panel.py:338
-msgid "Error"
-msgstr "Errore"
-
-#: src/retroshine/gui/file_management_panel.py:311
-msgid "Could not access control panel"
-msgstr "Impossibile accedere al pannello di controllo"
-
-#: src/retroshine/gui/file_management_panel.py:318
+#: src/retroshine/gui/file_management_panel.py:313
 msgid "No Files"
 msgstr "Nessun file"
 
-#: src/retroshine/gui/file_management_panel.py:318
+#: src/retroshine/gui/file_management_panel.py:313
 msgid "No output files to process"
 msgstr "Nessun file di output da elaborare"
 
-#: src/retroshine/gui/file_management_panel.py:325
+#: src/retroshine/gui/file_management_panel.py:320
 #, python-brace-format
 msgid ""
 "Process {N} images with current settings?\n"
@@ -380,38 +371,47 @@ msgstr ""
 "Gli output verranno scritti in\n"
 "{filename}."
 
-#: src/retroshine/gui/file_management_panel.py:338
+#: src/retroshine/gui/file_management_panel.py:333
+#: src/retroshine/gui/file_management_panel.py:347
+msgid "Error"
+msgstr "Errore"
+
+#: src/retroshine/gui/file_management_panel.py:333
+msgid "Could not access control panel"
+msgstr "Impossibile accedere al pannello di controllo"
+
+#: src/retroshine/gui/file_management_panel.py:347
 msgid "Please select an input folder"
 msgstr "Seleziona una cartella di input"
 
-#: src/retroshine/gui/file_management_panel.py:355
+#: src/retroshine/gui/file_management_panel.py:364
 #, python-brace-format
 msgid "Starting batch processing of {N} images..."
 msgstr "Avvio elaborazione batch di {N} immagini..."
 
-#: src/retroshine/gui/file_management_panel.py:361
+#: src/retroshine/gui/file_management_panel.py:370
 msgid "Error: Number of input files and output files differ!"
 msgstr "Errore: Il numero di file di input e output differisce!"
 
-#: src/retroshine/gui/file_management_panel.py:427
+#: src/retroshine/gui/file_management_panel.py:440
 #, python-brace-format
 msgid "Processed {n}/{N}: "
 msgstr "Elaborati {n}/{N}: "
 
-#: src/retroshine/gui/file_management_panel.py:429
+#: src/retroshine/gui/file_management_panel.py:442
 msgid " - Success"
 msgstr " - Successo"
 
-#: src/retroshine/gui/file_management_panel.py:431
+#: src/retroshine/gui/file_management_panel.py:444
 msgid " - Failed: "
 msgstr " - Errore: "
 
-#: src/retroshine/gui/file_management_panel.py:453
+#: src/retroshine/gui/file_management_panel.py:467
 #, python-brace-format
 msgid "Batch processing complete. {N} files processed, {M} with errors."
 msgstr "Elaborazione batch completata. {N} file elaborati, {M} con errori."
 
-#: src/retroshine/gui/file_management_panel.py:455
+#: src/retroshine/gui/file_management_panel.py:469
 #, python-brace-format
 msgid "Batch processing complete. {N} files processed."
 msgstr "Elaborazione batch completata. {N} file elaborati."
@@ -447,17 +447,17 @@ msgid "Output file does not exist yet: {path}"
 msgstr "Il file di output non esiste ancora: {path}"
 
 #: src/retroshine/gui/preview_widget.py:291
-#: src/retroshine/gui/preview_widget.py:469
+#: src/retroshine/gui/preview_widget.py:480
 msgid "Error: Could not access file management panel"
 msgstr "Errore: Impossibile accedere al pannello di gestione file"
 
 #: src/retroshine/gui/preview_widget.py:297
-#: src/retroshine/gui/preview_widget.py:475
+#: src/retroshine/gui/preview_widget.py:486
 msgid "Error: Could not find output file in list"
 msgstr "Errore: Impossibile trovare il file di output nell'elenco"
 
 #: src/retroshine/gui/preview_widget.py:303
-#: src/retroshine/gui/preview_widget.py:481
+#: src/retroshine/gui/preview_widget.py:492
 msgid "Error: Could not find corresponding input file"
 msgstr "Errore: Impossibile trovare il file di input corrispondente"
 
@@ -466,43 +466,43 @@ msgstr "Errore: Impossibile trovare il file di input corrispondente"
 msgid "Error: File not found: {path}"
 msgstr "Errore: File non trovato: {path}"
 
-#: src/retroshine/gui/preview_widget.py:404
+#: src/retroshine/gui/preview_widget.py:415
 #, python-brace-format
 msgid "Error: Could not load image {path}"
 msgstr "Errore: Impossibile caricare l'immagine {path}"
 
-#: src/retroshine/gui/preview_widget.py:421
+#: src/retroshine/gui/preview_widget.py:432
 #, python-brace-format
 msgid "Showing {filename}"
 msgstr "Visualizzazione di {filename}"
 
-#: src/retroshine/gui/preview_widget.py:464
+#: src/retroshine/gui/preview_widget.py:475
 #, python-brace-format
 msgid "Processing preview for {filename}"
 msgstr "Elaborazione anteprima per {filename}"
 
-#: src/retroshine/gui/preview_widget.py:587
+#: src/retroshine/gui/preview_widget.py:598
 msgid "Preview generated for"
 msgstr "Anteprima generata per"
 
-#: src/retroshine/gui/preview_widget.py:643
+#: src/retroshine/gui/preview_widget.py:654
 #, python-brace-format
 msgid "Error: {message}"
 msgstr "Errore: {message}"
 
-#: src/retroshine/gui/preview_widget.py:824
+#: src/retroshine/gui/preview_widget.py:835
 msgid "Preview generated successfully"
 msgstr "Anteprima generata con successo"
 
-#: src/retroshine/gui/preview_widget.py:824
+#: src/retroshine/gui/preview_widget.py:835
 msgid "Failed to generate preview"
 msgstr "Impossibile generare l'anteprima"
 
-#: src/retroshine/utils/autolevels_wrapper.py:113
+#: src/retroshine/utils/autolevels_wrapper.py:121
 msgid "AutoLevels processing complete"
 msgstr "Elaborazione AutoLevels completata"
 
-#: src/retroshine/utils/autolevels_wrapper.py:115
+#: src/retroshine/utils/autolevels_wrapper.py:123
 #, python-brace-format
 msgid "AutoLevels error: {message}"
 msgstr "Errore AutoLevels: {message}"

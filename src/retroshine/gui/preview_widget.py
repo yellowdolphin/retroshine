@@ -392,12 +392,23 @@ class PreviewWidget(QWidget):
 
         pixmap = QPixmap(path)
         if pixmap.isNull():
-            # Try loading with PIL
+            # Try loading with PIL, resize preview to avoid limit of QPixmap (256 MB)
+            # The limit for input/output is set in autolevels (PIL MAX_IMAGE_PIXELS)
             print(f"Could not load image {path} with QPixmap, trying PIL.")
             try:
                 with Image.open(path) as pil_image:
+                    if pil_image.width * pil_image.height > 18662400:
+                        # Resize to max of 4320 x 4320 (8K screen height)
+                        if pil_image.width > pil_image.height:
+                            new_width = 4320
+                            new_height = new_width * pil_image.height // pil_image.width
+                        else:
+                            new_height = 4320
+                            new_width = new_height * pil_image.width // pil_image.height
+                        pil_image = pil_image.resize((new_width, new_height))
                     pixmap = self._qpixmap_from_pil(pil_image)
             except Exception as e:
+                print(f"Error loading image: {e}")
                 pixmap = None
 
             if not pixmap or pixmap.isNull():
@@ -437,13 +448,13 @@ class PreviewWidget(QWidget):
 
     def _calculate_histogram(self, pixmap):
         """Return an RGB histogram of a QImage, shape (3, 256)."""
-        image = pixmap.toImage().convertToFormat(QImage.Format.Format_RGBA8888)
-        width = image.width()
-        height = image.height()
+        q_image = pixmap.toImage().convertToFormat(QImage.Format.Format_RGBA8888)
+        ptr = q_image.bits()
+        ptr.setsize(q_image.width() * q_image.height() * 4)  # make the sip.voidptr behave as a bytes-like object
 
-        image = image.bits()
-        image.setsize(width * height * 4)  # make the sip.voidptr behave as a bytes-like object
-        image = np.frombuffer(bytes(image), np.uint8).copy().reshape(height, width, 4)[..., :3]
+        # copy the data into numpy-managed memory
+        image = np.frombuffer(bytes(ptr), np.uint8).copy()  # crashes if q_image has already been garbage-collected
+        image = image.reshape(q_image.height(), q_image.width(), 4)[..., :3]  # prevent q_image from being garbage collected
 
         try:
             histograms = np.array(Image.fromarray(image).histogram()).reshape(3, 256)

@@ -11,7 +11,9 @@
     {"code": "nl_NL", "name": "Dutch", "native_name": "Nederlands"},
     {"code": "pt_PT", "name": "Portuguese", "native_name": "Português"},
     {"code": "sv_SE", "name": "Swedish", "native_name": "Svenska"},
-    {"code": "fi_FI", "name": "Finnish", "native_name": "Suomi"}
+    {"code": "fi_FI", "name": "Finnish", "native_name": "Suomi"},
+    {"code": "cs_CZ", "name": "Czech", "native_name": "Čeština"},
+    {"code": "el_GR", "name": "Greek", "native_name": "Νέα Ελληνικά"}
   ],
   "default_language": "en"
 }
