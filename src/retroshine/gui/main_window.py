@@ -1,3 +1,5 @@
+import gettext
+
 from PyQt6.QtWidgets import (
     QMainWindow,
     QWidget,
@@ -5,21 +7,39 @@ from PyQt6.QtWidgets import (
     QSplitter,
     QStatusBar,
 )
-from PyQt6.QtCore import Qt, pyqtSlot
+from PyQt6.QtCore import Qt, pyqtSlot, QLocale
 from PyQt6.QtGui import QIcon
 from retroshine.gui.file_management_panel import FileManagementPanel
 from retroshine.gui.preview_widget import PreviewWidget
 from retroshine.gui.control_panel import ControlPanel
 from retroshine.utils.packaging import resource_path
 
+gettext.bindtextdomain("retroshine", resource_path("_internal/locale"))
+gettext.textdomain("retroshine")
+locale = QLocale.system()
+
+language_code = locale.name()  # e.g. "de_DE"
+language = language_code.split('_')[0]
+locale_path = resource_path("_internal/locale")
+translation = gettext.translation("retroshine", localedir=locale_path, languages=[language], fallback=True)
+translation.install()
+_ = translation.gettext
+
+
 class MainWindow(QMainWindow):
-    def __init__(self):
+    def __init__(self, small_screen, window_size):
         super().__init__()
+
+        if small_screen:
+            # Adapt to screensize of older laptops
+            self.resize(*window_size)
+        else:
+            self.resize(*window_size)
+        #self.setMinimumSize(1366, 768)  # allows window to be smaller (squeeze)
+
         self.setWindowTitle("RetroShine")
         icon_path = resource_path('_internal/icons/icon128.png')
         self.setWindowIcon(QIcon(str(icon_path)))  # On GNOME there are no title bar icons
-        self.setMinimumSize(1170, 580)
-        self.resize(1366, 700)  # Set the initial size
 
         # Create splitter for resizable panels
         splitter = QSplitter(Qt.Orientation.Horizontal)
@@ -40,7 +60,7 @@ class MainWindow(QMainWindow):
         splitter.addWidget(self.preview)
 
         # Create control panel (right)
-        self.control_panel = ControlPanel()
+        self.control_panel = ControlPanel(small_screen)
         splitter.addWidget(self.control_panel)
 
         # Set initial sizes for the panels (proportionally)
@@ -57,7 +77,7 @@ class MainWindow(QMainWindow):
         # Create status bar
         self.statusBar = QStatusBar()
         self.setStatusBar(self.statusBar)
-        self.statusBar.showMessage("Ready")
+        self.statusBar.showMessage(_("Ready"))
 
         # Connect signals
         self.file_panel.input_file_selected.connect(self.preview.update_preview)
@@ -100,6 +120,8 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event):
         """Clean up resources before closing."""
-        self.preview._cleanup_temp_dir()
+        self.preview._cleanup_temp_dir(rmdir=True)
+        self.control_panel.exported_curves.unlink(missing_ok=True)
+
         super().closeEvent(event)
         event.accept()

@@ -1,0 +1,554 @@
+# Ukrainian translations for retroshine package.
+# Copyright (C) 2025 'RetroShine team'
+# This file is distributed under the same license as the retroshine package.
+# Automatically generated, 2025.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: retroshine 1.0\n"
+"Report-Msgid-Bugs-To: translations@retroshine.eu\n"
+"POT-Creation-Date: 2026-12-15 22:48+0100\n"
+"PO-Revision-Date: 2025-09-17 22:51+0200\n"
+"Last-Translator: anthropic/claude-sonnet-4.5\n"
+"Language-Team: none\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/retroshine/gui/control_panel.py:82
+msgid "Curve Correction"
+msgstr "Виправлення кривої"
+
+#: src/retroshine/gui/control_panel.py:94
+msgid "Manual/Levels"
+msgstr "Ручне/Рівні"
+
+#: src/retroshine/gui/control_panel.py:96
+msgid "Automatic"
+msgstr "Автоматично"
+
+#: src/retroshine/gui/control_panel.py:143
+msgid "Gamma Correction"
+msgstr "Корекція гами"
+
+#: src/retroshine/gui/control_panel.py:148
+msgid "Gamma"
+msgstr "Гама"
+
+#: src/retroshine/gui/control_panel.py:164
+msgid "Red"
+msgstr "Червоний"
+
+#: src/retroshine/gui/control_panel.py:165
+msgid "Green"
+msgstr "Зелений"
+
+#: src/retroshine/gui/control_panel.py:166
+msgid "Blue"
+msgstr "Синій"
+
+#: src/retroshine/gui/control_panel.py:181
+#: src/retroshine/gui/control_panel.py:185
+msgid "Saturation"
+msgstr "Насиченість"
+
+#: src/retroshine/gui/control_panel.py:195
+msgid "Apply saturation before other corrections"
+msgstr "Застосувати насиченість перед іншими виправленнями"
+
+#: src/retroshine/gui/control_panel.py:210
+msgid "Target Values for Black/White Point"
+msgstr "Цільові значення для точок чорного/білого"
+
+#: src/retroshine/gui/control_panel.py:214
+msgid "Target black"
+msgstr "Цільовий чорний"
+
+#: src/retroshine/gui/control_panel.py:221
+msgid "Target white"
+msgstr "Цільовий білий"
+
+#: src/retroshine/gui/control_panel.py:227
+msgid "Preserve original white point"
+msgstr "Зберегти оригінальну білу точку"
+
+#: src/retroshine/gui/control_panel.py:237
+msgid "Clipping Settings"
+msgstr "Налаштування обрізання"
+
+#: src/retroshine/gui/control_panel.py:240
+msgid "Below black"
+msgstr "Нижче чорного"
+
+#: src/retroshine/gui/control_panel.py:248
+msgid "Above white"
+msgstr "Вище білого"
+
+#: src/retroshine/gui/control_panel.py:262
+msgid "Limits for Low-Contrast/Underexposed Images"
+msgstr "Обмеження для низькоконтрастних/недоекспонованих зображень"
+
+#: src/retroshine/gui/control_panel.py:265
+#: src/retroshine/gui/control_panel.py:683
+msgid "Max black for full correction"
+msgstr "Макс. чорний для повної корекції"
+
+#: src/retroshine/gui/control_panel.py:273
+#: src/retroshine/gui/control_panel.py:693
+msgid "Max black point change"
+msgstr "Макс. зміна точки чорного"
+
+#: src/retroshine/gui/control_panel.py:281
+#: src/retroshine/gui/control_panel.py:702
+msgid "Min white for full correction"
+msgstr "Мін. білий для повної корекції"
+
+#: src/retroshine/gui/control_panel.py:289
+#: src/retroshine/gui/control_panel.py:722
+msgid "Max white point change"
+msgstr "Макс. зміна точки білого"
+
+#: src/retroshine/gui/control_panel.py:320
+#: src/retroshine/gui/control_panel.py:738
+msgid "Black/White Point Sampling Mode"
+msgstr "Режим вибірки чорної/білої точки"
+
+#: src/retroshine/gui/control_panel.py:332
+msgid "Mode"
+msgstr "Режим"
+
+#: src/retroshine/gui/control_panel.py:342
+msgid "Curve Model"
+msgstr "Модель кривої"
+
+#: src/retroshine/gui/control_panel.py:346
+msgid "Select model for automatic correction"
+msgstr "Виберіть модель для автоматичного виправлення"
+
+#: src/retroshine/gui/control_panel.py:359
+msgid "Model"
+msgstr "Модель"
+
+#: src/retroshine/gui/control_panel.py:370
+msgid "No Curve Models Found"
+msgstr "Не знайдено моделей кривих"
+
+#: src/retroshine/gui/control_panel.py:372
+msgid "No curve model files (*.onnx) were found in the models directory."
+msgstr "У каталозі моделей не знайдено файлів моделей кривих (*.onnx)."
+
+#: src/retroshine/gui/control_panel.py:373
+msgid "Automatic Curve Correction will not be available."
+msgstr "Автоматичне виправлення кривої буде недоступне."
+
+#: src/retroshine/gui/control_panel.py:374
+msgid "Please download a curve model file and place it in the models directory."
+msgstr "Будь ласка, завантажте файл моделі кривої та помістіть його у каталог моделей."
+
+#: src/retroshine/gui/control_panel.py:383
+msgid "Automatic Curve Correction unavailable - no models found"
+msgstr "Автоматичне виправлення кривої недоступне - не знайдено моделей"
+
+#: src/retroshine/gui/control_panel.py:397
+msgid "ICC Profile"
+msgstr "Профіль ICC"
+
+#: src/retroshine/gui/control_panel.py:400
+msgid "Convert to sRGB color space"
+msgstr "Перетворити в колірний простір sRGB"
+
+#: src/retroshine/gui/control_panel.py:409
+msgid "Select ICC profile file (.icc, .icm)"
+msgstr "Виберіть файл ICC-профілю (.icc, .icm)"
+
+#: src/retroshine/gui/control_panel.py:412
+#: src/retroshine/gui/file_management_panel.py:71
+#: src/retroshine/gui/file_management_panel.py:97
+msgid "Browse..."
+msgstr "Огляд..."
+
+#: src/retroshine/gui/control_panel.py:463
+msgid "Privacy Policy"
+msgstr "Політика конфіденційності"
+
+#: src/retroshine/gui/control_panel.py:466
+msgid "No ads, no trackers, no third-party services.<br>See <a href='https://retroshine.eu/privacy_policy.html'>Privacy Policy</a> for more information."
+msgstr "Без реклами, без трекерів, без сторонніх сервісів.<br>Дивіться <a href='https://retroshine.eu/uk/privacy_policy.html'>Політику конфіденційності</a> для отримання додаткової інформації."
+
+#: src/retroshine/gui/control_panel.py:477
+msgid "License"
+msgstr "Ліцензія"
+
+#: src/retroshine/gui/control_panel.py:480
+msgid "RetroShine uses <a href='https://pypi.org/project/autolevels/'>AutoLevels</a> as its backend processing engine."
+msgstr "RetroShine використовує <a href='https://pypi.org/project/autolevels/'>AutoLevels</a> як механізм обробки."
+
+#: src/retroshine/gui/control_panel.py:486
+msgid "<a href='https://github.com/yellowdolphin/retroshine'>RetroShine</a> and <a href='https://github.com/yellowdolphin/autolevels'>AutoLevels</a> are free, open-source software available on <a href='https://github.com/yellowdolphin'>GitHub</a>. RetroShine is licensed under <a href='https://github.com/yellowdolphin/retroshine/blob/master/LICENSE'>GPL-3.0-only</a>. Licenses of dynamically linked libraries can be found <a href='https://github.com/yellowdolphin/retroshine/blob/master/NOTICE.txt'>here</a>."
+msgstr "<a href='https://github.com/yellowdolphin/retroshine'>RetroShine</a> і <a href='https://github.com/yellowdolphin/autolevels'>AutoLevels</a> — це безкоштовне програмне забезпечення з відкритим вихідним кодом, доступне на <a href='https://github.com/yellowdolphin'>GitHub</a>. RetroShine ліцензовано за ліцензією <a href='https://github.com/yellowdolphin/retroshine/blob/master/LICENSE'>GPL-3.0-only</a>. Ліцензії динамічно підключених бібліотек можна знайти <a href='https://github.com/yellowdolphin/retroshine/blob/master/NOTICE.txt'>тут</a>."
+
+#: src/retroshine/gui/control_panel.py:497
+msgid "Bugs && Feature Requests"
+msgstr "Помилки та запити на функції"
+
+#: src/retroshine/gui/control_panel.py:499
+msgid "Bugs and feature requests are welcome! Raise an issue <a href='https://github.com/yellowdolphin/autolevels/issues'>here</a> or send an email to <a href='mailto:contact@retroshine.eu'>contact@retroshine.eu</a>"
+msgstr "Повідомлення про помилки та запити на нові функції вітаються! Створіть запит <a href='https://github.com/yellowdolphin/autolevels/issues'>тут</a> або надішліть електронний лист на <a href='mailto:contact@retroshine.eu'>contact@retroshine.eu</a>"
+
+#: src/retroshine/gui/control_panel.py:516
+msgid "Uninstall"
+msgstr "Видалити"
+
+#: src/retroshine/gui/control_panel.py:523
+msgid "Basic"
+msgstr "Основні"
+
+#: src/retroshine/gui/control_panel.py:524
+msgid "Levels"
+msgstr "Рівні"
+
+#: src/retroshine/gui/control_panel.py:525
+msgid "Advanced"
+msgstr "Додаткові"
+
+#: src/retroshine/gui/control_panel.py:526
+msgid "Help"
+msgstr "Довідка"
+
+#: src/retroshine/gui/control_panel.py:538
+msgid "Reset to Defaults"
+msgstr "Скинути до стандартних"
+
+#: src/retroshine/gui/control_panel.py:598
+#: src/retroshine/gui/control_panel.py:599
+#, python-brace-format
+msgid "no clipping in mode “{mode}”"
+msgstr "без обрізання в режимі «{mode}»"
+
+#: src/retroshine/gui/control_panel.py:674
+msgid "Select ICC Profile"
+msgstr "Вибрати ICC-профіль"
+
+#: src/retroshine/gui/control_panel.py:684
+msgid "Some images have a very high black point because they show scenes with naturally low contrast. You can use this parameter to set an upper limit for what is considered “black”.<br><br>If the measured black point is higher than this value, it will only be shifted by a smaller amount, defined by the “<code>Max black point change</code>” parameter below."
+msgstr "Деякі зображення мають дуже високу чорну точку, оскільки вони показують сцени з природно низьким контрастом. Ви можете використовувати цей параметр для встановлення верхньої межі того, що вважається «чорним».<br><br>Якщо виміряна чорна точка вища за це значення, вона буде зміщена лише на меншу величину, визначену параметром «<code>Макс. зміна чорної точки</code>» нижче."
+
+#: src/retroshine/gui/control_panel.py:694
+msgid "If an image has low contrast, this parameter limits the correction of shadows by setting an upper limit for the shift applied to the black point.<br><br>The same limit applies either to all color channels or to none (if no low contrast is detected)."
+msgstr "Якщо зображення має низький контраст, цей параметр обмежує корекцію тіней, встановлюючи верхню межу для зміщення, застосованого до чорної точки.<br><br>Те саме обмеження застосовується або до всіх колірних каналів, або до жодного (якщо низький контраст не виявлено)."
+
+#: src/retroshine/gui/control_panel.py:703
+msgid "Most photos (JPEG, 8-bit, sRGB) that were not professionally edited have clipped highlights (areas with a pixel value of 255) or are underexposed. This is particularly true for outdoor scenes, which typically have a much larger dynamic range (range of light intensities) than JPEG can handle. <br><br>Sometimes only some of the three color channels reach a value of 255 because white balance has been adjusted without proper highlight reconstruction. In this case, the best option is to restore the white point (“<code>Target white</code>”) and adjust white balance using <i>Gamma Correction</i>.<br><br>This parameter sets a lower limit for what is considered “white”. If the measured white point is lower than this value (in any channel), RetroShine preserves hue and saturation of the white point instead of shifting all three channels to “<code>Target white</code>”."
+msgstr "Більшість фотографій (JPEG, 8-біт, sRGB), які не були професійно відредаговані, мають обрізані світлі ділянки (області зі значенням пікселя 255) або є недоекспонованими. Це особливо характерно для зовнішніх сцен, які зазвичай мають набагато більший динамічний діапазон (діапазон інтенсивності світла), ніж може обробити JPEG. <br><br>Іноді лише деякі з трьох колірних каналів досягають значення 255, оскільки баланс білого було налаштовано без належного відновлення світлих ділянок. У цьому випадку найкращим варіантом є відновлення білої точки («<code>Цільовий білий</code>») та налаштування балансу білого за допомогою <i>Гама-корекції</i>.<br><br>Цей параметр встановлює нижню межу того, що вважається «білим». Якщо виміряна біла точка нижча за це значення (у будь-якому каналі), RetroShine зберігає відтінок і насиченість білої точки замість зміщення всіх трьох каналів до «<code>Цільовий білий</code>»."
+
+#: src/retroshine/gui/control_panel.py:723
+msgid "This parameter limits the maximum shift applied to the white point in underexposed images."
+msgstr "Цей параметр обмежує максимальне зміщення, застосоване до білої точки в недоекспонованих зображеннях."
+
+#: src/retroshine/gui/control_panel.py:728
+msgid "Curve Model Info"
+msgstr "Інформація про модель кривих"
+
+#: src/retroshine/gui/control_panel.py:729
+msgid "The curve model predicts for each image an optimal set of curves, one per color channel. You can download a free curve model from <a href='https://github.com/yellowdolphin/darktable-autolevels-module/releases/download/v1.0.0rc/free_xcittiny_wa14.onnx'>github</a> or our <a href='https://retroshine.eu/download/free_xcittiny_wa14.onnx'>webpage</a>.<br><br>Automatic Curve Correction disables the manual settings on the “Levels” tab."
+msgstr "Модель кривих передбачає для кожного зображення оптимальний набір кривих, по одній для кожного колірного каналу. Ви можете завантажити безкоштовну модель кривих з <a href='https://github.com/yellowdolphin/darktable-autolevels-module/releases/download/v1.0.0rc/free_xcittiny_wa14.onnx'>github</a> або з нашої <a href='https://retroshine.eu/download/free_xcittiny_wa14.onnx'>веб-сторінки</a>.<br><br>Автоматична корекція кривих вимикає ручні налаштування на вкладці «Рівні»."
+
+#: src/retroshine/gui/control_panel.py:739
+msgid "When black and white points are simply calculated as minimum (maximum) pixel values, the result is strongly affected by noise, sharpening, and compression artifacts. To avoid this, select one of the following methods:<dl><dt><b>smooth</b></dt><dd style=\"margin-bottom: 12px;\">Takes the pixel min/max values from a copy of the image smoothened with a 3×3 envelope to compensate for noise/sharpen effects.</dd><dt><b>smoother</b></dt><dd style=\"margin-bottom: 12px;\">Does the same with a 5×5 envelope.</dd><dt><b>histogram</b></dt><dd style=\"margin-bottom: 12px;\">Allows a certain fraction of pixels (clipping threshold) to be darker (brighter) than the black (white) point, respectively. The clipping thresholds can be set on the “Levels” tab (Clipping Settings). </dd><dt><b>perceptive</b></dt><dd style=\"margin-bottom: 12px;\">Does the same with a weighted histogram, which is slower but can improve the black point of images with color cast.</dd></dl>"
+msgstr "Коли точки чорного та білого просто обчислюються як мінімальні (максимальні) значення пікселів, результат сильно залежить від шуму, підвищення різкості та артефактів стиснення. Щоб уникнути цього, виберіть один із наступних методів:<dl><dt><b>smooth</b></dt><dd style=\"margin-bottom: 12px;\">Бере мін./макс. значення пікселів з копії зображення, згладженої конвертом 3×3 для компенсації ефектів шуму/різкості.</dd><dt><b>smoother</b></dt><dd style=\"margin-bottom: 12px;\">Робить те саме з конвертом 5×5.</dd><dt><b>histogram</b></dt><dd style=\"margin-bottom: 12px;\">Дозволяє певній частці пікселів (поріг обрізання) бути темнішими (світлішими) за точку чорного (білого) відповідно. Пороги обрізання можна встановити на вкладці «Рівні» (Налаштування обрізання). </dd><dt><b>perceptive</b></dt><dd style=\"margin-bottom: 12px;\">Робить те саме зі зваженою гістограмою, що повільніше, але може покращити точку чорного для зображень з кольоровим відтінком.</dd></dl>"
+
+#: src/retroshine/gui/control_panel.py:760
+msgid "ICC Profile Info"
+msgstr "Інформація про ICC-профіль"
+
+#: src/retroshine/gui/control_panel.py:761
+msgid "When scanning images, the raw data is usually converted to sRGB color space by the scan software using an ICC profile calibrated to the device. Alternatively, you can try disabling the color conversion and save the images in the original color space. Then you can specify the ICC file for your scanner here to do the conversion <em>after</em> curve corrections, which yields better results.<br><br>The reason is technical: ICC profiles modify all three color channels simultaneously, which channel-wise curve corrections cannot fully reverse. Once the color channels are mixed, information is lost and any existing color cast becomes difficult to correct without introducing visual artifacts.<br><br>Note: this option disables 48-bit output."
+msgstr "Під час сканування зображень сирі дані зазвичай перетворюються в колірний простір sRGB за допомогою програмного забезпечення для сканування, використовуючи ICC-профіль, відкалібрований для пристрою. Alternatively, you can try disabling the color conversion and save the images in the original color space. Потім ви можете вказати тут файл ICC для вашого сканера, щоб виконати перетворення <em>після</em> коригування кривих, що дає кращі результати.<br><br>Причина в тому, що технічно: ICC-профілі одночасно змінюють всі три канали кольору, що канальні корекції кривих не можуть повністю скасувати. Після змішування каналів кольору інформація втрачається, і будь-який існуючий колірний відтінок стає важко виправити без введення візуальних артефактів.<br><br>Примітка: ця опція вимикає 48-бітний вивід."
+
+#: src/retroshine/gui/control_panel.py:777
+msgid "Uninstall RetroShine"
+msgstr "Видалити RetroShine"
+
+#: src/retroshine/gui/control_panel.py:778
+msgid "Are you sure you want to uninstall RetroShine from your system?"
+msgstr "Ви впевнені, що хочете видалити RetroShine з вашої системи?"
+
+#: src/retroshine/gui/control_panel.py:797
+msgid "Authentication Failed"
+msgstr "Помилка автентифікації"
+
+#: src/retroshine/gui/control_panel.py:798
+msgid "Authentication was cancelled or failed. Uninstallation aborted."
+msgstr "Автентифікація була скасована або не вдалася. Видалення скасовано."
+
+#: src/retroshine/gui/control_panel.py:804
+msgid "Uninstall Failed"
+msgstr "Помилка видалення"
+
+#: src/retroshine/gui/control_panel.py:805
+msgid "Failed to remove package:"
+msgstr "Не вдалося видалити пакет:"
+
+#: src/retroshine/gui/control_panel.py:833
+msgid "Uninstall Complete"
+msgstr "Видалення завершено"
+
+#: src/retroshine/gui/control_panel.py:833
+msgid "RetroShine has been removed from your system."
+msgstr "RetroShine було видалено з вашої системи."
+
+#: src/retroshine/gui/file_management_panel.py:63
+msgid "Input Folder"
+msgstr "Вхідна тека"
+
+#: src/retroshine/gui/file_management_panel.py:67
+msgid "Select folder..."
+msgstr "Вибрати папку..."
+
+#: src/retroshine/gui/file_management_panel.py:78
+msgid "File Filter"
+msgstr "Фільтр файлів"
+
+#: src/retroshine/gui/file_management_panel.py:80
+msgid "File pattern (e.g., *.jpeg)"
+msgstr "Шаблон файлів (напр., *.jpeg)"
+
+#: src/retroshine/gui/file_management_panel.py:84
+msgid "Input Files"
+msgstr "Вхідні файли"
+
+#: src/retroshine/gui/file_management_panel.py:89
+msgid "Output Folder"
+msgstr "Вихідна тека"
+
+#: src/retroshine/gui/file_management_panel.py:93
+msgid "Output folder (optional)"
+msgstr "Вихідна папка (необов'язково)"
+
+#: src/retroshine/gui/file_management_panel.py:108
+msgid "Output Suffix"
+msgstr "Вихідний суфікс"
+
+#: src/retroshine/gui/file_management_panel.py:110
+msgid "Default: _al.* (keeps original extension)"
+msgstr "За замовчуванням: _al.* (зберігає оригінальне розширення)"
+
+#: src/retroshine/gui/file_management_panel.py:114
+msgid "Output Files"
+msgstr "Вихідні файли"
+
+#: src/retroshine/gui/file_management_panel.py:119
+#: src/retroshine/gui/file_management_panel.py:306
+msgid "Write Output Files"
+msgstr "Записати вихідні файли"
+
+#: src/retroshine/gui/file_management_panel.py:166
+msgid "Select Input Folder"
+msgstr "Вибрати вхідну теку"
+
+#: src/retroshine/gui/file_management_panel.py:179
+msgid "Select Output Directory"
+msgstr "Вибрати вихідну теку"
+
+#: src/retroshine/gui/file_management_panel.py:293
+#: src/retroshine/gui/file_management_panel.py:320
+msgid "Error"
+msgstr "Помилка"
+
+#: src/retroshine/gui/file_management_panel.py:293
+msgid "Could not access control panel"
+msgstr "Не вдалося отримати доступ до панелі керування"
+
+#: src/retroshine/gui/file_management_panel.py:300
+msgid "No Files"
+msgstr "Файлів немає"
+
+#: src/retroshine/gui/file_management_panel.py:300
+msgid "No output files to process"
+msgstr "Немає вихідних файлів для обробки"
+
+#: src/retroshine/gui/file_management_panel.py:307
+#, python-brace-format
+msgid ""
+"Process {N} images with current settings?\n"
+"Outputs will be written to \n"
+"{filename}."
+msgstr ""
+"Обробити {N} зображень з поточними налаштуваннями?\n"
+"Результати будуть записані до\n"
+"{filename}."
+
+#: src/retroshine/gui/file_management_panel.py:320
+msgid "Please select an input folder"
+msgstr "Будь ласка, виберіть вхідну теку"
+
+#: src/retroshine/gui/file_management_panel.py:337
+#, python-brace-format
+msgid "Starting batch processing of {N} images..."
+msgstr "Початок пакетної обробки {N} зображень..."
+
+#: src/retroshine/gui/file_management_panel.py:343
+msgid "Error: Number of input files and output files differ!"
+msgstr "Помилка: Кількість вхідних та вихідних файлів відрізняється!"
+
+#: src/retroshine/gui/file_management_panel.py:409
+#, python-brace-format
+msgid "Processed {n}/{N}: "
+msgstr "Оброблено {n}/{N}: "
+
+#: src/retroshine/gui/file_management_panel.py:411
+msgid " - Success"
+msgstr " - Успішно"
+
+#: src/retroshine/gui/file_management_panel.py:413
+msgid " - Failed: "
+msgstr " - Не вдалося: "
+
+#: src/retroshine/gui/file_management_panel.py:435
+#, python-brace-format
+msgid "Batch processing complete. {N} files processed, {M} with errors."
+msgstr "Пакетну обробку завершено. Оброблено {N} файлів, {M} з помилками."
+
+#: src/retroshine/gui/file_management_panel.py:437
+#, python-brace-format
+msgid "Batch processing complete. {N} files processed."
+msgstr "Пакетна обробка завершена. Оброблено файлів: {N}."
+
+#: src/retroshine/gui/main_window.py:80
+msgid "Ready"
+msgstr "Готово"
+
+#: src/retroshine/gui/preview_widget.py:73
+msgid "Show:"
+msgstr "Показати:"
+
+#: src/retroshine/gui/preview_widget.py:77
+msgid "Original"
+msgstr "Оригінал"
+
+#: src/retroshine/gui/preview_widget.py:79
+msgid "Preview"
+msgstr "Попередній перегляд"
+
+#: src/retroshine/gui/preview_widget.py:81
+msgid "Output"
+msgstr "Вихідний файл"
+
+#: src/retroshine/gui/preview_widget.py:183
+#, python-brace-format
+msgid "Input file does not exist anymore: {path}"
+msgstr "Вхідний файл більше не існує: {path}"
+
+#: src/retroshine/gui/preview_widget.py:252
+#, python-brace-format
+msgid "Output file does not exist yet: {path}"
+msgstr "Вихідний файл ще не існує: {path}"
+
+#: src/retroshine/gui/preview_widget.py:292
+#: src/retroshine/gui/preview_widget.py:467
+msgid "Error: Could not access file management panel"
+msgstr "Помилка: Не вдалося отримати доступ до панелі керування файлами"
+
+#: src/retroshine/gui/preview_widget.py:298
+#: src/retroshine/gui/preview_widget.py:473
+msgid "Error: Could not find output file in list"
+msgstr "Помилка: Не вдалося знайти вихідний файл у списку"
+
+#: src/retroshine/gui/preview_widget.py:304
+#: src/retroshine/gui/preview_widget.py:479
+msgid "Error: Could not find corresponding input file"
+msgstr "Помилка: Не вдалося знайти відповідний вхідний файл"
+
+#: src/retroshine/gui/preview_widget.py:390
+#, python-brace-format
+msgid "Error: File not found: {path}"
+msgstr "Помилка: Файл не знайдено: {path}"
+
+#: src/retroshine/gui/preview_widget.py:405
+#, python-brace-format
+msgid "Error: Could not load image {path}"
+msgstr "Помилка: Не вдалося завантажити зображення {path}"
+
+#: src/retroshine/gui/preview_widget.py:419
+#, python-brace-format
+msgid "Showing {filename}"
+msgstr "Відображення {filename}"
+
+#: src/retroshine/gui/preview_widget.py:462
+#, python-brace-format
+msgid "Processing preview for {filename}"
+msgstr "Обробка попереднього перегляду для {filename}"
+
+#: src/retroshine/gui/preview_widget.py:582
+msgid "Preview generated for"
+msgstr "Попередній перегляд згенеровано для"
+
+#: src/retroshine/gui/preview_widget.py:637
+#, python-brace-format
+msgid "Error: {message}"
+msgstr "Помилка: {message}"
+
+#: src/retroshine/gui/preview_widget.py:816
+msgid "Preview generated successfully"
+msgstr "Попередній перегляд успішно згенеровано"
+
+#: src/retroshine/gui/preview_widget.py:816
+msgid "Failed to generate preview"
+msgstr "Не вдалося згенерувати попередній перегляд"
+
+#: src/retroshine/utils/autolevels_wrapper.py:110
+msgid "AutoLevels processing complete"
+msgstr "Обробку AutoLevels завершено"
+
+#: src/retroshine/utils/autolevels_wrapper.py:112
+#, python-brace-format
+msgid "AutoLevels error: {message}"
+msgstr "Помилка AutoLevels: {message}"
+
+#~ msgid "AutoLevels is free, open-source software available on <a href='https://github.com/yellowdolphin/autolevels'>GitHub</a>."
+#~ msgstr "AutoLevels — це безкоштовне програмне забезпечення з відкритим кодом, доступне на <a href='https://github.com/yellowdolphin/autolevels'>GitHub</a>."
+
+#~ msgid "About RetroShine"
+#~ msgstr "Про RetroShine"
+
+#~ msgid "smooth"
+#~ msgstr "згладжування"
+
+#~ msgid "Add Files..."
+#~ msgstr "Додати файли..."
+
+#~ msgid "Select Images"
+#~ msgstr "Вибрати зображення"
+
+#~ msgid "Images (*.png *.jpg *.jpeg *.webp *.tiff *.bmp)"
+#~ msgstr "Зображення (*.png *.jpg *.jpeg *.webp *.tiff *.bmp)"
+
+#~ msgid "Select input or output file to display"
+#~ msgstr "Виберіть вхідний або вихідний файл для відображення"
+
+#, python-brace-format
+#~ msgid "Preview generated for {image}"
+#~ msgstr "Попередній перегляд згенеровано для {image}"
+
+#~ msgid "Black point"
+#~ msgstr "Чорна точка"
+
+#~ msgid "White point"
+#~ msgstr "Біла точка"
+
+#~ msgid "Black clip"
+#~ msgstr "Чорне обрізання"
+
+#~ msgid "White clip"
+#~ msgstr "Біле обрізання"
+
+#~ msgid "Shift Limits"
+#~ msgstr "Межі зсуву"
+
+#~ msgid "Showing"
+#~ msgstr "Показ"
+
+#~ msgid "Error:"
+#~ msgstr "Помилка:"

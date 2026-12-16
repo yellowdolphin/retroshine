@@ -1,3 +1,10 @@
+import tempfile
+import threading
+import gettext
+import h5py
+import numpy as np
+from PIL import Image
+
 from PyQt6.QtWidgets import (
     QWidget,
     QVBoxLayout,
@@ -9,12 +16,21 @@ from PyQt6.QtWidgets import (
     QButtonGroup,
     QFrame
 )
-from PyQt6.QtCore import Qt, pyqtSignal, QThread, QObject
-from PyQt6.QtGui import QPixmap, QPalette
+from PyQt6.QtCore import Qt, pyqtSignal, QThread, QObject, QLocale
+from PyQt6.QtGui import QPixmap, QPalette, QImage
 from pathlib import Path
 from retroshine.utils.autolevels_wrapper import process_image
-import tempfile
-import threading
+from retroshine.utils.packaging import resource_path
+
+gettext.bindtextdomain("retroshine", resource_path("_internal/locale"))
+gettext.textdomain("retroshine")
+locale = QLocale.system()
+language_code = locale.name()  # e.g. "de_DE"
+language = language_code.split('_')[0]
+locale_path = resource_path("_internal/locale")
+translation = gettext.translation("retroshine", localedir=locale_path, languages=[language], fallback=True)
+translation.install()
+_ = translation.gettext
 
 
 class PreviewWidget(QWidget):
@@ -37,10 +53,10 @@ class PreviewWidget(QWidget):
         palette.setColor(QPalette.ColorRole.Window, Qt.GlobalColor.darkGray)
         self.scroll_area.setPalette(palette)
 
-        # Create image label
-        self.image_label = QLabel()
-        self.image_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.scroll_area.setWidget(self.image_label)
+        # Create image display (QLabel with QPixmap)
+        self.image_display = QLabel()
+        self.image_display.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.scroll_area.setWidget(self.image_display)
 
         # Create view mode buttons
         self.view_buttons_layout = QHBoxLayout()
@@ -54,15 +70,15 @@ class PreviewWidget(QWidget):
         self.view_button_group = QButtonGroup(self)
 
         # Create "Show" label
-        show_label = QLabel("Show:")
+        show_label = QLabel(_("Show:"))
         self.view_buttons_layout.addWidget(show_label)
 
         # Create the three buttons
-        self.input_button = QPushButton("Input")
+        self.input_button = QPushButton(_("Original"))
         self.input_button.setCheckable(True)
-        self.preview_button = QPushButton("Preview")
+        self.preview_button = QPushButton(_("Preview"))
         self.preview_button.setCheckable(True)
-        self.output_button = QPushButton("Output")
+        self.output_button = QPushButton(_("Output"))
         self.output_button.setCheckable(True)
 
         # Add buttons to button group
@@ -90,10 +106,6 @@ class PreviewWidget(QWidget):
         self.model = ModelWrapper()
         self.temp_dir = Path(tempfile.mkdtemp(prefix="retroshine_cache_"))
         print(f"Preview images will be cached in {self.temp_dir}")
-
-        # Clean up any existing preview files from previous sessions
-        #self._cleanup_temp_dir()
-        # Not necessary, is called when setting model and mode params below.
 
         # Create cache for currently displayed preview image
         self.cached_pixmap = None
@@ -140,31 +152,45 @@ class PreviewWidget(QWidget):
             return
 
         if self.current_view_mode == "input":
-            # Show input file
+            # Get input_path
             if isinstance(self.current_file, tuple):
                 # We have an output file selected, find corresponding input
-                output_path, _ = self.current_file
+                output_path, __ = self.current_file
                 output_idx = self._find_output_index(file_panel, output_path)
-                if output_idx is not None:
-                    input_item = file_panel.input_list.item(output_idx)
-                    if input_item:
-                        input_path = str(Path(file_panel.folder_path_portal) / input_item.text())
-                        self._show_image(input_path)
+                if output_idx is None:
+                    print(f"Error: no output item found for output file {output_path}")
+                    return
+                input_item = file_panel.input_list.item(output_idx)
+                if input_item is None:
+                    print(f"Error: no input item found for output file {output_path}")
+                    return
+                input_path = str(Path(file_panel.folder_path_portal) / input_item.text())
             else:
                 # We already have an input file selected
-                self._show_image(self.current_file)
+                input_path = self.current_file
+
+            # Show input image, clear curves, plot histogram
+            control_panel = self._find_control_panel()
+            curve_plot = control_panel.curve_plot
+            for plot_data_item in curve_plot[3:6]:
+                plot_data_item.setData([])
+            if Path(input_path).exists():
+                self._show_image(input_path)
+                for plot_data_item, idx in zip(curve_plot[:3], (2, 0, 1)):
+                    plot_data_item.setData(range(-1, 256), self.histograms[idx])
+            else:
+                self.status_updated.emit(
+                    _("Input file does not exist anymore: {path}").format(path=input_path))
+                self.image_display.clear()
+                for plot_data_item in curve_plot[:3]:
+                    plot_data_item.setData([])
 
         elif self.current_view_mode == "preview":
-            # Show preview
+            # Get preview_path
             if isinstance(self.current_file, tuple):
                 # We have an output file selected
                 output_path, exists = self.current_file
                 preview_path = self._get_preview_path(output_path)
-                if preview_path and preview_path.exists():
-                    self._show_image(str(preview_path))
-                else:
-                    # Generate preview
-                    self._show_processing(output_path)
             else:
                 # We have an input file selected, find corresponding output
                 input_path = self.current_file
@@ -172,46 +198,67 @@ class PreviewWidget(QWidget):
                     item = file_panel.input_list.item(i)
                     if str(Path(file_panel.folder_path_portal) / item.text()) == input_path:
                         output_item = file_panel.output_list.item(i)
-                        if output_item:
-                            output_path = output_item.data(Qt.ItemDataRole.UserRole)
-                            preview_path = self._get_preview_path(output_path)
-                            if preview_path and preview_path.exists():
-                                self._show_image(str(preview_path))
-                            else:
-                                # Generate preview
-                                self._show_processing(output_path)
                         break
+                else:
+                    print(f"Error: no output item found for input file {input_path}")
+                    return
+                output_path = output_item.data(Qt.ItemDataRole.UserRole)
+                preview_path = self._get_preview_path(output_path)
+
+            control_panel = self._find_control_panel()
+            if preview_path.exists() and str(preview_path) in control_panel.curves_cache:
+                # Show cached preview, curves, histograms for preview image
+                self._show_image(str(preview_path))
+                control_panel = self._find_control_panel()
+                curve_plot = control_panel.curve_plot
+                curves = control_panel.curves_cache[str(preview_path)]
+                for plot_data_item, idx in zip(curve_plot[:3], (2, 0, 1)):
+                    plot_data_item.setData(range(-1, 256), self.histograms[idx])
+                for plot_data_item, curve in zip(curve_plot[3:6], curves):
+                    plot_data_item.setData(curve)
+            else:
+                # Generate preview
+                self._show_processing(output_path)
 
         elif self.current_view_mode == "output":
-            # Show output file
+            # Get output_path
             if isinstance(self.current_file, tuple):
                 # We have an output file selected
                 output_path, exists = self.current_file
-                if exists:
-                    self._show_image(output_path)
-                else:
-                    self.status_updated.emit(f"Output file does not exist yet: {output_path}")
-                    self.image_label.clear()
             else:
-                # We have an input file selected, find corresponding output
+                # We have an input file selected, find corresponding output file
                 input_path = self.current_file
                 for i in range(file_panel.input_list.count()):
                     item = file_panel.input_list.item(i)
                     if str(Path(file_panel.folder_path_portal) / item.text()) == input_path:
                         output_item = file_panel.output_list.item(i)
-                        if output_item:
-                            output_path = output_item.data(Qt.ItemDataRole.UserRole)
-                            if Path(output_path).exists():
-                                self._show_image(output_path)
-                            else:
-                                self.status_updated.emit(f"Output file does not exist yet: {output_path}")
-                                self.image_label.clear()
                         break
+                else:
+                    print(f"Error: no output item found for input file {input_path}")
+                    return
+                output_path = output_item.data(Qt.ItemDataRole.UserRole)
 
-    def _cleanup_temp_dir(self):
+            # Show output image, clear curves, plot histogram
+            control_panel = self._find_control_panel()
+            curve_plot = control_panel.curve_plot
+            for plot_data_item in curve_plot[3:6]:
+                plot_data_item.setData([])
+            if Path(output_path).exists():
+                self._show_image(output_path)
+                for plot_data_item, idx in zip(curve_plot[:3], (2, 0, 1)):
+                    plot_data_item.setData(range(-1, 256), self.histograms[idx])
+            else:
+                self.status_updated.emit(
+                    _("Output file does not exist yet: {path}").format(path=output_path))
+                self.image_display.clear()
+                for plot_data_item in curve_plot[:3]:
+                    plot_data_item.setData([])
+
+    def _cleanup_temp_dir(self, rmdir=False):
         """Clean up the temporary directory by removing all preview files."""
         # Create the directory if it doesn't exist
-        self.temp_dir.mkdir(exist_ok=True)
+        if not rmdir:
+            self.temp_dir.mkdir(exist_ok=True)
 
         # Remove all files in the directory
         try:
@@ -225,6 +272,11 @@ class PreviewWidget(QWidget):
             print(f"Error cleaning up temporary directory: {e}")
         print("Preview images purged.")
 
+        if rmdir:
+            try:
+                self.temp_dir.rmdir()
+            except Exception as e:
+                print(f"Error removing temporary directory: {e}")
 
     def _get_preview_path(self, output_path: str) -> Path:
         """Generate preview path from output path.
@@ -237,19 +289,19 @@ class PreviewWidget(QWidget):
         # Find the corresponding input file from the file management panel
         file_panel = self._find_file_panel()
         if not file_panel:
-            self.status_updated.emit("Error: Could not access file management panel")
+            self.status_updated.emit(_("Error: Could not access file management panel"))
             return None
 
         # Get the output list index
         output_idx = self._find_output_index(file_panel, output_path)
         if output_idx is None:
-            self.status_updated.emit("Error: Could not find output file in list")
+            self.status_updated.emit(_("Error: Could not find output file in list"))
             return None
 
         # Get corresponding input file at same index
         input_item = file_panel.input_list.item(output_idx)
         if not input_item:
-            self.status_updated.emit("Error: Could not find corresponding input file")
+            self.status_updated.emit(_("Error: Could not find corresponding input file"))
             return None
 
         input_path = Path(input_item.text())  # This is already relative to folder
@@ -268,7 +320,7 @@ class PreviewWidget(QWidget):
             # Find corresponding input file and select it
             file_panel = self._find_file_panel()
             if file_panel:
-                output_path, _ = file_info
+                output_path, __ = file_info
                 output_idx = self._find_output_index(file_panel, output_path)
                 if output_idx is not None:
                     # Select the corresponding input file without triggering signals
@@ -296,17 +348,63 @@ class PreviewWidget(QWidget):
         # Update display based on current mode
         self._update_display_for_current_mode()
 
+    @staticmethod
+    def _qpixmap_from_pil(pil_image: Image.Image) -> QPixmap:
+        """
+        Converts a PIL Image object into a PyQt6 QPixmap object.
+
+        :param pil_image: The PIL Image object to convert.
+        :return: A PyQt6 QPixmap object.
+        """
+        # 1. Ensure the image is in a standard format (e.g., RGB or RGBA)
+        # This step is often necessary for reliable conversion, especially from
+        # images with palettes (P) or grayscale (L).
+        if pil_image.mode not in ('RGB', 'RGBA'):
+            # Convert to an RGBA copy to handle transparency, if needed
+            pil_image = pil_image.convert('RGBA')
+
+        # 2. Get the raw image data
+        # Use io.BytesIO to save the image data temporarily in memory as a PNG.
+        # This is a robust way to handle the conversion across different PIL modes
+        # and ensures that Qt's QImage.loadFromData can interpret it correctly.
+        from io import BytesIO
+        img_byte_arr = BytesIO()
+        # Save the PIL image to the in-memory buffer as a PNG
+        pil_image.save(img_byte_arr, format='PNG')
+
+        # Get the bytes from the buffer
+        image_data = img_byte_arr.getvalue()
+
+        # 3. Create a QImage from the raw data
+        qimage = QImage()
+        # Load the PNG data into the QImage
+        qimage.loadFromData(image_data)
+
+        # 4. Create a QPixmap from the QImage
+        qpixmap = QPixmap.fromImage(qimage)
+
+        return qpixmap
+
     def _show_image(self, path):
         if not Path(path).exists():
-            self.status_updated.emit(f"Error: File not found - {path}")
-            self.image_label.clear()
+            self.status_updated.emit(_("Error: File not found: {path}").format(path=path))
+            self.image_display.clear()
             return
 
         pixmap = QPixmap(path)
         if pixmap.isNull():
-            self.status_updated.emit(f"Error: Could not load image - {path}")
-            self.image_label.clear()
-            return
+            # Try loading with PIL
+            print(f"Could not load image {path} with QPixmap, trying PIL.")
+            try:
+                with Image.open(path) as pil_image:
+                    pixmap = self._qpixmap_from_pil(pil_image)
+            except Exception as e:
+                pixmap = None
+
+            if not pixmap or pixmap.isNull():
+                self.status_updated.emit(_("Error: Could not load image {path}").format(path=path))
+                self.image_display.clear()
+                return
         self.cached_pixmap = pixmap  # cache for resize
 
         # Scale pixmap to fit viewport while maintaining aspect ratio
@@ -316,15 +414,16 @@ class PreviewWidget(QWidget):
             Qt.TransformationMode.SmoothTransformation
         )
 
-        self.image_label.setPixmap(scaled_pixmap)
-        self.status_updated.emit(f"Showing: {path}")
+        self._calculate_histogram(scaled_pixmap)
+        self.image_display.setPixmap(scaled_pixmap)
+        self.status_updated.emit(_("Showing {filename}").format(filename=path))
 
     def _resize_preview(self):
         # Skip if nothing is displayed or pixmap is not cached
-        label_pixmap = self.image_label.pixmap()
+        display_pixmap = self.image_display.pixmap()
         cached_pixmap = self.cached_pixmap
         if (cached_pixmap is None or cached_pixmap.isNull() or
-             label_pixmap is None or  label_pixmap.isNull()):
+            display_pixmap is None or display_pixmap.isNull()):
             return
 
         scaled_pixmap = cached_pixmap.scaled(
@@ -332,31 +431,52 @@ class PreviewWidget(QWidget):
             Qt.AspectRatioMode.KeepAspectRatio,
             Qt.TransformationMode.SmoothTransformation
         )
-        self.image_label.setPixmap(scaled_pixmap)
+        self.image_display.setPixmap(scaled_pixmap)
+
+    def _calculate_histogram(self, pixmap):
+        """Return an RGB histogram of a QImage, shape (3, 256)."""
+        image = pixmap.toImage().convertToFormat(QImage.Format.Format_RGBA8888)
+        width = image.width()
+        height = image.height()
+
+        image = image.bits()
+        image.setsize(width * height * 4)  # make the sip.voidptr behave as a bytes-like object
+        image = np.frombuffer(image, np.uint8).copy().reshape(height, width, 4)[..., :3]
+
+        try:
+            histograms = np.array(Image.fromarray(image).histogram()).reshape(3, 256)
+        except Exception as e:
+            print(f"PIL histogram failed ({e}), using Numpy instead")
+            histograms = []
+            for channel in range(3):
+                histograms.append(np.histogram(image[:, :, channel], bins=256, range=(0, 256))[0])
+            histograms = np.stack(histograms, axis=0)
+
+        self.histograms = histograms / histograms.max()  # normalize to peak at 1
 
     def _show_processing(self, output_path):
         """Start processing an image but keep showing existing preview until new one is ready.
 
         DANGER: Ignore custom suffix, use output_suffix '_al.jpg' for all preview images."""
         # Update status but don't clear the current image
-        self.status_updated.emit(f"Processing preview for: {output_path}...")
+        self.status_updated.emit(_("Processing preview for {filename}").format(filename=output_path))
 
         # Find the corresponding input file from the file management panel
         file_panel = self._find_file_panel()
         if not file_panel:
-            self.status_updated.emit("Error: Could not access file management panel")
+            self.status_updated.emit(_("Error: Could not access file management panel"))
             return
 
         # Get the output list index
         output_idx = self._find_output_index(file_panel, output_path)
         if output_idx is None:
-            self.status_updated.emit("Error: Could not find output file in list")
+            self.status_updated.emit(_("Error: Could not find output file in list"))
             return
 
         # Get corresponding input file at same index
         input_item = file_panel.input_list.item(output_idx)
         if not input_item:
-            self.status_updated.emit("Error: Could not find corresponding input file")
+            self.status_updated.emit(_("Error: Could not find corresponding input file"))
             return
 
         input_path = input_item.text()  # This is already relative to folder
@@ -377,13 +497,13 @@ class PreviewWidget(QWidget):
 
     def _on_preview_processing_complete(self, input_path, success, message=None, params_used=None):
         """Called when a preview processing task completes."""
-        # print("=" * 50)
-        # print(f"*** HANDLER CALLED: Preview processing complete for: {input_path}, success: {success}, message: {message}")
-        # print("=" * 50)
+
+        # Check if we are still in preview mode
+        if self.current_view_mode != "preview":
+            return
 
         # Check if parameters have changed during processing
         if params_used is not None and self.current_parameters != params_used:
-            # print("Parameters changed during processing. Regenerating preview with current parameters.")
 
             # Get file panel and output path
             file_panel = self._find_file_panel()
@@ -431,13 +551,12 @@ class PreviewWidget(QWidget):
             return
 
         output_path = output_item.data(Qt.ItemDataRole.UserRole)
-        # print(f"Corresponding output path: {output_path}")
 
         # Check if this is the preview for our current file
         current_input_path = None
         if isinstance(self.current_file, tuple):
             # We have an output file selected, find corresponding input
-            current_output_path, _ = self.current_file
+            current_output_path, __ = self.current_file
             output_idx = self._find_output_index(file_panel, current_output_path)
             if output_idx is not None:
                 input_item = file_panel.input_list.item(output_idx)
@@ -451,115 +570,76 @@ class PreviewWidget(QWidget):
                     current_input_path = item.text()
                     break
 
-        # print(f"Current input path: {current_input_path}")
-        # print(f"Current view mode: {self.current_view_mode}")
-
         # If this is the preview for our current file and we're in preview mode, update the display
         if current_input_path == input_path and success:
-            # print(f"Match found! Updating preview display for {input_path}")
             if self.current_view_mode == "preview":
                 preview_path = self._get_preview_path(output_path)
-                # print(f"Preview path: {preview_path}, exists: {preview_path and preview_path.exists()}")
                 if preview_path and preview_path.exists():
                     self._show_image(str(preview_path))
                     if message:
                         self.status_updated.emit(message)
                     else:
-                        self.status_updated.emit(f"Preview generated for: {output_path}")
+                        self.status_updated.emit(_("Preview generated for") + output_path)
                 else:
                     # Why success and message "Processing complete" but preview file does not exist?
                     print(f"Warning: Preview file does not exist at {preview_path}")
                     self.status_updated.emit(f"Processing failed, no preview for {input_path}.")
 
+        # If this is the preview for our current file, update curve_plot
+        if current_input_path == input_path and success:
+            control_panel = self._find_control_panel()
+            curve_plot = control_panel.curve_plot
+            gamma = control_panel.gamma_spin.value()
+            gamma_r = control_panel.gamma_r_spin.value() * gamma
+            gamma_g = control_panel.gamma_g_spin.value() * gamma
+            gamma_b = control_panel.gamma_b_spin.value() * gamma
+            gamma = 1 / np.array([gamma_r, gamma_g, gamma_b], dtype=np.float32)[:, None]
+            if control_panel.automatic_curve_correction.isChecked():
+                # Update with last AutoLevels curves
+                with h5py.File(str(control_panel.exported_curves), 'r') as hdf_file:
+                    curves = np.array(hdf_file['001'])[-3:]
+                # Exported curves from autolevels are missing gamma correction
+                curves = np.power(curves, gamma)
+
+            else:
+                # Update with manual gamma curves
+                blackpoint, target_black, whitepoint, target_white = self.preview_processor.black_white_points
+
+                # Make target black/white points gamma-agnostic
+                black = 255 * np.power(target_black / 255, 1 / gamma)
+                white = 255 * np.power(target_white / 255, 1 / gamma)
+
+                shift = (blackpoint - black) * white / (white - black)
+                stretch_factor = white / np.clip(whitepoint - shift, 0, None)  # inf handled gracefully
+
+                curves = np.tile(np.arange(256, dtype=np.float32), (3, 1))
+                curves = (curves - shift) * stretch_factor
+                #if (shift < 0).any():
+                #    # small gamma results in a low black point => upper limit for target_black!
+                #    channels = [name for name, s in zip('RGB', shift) if s < 0]
+                #    print(f'{fn} WARNING: lower black point or increase gamma for channel(s)', *channels)
+
+                curves = np.clip(curves / 255, 0, 1)
+                curves = np.power(curves, gamma)
+
+            # Cache curves for this preview image
+            preview_path = self._get_preview_path(output_path)
+            control_panel.curves_cache[str(preview_path)] = curves
+
+            for plot_data_item, idx in zip(curve_plot[:3], (2, 0, 1)):
+                plot_data_item.setData(range(-1, 256), self.histograms[idx])
+            for plot_data_item, idx in zip(curve_plot[3:6], (2, 0, 1)):
+                plot_data_item.setData(curves[idx])
+
         # Update status if this is for our current file
         if current_input_path == input_path:
             if not success and message:
-                self.status_updated.emit(f"Error: {message}")
+                self.status_updated.emit(_("Error: {message}").format(message=message))
 
         # Check if parameters have changed
         if params_used and self.current_parameters != params_used:
             # print(f"Parameters have changed. Regenerating preview for: {output_path}")
             self._show_processing(output_path)
-
-    def _on_processing_complete(self, input_path, success, message=None):
-        """Called when a background processing task completes.
-
-        Updates preview if all of these apply:
-            - currently selected file is in output list
-            - preview of currently selected file coincides with generated file
-            - success
-            - generated file is a preview (not a final output)
-        Emit status if all of these apply:
-            - currently selected file is in output list
-            - preview of currently selected file coincides with generated file
-        """
-        # print(f"preview_widget._on_processing_complete: input_path: {input_path} ({type(input_path)})")
-
-        # Is the completed file (still) selected?
-        if not self.current_file:
-            self.status_updated.emit('Select input or output file to display')
-            print('WARNING: A file was processed but no input or output file is selected!')
-            return
-        # print(f"selected: {self.current_file} ({type(self.current_file)})")
-
-        # Get list of output files from the file management panel
-        file_panel = self._find_file_panel()
-        if not file_panel:
-            print("Error: Could not access file management panel for output_files_list")
-            return
-
-        # Find the index of the input file that was just processed
-        input_idx = None
-        for i in range(file_panel.input_list.count()):
-            item = file_panel.input_list.item(i)
-            if item.text() == input_path:
-                input_idx = i
-                break
-
-        if input_idx is None:
-            return
-
-        # Get the corresponding output file
-        output_item = file_panel.output_list.item(input_idx)
-        if not output_item:
-            return
-
-        output_path = output_item.data(Qt.ItemDataRole.UserRole)
-
-        # Check if this is the preview for our current file
-        current_input_path = None
-        if isinstance(self.current_file, tuple):
-            # We have an output file selected, find corresponding input
-            current_output_path, _ = self.current_file
-            output_idx = self._find_output_index(file_panel, current_output_path)
-            if output_idx is not None:
-                input_item = file_panel.input_list.item(output_idx)
-                if input_item:
-                    current_input_path = input_item.text()
-        else:
-            # We have an input file selected
-            current_input_path = Path(self.current_file).name
-            for i in range(file_panel.input_list.count()):
-                item = file_panel.input_list.item(i)
-                if str(Path(file_panel.folder_path_portal) / item.text()) == self.current_file:
-                    current_input_path = item.text()
-                    break
-
-        # If this is the preview for our current file and we're in preview mode, update the display
-        if current_input_path == input_path and success:
-            if self.current_view_mode == "preview":
-                preview_path = self._get_preview_path(output_path)
-                if preview_path and preview_path.exists():
-                    self._show_image(str(preview_path))
-                    if message:
-                        self.status_updated.emit(message)
-                    else:
-                        self.status_updated.emit(f"Preview generated for: {output_path}")
-
-        # Update status if this is for our current file
-        if current_input_path == input_path:
-            if not success and message:
-                self.status_updated.emit(f"Error: {message}")
 
     def _find_file_panel(self):
         """Find the FileManagementPanel instance in the application."""
@@ -580,6 +660,23 @@ class PreviewWidget(QWidget):
             return main_window.file_panel
 
         return None
+
+    def _find_control_panel(self):
+        """Find the ControlPanel instance in the application."""
+        # Try to get the main window from active window
+        main_window = QApplication.activeWindow()
+
+        # If we got a valid main window with control_panel, return it
+        if main_window and hasattr(main_window, 'control_panel'):
+            return main_window.control_panel
+
+        # Walk up the parent chain to find the main window
+        print("DEBUG: no activeWindow with control_panel")
+        parent = self.parent()
+        while parent:
+            if hasattr(parent, 'control_panel'):
+                return parent.control_panel
+            parent = parent.parent()
 
     def _find_output_index(self, file_panel, output_path):
         """Find the index of the output file in the output list."""
@@ -615,7 +712,7 @@ class PreviewWidget(QWidget):
                 output_path = None
                 if isinstance(self.current_file, tuple):
                     # We already have an output file selected
-                    output_path, _ = self.current_file
+                    output_path, __ = self.current_file
                 else:
                     # We have an input file selected, find corresponding output
                     input_path = self.current_file
@@ -632,7 +729,6 @@ class PreviewWidget(QWidget):
                     self._show_processing(output_path)
 
     def load_model(self, file_path):
-        # print(f"loading free curve model {file_path}...")
         self.model.load(file_path)
         print("Model loaded.")
 
@@ -656,6 +752,7 @@ class PreviewProcessor(QObject):
         super().__init__()
         self.lock = threading.Lock()
         self.processing = False
+        self.black_white_points = np.array([[0, 0, 0], [0, 0, 0], [255, 255, 255], [255, 255, 255]])[:, :, None]
 
     def process_preview(self, process_func, input_path, input_folder, params,
                         output_folder, output_suffix, loaded_model):
@@ -674,6 +771,25 @@ class PreviewProcessor(QObject):
         _output_folder = output_folder
         _output_suffix = output_suffix
 
+        def preview_callback(*args):
+            """Send black and white points from AutoLevels callback message to curve plotter."""
+            if len(args) < 2 or not args[1]:
+                # AutoLevels failed
+                return
+
+            # Extract black/white points/targets from 2nd and 3rd item of callback message
+            self.black_white_points = np.array([[0, 0, 0], [0, 0, 0], [255, 255, 255], [255, 255, 255]])[:, :, None]
+            for part in args[2][1:]:
+                point, target = part.split('point: [')[1].split('] -> [')
+                point = [int(s) for s in point.lstrip(' ').split()]
+                target = [int(s) for s in target.rstrip(' ]').split()]
+                if 'black point: [' in part:
+                    self.black_white_points[0, :, 0] = point   # blackpoint
+                    self.black_white_points[1, :, 0] = target  # target_black
+                else:
+                    self.black_white_points[2, :, 0] = point   # whitepoint
+                    self.black_white_points[3, :, 0] = target  # target_white
+
         # Use QThread directly to ensure proper Qt signal handling
         class WorkerThread(QThread):
             def __init__(self, parent):
@@ -684,7 +800,6 @@ class PreviewProcessor(QObject):
                 success = False
                 message = ""
                 try:
-                    # print(f"Processing preview for: {_input_path}")
                     result = _process_func(
                         _input_path,
                         _input_folder,
@@ -692,20 +807,18 @@ class PreviewProcessor(QObject):
                         output_folder=_output_folder,
                         output_suffix=_output_suffix,
                         loaded_model=loaded_model,
+                        callback=preview_callback,
                     )
-                    # print(f"Processing completed with result: {result}")
-
                     if isinstance(result, tuple) and len(result) == 2:
                         success, message = result
                     else:
                         success = bool(result)
-                        message = "Preview generated successfully" if success else "Failed to generate preview"
+                        message = _("Preview generated successfully") if success else _("Failed to generate preview")
                 except Exception as e:
                     print(f"Exception during preview processing: {str(e)}")
                     success = False
                     message = str(e)
                 finally:
-                    # print(f"Thread finished, emitting signal for {_input_path}, success: {success}")
                     # Emit directly from the QThread, including the parameters used
                     self.parent.processing_complete.emit(_input_path, success, message, _params)
                     self.parent._processing_done()

@@ -1,3 +1,12 @@
+import sys
+from pathlib import Path
+import gettext
+import numpy as np
+import pyqtgraph
+
+from retroshine.version import __version__
+from retroshine.custom.animated_toggle import AnimatedToggle
+from retroshine.utils.packaging import resource_path
 from PyQt6.QtWidgets import (
     QWidget,
     QVBoxLayout,
@@ -16,31 +25,44 @@ from PyQt6.QtWidgets import (
     QMessageBox,
     QApplication,
 )
-from PyQt6.QtCore import pyqtSignal, Qt
+from PyQt6.QtCore import pyqtSignal, Qt, QLocale
 from PyQt6.QtGui import QPixmap, QPalette
-import sys
-from pathlib import Path
-from retroshine.version import __version__
-from retroshine.custom.animated_toggle import AnimatedToggle
-from retroshine.utils.packaging import resource_path
 
 DEFAULT_MODEL = 'free_xcittiny_wa14.onnx'  # ignored if not found
-
+gettext.bindtextdomain("retroshine", resource_path("_internal/locale"))
+gettext.textdomain("retroshine")
+locale = QLocale.system()
+language_code = locale.name()  # e.g. "de_DE"
+language = language_code.split('_')[0]
+locale_path = resource_path("_internal/locale")
+translation = gettext.translation("retroshine", localedir=locale_path, languages=[language], fallback=True)
+translation.install()
+_ = translation.gettext
 
 class ControlPanel(QWidget):
     parameters_changed = pyqtSignal(dict)
     model_changed = pyqtSignal(str)
 
-    def __init__(self):
+    def __init__(self, small_screen):
         super().__init__()
         self.current_parameters = {}
 
         # Create main layout with tabs
         main_layout = QVBoxLayout(self)
-        tab_widget = QTabWidget()
+        self.tab_widget = QTabWidget()  # make instance attr for setEnabled toggle
+
+        # Switch between "plot" and "about" widget above the tabs on tab change
+        def show_plot_or_about(index):
+            if index == 3:
+                pw.hide()
+                about_group.show()
+            else:
+                about_group.hide()
+                pw.show()
+        self.tab_widget.currentChanged.connect(show_plot_or_about)
 
         # Remove margins in favour of handle widths
-        main_layout.setContentsMargins(0, -1, -1, -1)  # left, top, right, bottom
+        main_layout.setContentsMargins(0, 0, -1, 0)  # left, top, right, bottom
 
         # Create tabs
         basic_tab = QWidget()
@@ -57,10 +79,10 @@ class ControlPanel(QWidget):
         # ===== BASIC TAB =====
 
         # Curve Model Selection
-        model_group = QGroupBox("Curve Correction")
+        model_group = QGroupBox(_("Curve Correction"))
         model_layout = QVBoxLayout(model_group)
 
-        # Add enable/disable switch
+        # Add automatic/manual switch
         highlight_color = self.palette().color(QPalette.ColorRole.Highlight)
         self.automatic_curve_correction = AnimatedToggle(checked_color=highlight_color)
         self.automatic_curve_correction.setFixedSize(self.automatic_curve_correction.sizeHint())
@@ -69,33 +91,98 @@ class ControlPanel(QWidget):
 
         automatic_curve_correction_layout = QHBoxLayout()
         automatic_curve_correction_layout.addStretch()
-        automatic_curve_correction_layout.addWidget(QLabel("Manual/Levels"))
+        automatic_curve_correction_layout.addWidget(QLabel(_("Manual/Levels")))
         automatic_curve_correction_layout.addWidget(self.automatic_curve_correction)
-        automatic_curve_correction_layout.addWidget(QLabel("Automatic"))
+        automatic_curve_correction_layout.addWidget(QLabel(_("Automatic")))
         automatic_curve_correction_layout.addStretch()
 
         model_layout.addLayout(automatic_curve_correction_layout)
 
-        # Gamma Correction
-        gamma_group = QGroupBox("Gamma Correction")
-        gamma_layout = QHBoxLayout(gamma_group)
+        # Define curves cache
+        self.exported_curves = Path('.autolevels_exported_curves.h5')
+        self.exported_curves.touch(exist_ok=True)
+        self.curves_cache = {}
 
-        gamma_label = QLabel("Gamma:")
+        # Add curve plot using pyqtgraph
+        pw = pyqtgraph.PlotWidget()
+        pw.setFixedHeight(194 if small_screen else 300)
+        pw.setBackground("#333333")
+        plot = pw.getPlotItem()
+
+        # Disable mouse and autoscale button
+        plot.getViewBox().setMouseEnabled(x=False, y=False)
+        plot.hideButtons()
+
+        # Hide axis labels, configure grid, axes
+        for ax in ['bottom', 'left']:
+            axis = plot.getAxis(ax)
+            # weirdly, color applies to grid, alpha to "spine" (y-axis)
+            axis.setPen(pyqtgraph.mkPen(color='#00000000'))
+            axis.setStyle(showValues=False)
+        plot.getAxis('bottom').setTickSpacing(major=255/4, minor=255/8)
+        plot.getAxis('left').setTickSpacing(major=1/4, minor=1/8)
+        plot.showGrid(x=True, y=True, alpha=0.3)
+
+        # Remove padding around plot data
+        plot.setXRange(0, 255, padding=0)
+        plot.setYRange(0, 1, padding=0)
+
+        # Initialize curve_plot
+        self.curve_plot = []
+        hidden_data = - np.ones((3, 256), dtype=np.float32)
+        # Plot layers are not blended additively, BRG looks better than RGB
+        hist_colors = ((0, 0, 255, 100), (255, 0, 0, 72), (0, 255, 0, 57))  # BRG
+        curve_colors = ((0, 0, 255, 255), (255, 0, 0, 150), (0, 255, 0, 110))  # BRG
+        for hist, color in zip(hidden_data, hist_colors):
+            self.curve_plot.append(plot.plot(range(257), hist, stepMode=True, fillLevel=0,
+                                             brush=color, pen=None, antialias=True))
+        for curve, color in zip(hidden_data, curve_colors):
+            self.curve_plot.append(plot.plot(curve, pen=pyqtgraph.mkPen(color, width=3, antialias=True)))
+
+        # Gamma Correction
+        gamma_group = QGroupBox(_("Gamma Correction"))
+        gamma_layout = QVBoxLayout(gamma_group)
+
+        # Main gamma control
+        main_gamma_layout = QHBoxLayout()
+        main_gamma_layout.addWidget(QLabel(_("Gamma")))
         self.gamma_spin = QDoubleSpinBox()
         self.gamma_spin.setRange(0.1, 5.0)
         self.gamma_spin.setSingleStep(0.1)
         self.gamma_spin.setValue(1.0)
         self.gamma_spin.valueChanged.connect(self._on_parameters_changed)
+        main_gamma_layout.addWidget(self.gamma_spin)
 
-        gamma_layout.addWidget(gamma_label)
-        gamma_layout.addWidget(self.gamma_spin)
+        # RGB gamma controls
+        rgb_gamma_container = QWidget()
+        rgb_gamma_layout = QHBoxLayout(rgb_gamma_container)
+
+        # Create and configure RGB spin boxes
+        self.gamma_r_spin = QDoubleSpinBox()
+        self.gamma_g_spin = QDoubleSpinBox()
+        self.gamma_b_spin = QDoubleSpinBox()
+        for label_text, spin in [(_("Red"), self.gamma_r_spin),
+                                 (_("Green"), self.gamma_g_spin),
+                                 (_("Blue"), self.gamma_b_spin)]:
+            rgb_gamma_layout.addWidget(QLabel(label_text))
+            spin.setRange(0.1, 5.0)
+            spin.setSingleStep(0.1)
+            spin.setValue(1.0)
+            spin.valueChanged.connect(self._on_parameters_changed)
+            rgb_gamma_layout.addWidget(spin)
+            if spin in [self.gamma_r_spin, self.gamma_g_spin]:
+                rgb_gamma_layout.addStretch()
+
+        # Add both main and RGB layouts to gamma_layout
+        gamma_layout.addLayout(main_gamma_layout)
+        gamma_layout.addWidget(rgb_gamma_container)
 
         # Saturation
-        saturation_group = QGroupBox("Saturation")
+        saturation_group = QGroupBox(_("Saturation"))
         saturation_layout = QVBoxLayout(saturation_group)
 
         sat_value_layout = QHBoxLayout()
-        saturation_label = QLabel("Saturation:")
+        saturation_label = QLabel(_("Saturation"))
         self.saturation_spin = QDoubleSpinBox()
         self.saturation_spin.setRange(0.0, 3.0)
         self.saturation_spin.setSingleStep(0.1)
@@ -105,7 +192,7 @@ class ControlPanel(QWidget):
         sat_value_layout.addWidget(saturation_label)
         sat_value_layout.addWidget(self.saturation_spin)
 
-        self.saturation_first = QCheckBox("Apply saturation before other corrections")
+        self.saturation_first = QCheckBox(_("Apply saturation before other corrections"))
         self.saturation_first.stateChanged.connect(self._on_parameters_changed)
 
         saturation_layout.addLayout(sat_value_layout)
@@ -120,43 +207,47 @@ class ControlPanel(QWidget):
         # ===== LEVELS TAB =====
 
         # Black/White point
-        points_group = QGroupBox("Black/White Points")
+        points_group = QGroupBox(_("Target Values for Black/White Point"))
         points_layout = QGridLayout(points_group)
 
         # Black point
-        blackpoint_label = QLabel("Black point:")
+        blackpoint_label = QLabel(_("Target black"))
         self.blackpoint_spin = QSpinBox()
-        self.blackpoint_spin.setRange(0, 100)
+        self.blackpoint_spin.setRange(0, 120)
         self.blackpoint_spin.setValue(14)
         self.blackpoint_spin.valueChanged.connect(self._on_parameters_changed)
 
         # White point
-        whitepoint_label = QLabel("White point:")
+        whitepoint_label = QLabel(_("Target white"))
         self.whitepoint_spin = QSpinBox()
-        self.whitepoint_spin.setRange(150, 255)
+        self.whitepoint_spin.setRange(140, 255)
         self.whitepoint_spin.setValue(255)
         self.whitepoint_spin.valueChanged.connect(self._on_parameters_changed)
+
+        self.keep_whitepoint = QCheckBox(_("Preserve original white point"))
+        self.keep_whitepoint.stateChanged.connect(self._on_parameters_changed)
 
         points_layout.addWidget(blackpoint_label, 0, 0)
         points_layout.addWidget(self.blackpoint_spin, 0, 1)
         points_layout.addWidget(whitepoint_label, 1, 0)
         points_layout.addWidget(self.whitepoint_spin, 1, 1)
+        points_layout.addWidget(self.keep_whitepoint, 2, 0, 1, 2)
 
         # Clip settings
-        clip_group = QGroupBox("Clip Settings")
+        clip_group = QGroupBox(_("Clipping Settings"))
         clip_layout = QGridLayout(clip_group)
 
-        blackclip_label = QLabel("Black clip:")
+        blackclip_label = QLabel(_("Below black"))
         self.blackclip_spin = QDoubleSpinBox()
-        self.blackclip_spin.setRange(0.0, 0.1)
+        self.blackclip_spin.setRange(0.0, 0.999)
         self.blackclip_spin.setSingleStep(0.001)
         self.blackclip_spin.setDecimals(3)
         self.blackclip_spin.setValue(0.002)
         self.blackclip_spin.valueChanged.connect(self._on_parameters_changed)
 
-        whiteclip_label = QLabel("White clip:")
+        whiteclip_label = QLabel(_("Above white"))
         self.whiteclip_spin = QDoubleSpinBox()
-        self.whiteclip_spin.setRange(0.0, 0.1)
+        self.whiteclip_spin.setRange(0.0, 0.999)
         self.whiteclip_spin.setSingleStep(0.001)
         self.whiteclip_spin.setDecimals(3)
         self.whiteclip_spin.setValue(0.001)
@@ -168,41 +259,53 @@ class ControlPanel(QWidget):
         clip_layout.addWidget(self.whiteclip_spin, 1, 1)
 
         # Shift limits
-        shift_group = QGroupBox("Shift Limits")
+        shift_group = QGroupBox(_("Limits for Low-Contrast/Underexposed Images"))
         shift_layout = QGridLayout(shift_group)
 
-        max_blackshift_label = QLabel("Max black shift:")
-        self.max_blackshift_spin = QSpinBox()
-        self.max_blackshift_spin.setRange(0, 100)
-        self.max_blackshift_spin.setValue(30)
-        self.max_blackshift_spin.valueChanged.connect(self._on_parameters_changed)
-
-        max_whiteshift_label = QLabel("Max white shift:")
-        self.max_whiteshift_spin = QSpinBox()
-        self.max_whiteshift_spin.setRange(0, 100)
-        self.max_whiteshift_spin.setValue(30)
-        self.max_whiteshift_spin.valueChanged.connect(self._on_parameters_changed)
-
-        maxblack_label = QLabel("Max black:")
+        maxblack_label = QLabel(_("Max black for full correction"))
+        maxblack_info = InfoButton()
+        maxblack_info.clicked.connect(self._show_maxblack_info)
         self.maxblack_spin = QSpinBox()
-        self.maxblack_spin.setRange(0, 100)
+        self.maxblack_spin.setRange(0, 255)
         self.maxblack_spin.setValue(44)  # Default: blackpoint + max_blackshift
         self.maxblack_spin.valueChanged.connect(self._on_parameters_changed)
 
-        minwhite_label = QLabel("Min white:")
+        max_blackshift_label = QLabel(_("Max black point change"))
+        max_blackshift_info = InfoButton()
+        max_blackshift_info.clicked.connect(self._show_max_blackshift_info)
+        self.max_blackshift_spin = QSpinBox()
+        self.max_blackshift_spin.setRange(0, 255)
+        self.max_blackshift_spin.setValue(30)
+        self.max_blackshift_spin.valueChanged.connect(self._on_parameters_changed)
+
+        minwhite_label = QLabel(_("Min white for full correction"))
+        minwhite_info = InfoButton()
+        minwhite_info.clicked.connect(self._show_minwhite_info)
         self.minwhite_spin = QSpinBox()
-        self.minwhite_spin.setRange(150, 255)
+        self.minwhite_spin.setRange(0, 255)
         self.minwhite_spin.setValue(240)
         self.minwhite_spin.valueChanged.connect(self._on_parameters_changed)
 
-        shift_layout.addWidget(max_blackshift_label, 0, 0)
-        shift_layout.addWidget(self.max_blackshift_spin, 0, 1)
-        shift_layout.addWidget(max_whiteshift_label, 1, 0)
-        shift_layout.addWidget(self.max_whiteshift_spin, 1, 1)
-        shift_layout.addWidget(maxblack_label, 2, 0)
-        shift_layout.addWidget(self.maxblack_spin, 2, 1)
-        shift_layout.addWidget(minwhite_label, 3, 0)
-        shift_layout.addWidget(self.minwhite_spin, 3, 1)
+        max_whiteshift_label = QLabel(_("Max white point change"))
+        max_whiteshift_info = InfoButton()
+        max_whiteshift_info.clicked.connect(self._show_max_whiteshift_info)
+        self.max_whiteshift_spin = QSpinBox()
+        self.max_whiteshift_spin.setRange(0, 255)
+        self.max_whiteshift_spin.setValue(255)
+        self.max_whiteshift_spin.valueChanged.connect(self._on_parameters_changed)
+
+        shift_layout.addWidget(maxblack_label, 0, 0)
+        shift_layout.addWidget(maxblack_info, 0, 1)
+        shift_layout.addWidget(self.maxblack_spin, 0, 2)
+        shift_layout.addWidget(max_blackshift_label, 1, 0)
+        shift_layout.addWidget(max_blackshift_info, 1, 1)
+        shift_layout.addWidget(self.max_blackshift_spin, 1, 2)
+        shift_layout.addWidget(minwhite_label, 2, 0)
+        shift_layout.addWidget(minwhite_info, 2, 1)
+        shift_layout.addWidget(self.minwhite_spin, 2, 2)
+        shift_layout.addWidget(max_whiteshift_label, 3, 0)
+        shift_layout.addWidget(max_whiteshift_info, 3, 1)
+        shift_layout.addWidget(self.max_whiteshift_spin, 3, 2)
 
         # Add groups to levels tab
         levels_layout.addWidget(points_group)
@@ -214,7 +317,7 @@ class ControlPanel(QWidget):
         # Sampling Mode
 
         # Title + InfoButton for mode_group
-        mode_label = QLabel("Black/White Point Sampling Mode")
+        mode_label = QLabel(_("Black/White Point Sampling Mode"))
         mode_info = InfoButton()
         mode_info.clicked.connect(self._show_mode_info)
         mode_header_layout = QHBoxLayout()
@@ -226,21 +329,21 @@ class ControlPanel(QWidget):
         mode_group = QGroupBox()
         mode_layout = QHBoxLayout(mode_group)
 
-        mode_label = QLabel("Mode:")
+        mode_label = QLabel(_("Mode"))
         self.mode_combo = QComboBox()
         self.mode_combo.addItems(["smooth", "smoother", "histogram", "perceptive"])
-        self.mode_combo.setCurrentText("smooth")
+        self.mode_combo.setCurrentText("perceptive")
         self.mode_combo.currentTextChanged.connect(self._on_parameters_changed)
 
         mode_layout.addWidget(mode_label)
         mode_layout.addWidget(self.mode_combo)
 
         # Model selection (moved from Basic tab)
-        model_selection_group = QGroupBox("Curve Model")
+        model_selection_group = QGroupBox(_("Curve Model"))
         model_selection_layout = QVBoxLayout(model_selection_group)
 
         # Model selection
-        model_description = QLabel("Select model for automatic correction")
+        model_description = QLabel(_("Select model for automatic correction"))
         model_description.setWordWrap(False)
 
         model_info = InfoButton()
@@ -253,7 +356,7 @@ class ControlPanel(QWidget):
 
         # Model selection dropdown
         model_selector_layout = QHBoxLayout()
-        model_label = QLabel("Model:")
+        model_label = QLabel(_("Model"))
         self.model_combo = QComboBox()
 
         # Scan for model files
@@ -264,10 +367,12 @@ class ControlPanel(QWidget):
         if self.model_combo.count() == 0:
             QMessageBox.warning(
                 self,
-                "No Curve Models Found",
-                "No curve model files (*.onnx) were found in the models directory.\n\n"
-                "Automatic Curve Correction will not be available.\n\n"
-                "Please download a curve model file and place it in the models directory.",
+                _("No Curve Models Found"),
+                "\n\n".join([
+                    _("No curve model files (*.onnx) were found in the models directory."),
+                    _("Automatic Curve Correction will not be available."),
+                    _("Please download a curve model file and place it in the models directory."),
+                ]),
                 QMessageBox.StandardButton.Ok
             )
             self.model_combo.addItem("No models folder", "")
@@ -275,7 +380,7 @@ class ControlPanel(QWidget):
             self.automatic_curve_correction.stateChanged.disconnect(self._on_parameters_changed)
             self.automatic_curve_correction.setChecked(False)
             self.automatic_curve_correction.setEnabled(False)
-            self.automatic_curve_correction.setToolTip("Automatic Curve Correction unavailable - no models found")
+            self.automatic_curve_correction.setToolTip(_("Automatic Curve Correction unavailable - no models found"))
 
         self.model_combo.setCurrentText(DEFAULT_MODEL)  # ignored if not found
 
@@ -289,10 +394,10 @@ class ControlPanel(QWidget):
         model_selection_layout.addLayout(model_selector_layout)
 
         # Add ICC profile selection
-        icc_group = QGroupBox("ICC Profile")
+        icc_group = QGroupBox(_("ICC Profile"))
         icc_layout = QVBoxLayout(icc_group)
 
-        icc_description = QLabel("Convert to sRGB color space")
+        icc_description = QLabel(_("Convert to sRGB color space"))
         icc_description.setWordWrap(False)
         icc_info = InfoButton()
         icc_info.clicked.connect(self._show_icc_info)
@@ -301,10 +406,10 @@ class ControlPanel(QWidget):
         icc_description_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
         icc_file_layout = QHBoxLayout()
         self.icc_path = QLineEdit()
-        self.icc_path.setPlaceholderText("Select ICC profile file (.icc, .icm)")
+        self.icc_path.setPlaceholderText(_("Select ICC profile file (.icc, .icm)"))
         self.icc_path.textChanged.connect(self._on_parameters_changed)
 
-        browse_icc_button = QPushButton("Browse...")
+        browse_icc_button = QPushButton(_("Browse..."))
         browse_icc_button.clicked.connect(self._browse_icc)
 
         icc_description_layout.addWidget(icc_description)
@@ -324,13 +429,20 @@ class ControlPanel(QWidget):
 
         # ===== HELP TAB =====
         # About section
-        about_group = QGroupBox("About RetroShine")
+        about_group = QGroupBox()
         about_layout = QVBoxLayout()
+        about_layout.addStretch()
 
         # Add logo
         logo_label = QLabel()
-        logo_pixmap = QPixmap(str(resource_path("_internal/icons/icon128.png")))
-        logo_label.setPixmap(logo_pixmap.scaled(128, 128, Qt.AspectRatioMode.KeepAspectRatio))
+        icon_size = 64 if small_screen else 128
+        logo_pixmap = QPixmap(str(resource_path(f"_internal/icons/icon{icon_size}.png")))
+        if logo_pixmap.isNull():
+            print("DEBUG: logo_pixmap is null")
+            icon_path = resource_path(f"_internal/icons/icon{icon_size}.png")
+            print(f"icon path: {icon_path}")
+            print(f"exists: {icon_path.exists()}")
+        logo_label.setPixmap(logo_pixmap)
         about_layout.addWidget(logo_label, alignment=Qt.AlignmentFlag.AlignCenter)
 
         # Version and copyright
@@ -343,16 +455,17 @@ class ControlPanel(QWidget):
         copyright_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         about_layout.addWidget(copyright_label)
 
+        about_layout.addStretch()
         about_group.setLayout(about_layout)
-        help_layout.addWidget(about_group)
+        about_group.setFixedHeight(pw.height())
 
         # Privacy Policy section
-        privacy_group = QGroupBox("Privacy Policy")
+        privacy_group = QGroupBox(_("Privacy Policy"))
         privacy_layout = QVBoxLayout()
 
-        privacy_text = QLabel("No ads, no trackers, no third-party services.<br>"
+        privacy_text = QLabel(_("No ads, no trackers, no third-party services.<br>"
             "See <a href='https://retroshine.eu/privacy_policy.html'>Privacy Policy</a> "
-            "for more information.")
+            "for more information."))
         privacy_text.setWordWrap(True)
         privacy_text.setOpenExternalLinks(True)
         privacy_layout.addWidget(privacy_text)
@@ -361,31 +474,31 @@ class ControlPanel(QWidget):
         help_layout.addWidget(privacy_group)
 
         # License section
-        license_group = QGroupBox("License")
+        license_group = QGroupBox(_("License"))
         license_layout = QVBoxLayout()
 
-        autolevels_text = QLabel("RetroShine uses <a href='https://pypi.org/project/autolevels/'>"
-            "AutoLevels</a> as its backend processing engine.")
+        autolevels_text = QLabel(_("RetroShine uses <a href='https://pypi.org/project/autolevels/'>"
+            "AutoLevels</a> as its backend processing engine."))
         autolevels_text.setWordWrap(True)
         autolevels_text.setOpenExternalLinks(True)
         license_layout.addWidget(autolevels_text)
 
-        license_info = QLabel("<a href='https://github.com/yellowdolphin/retroshine'>RetroShine</a> and "
+        license_info = QLabel(_("<a href='https://github.com/yellowdolphin/retroshine'>RetroShine</a> and "
             "<a href='https://github.com/yellowdolphin/autolevels'>AutoLevels</a> are free, open-source software "
             "available on <a href='https://github.com/yellowdolphin'>GitHub</a>. RetroShine is licensed "
             "under <a href='https://github.com/yellowdolphin/retroshine/blob/master/LICENSE'>GPL-3.0-only</a>. "
             "Licenses of dynamically linked libraries can be found "
-            "<a href='https://github.com/yellowdolphin/retroshine/blob/master/NOTICE.txt'>here</a>.")
+            "<a href='https://github.com/yellowdolphin/retroshine/blob/master/NOTICE.txt'>here</a>."))
         license_info.setWordWrap(True)
         license_info.setOpenExternalLinks(True)
         license_layout.addWidget(license_info)
 
         # Bugs and feature requests
-        bugs_group = QGroupBox("Bugs && Feature Requests")
+        bugs_group = QGroupBox(_("Bugs && Feature Requests"))
         bugs_layout = QVBoxLayout()
-        bugs_label = QLabel("Bugs and feature requests are welcome! Raise an issue "
+        bugs_label = QLabel(_("Bugs and feature requests are welcome! Raise an issue "
             "<a href='https://github.com/yellowdolphin/autolevels/issues'>here</a> "
-            "or send an email to <a href='mailto:contact@retroshine.eu'>contact@retroshine.eu</a>")
+            "or send an email to <a href='mailto:contact@retroshine.eu'>contact@retroshine.eu</a>"))
         bugs_label.setWordWrap(True)
         bugs_label.setOpenExternalLinks(True)
         bugs_layout.addWidget(bugs_label)
@@ -400,23 +513,29 @@ class ControlPanel(QWidget):
             globally_installed = Path('/usr/share/applications/retroshine.desktop').exists()
             locally_installed = (Path.home() / '.local/share/applications/retroshine.desktop').exists()
             if globally_installed or locally_installed:
-                self.uninstall_button = QPushButton("Uninstall")
+                self.uninstall_button = QPushButton(_("Uninstall"))
                 self.uninstall_button.clicked.connect(self._uninstall_linux)
                 help_layout.addWidget(self.uninstall_button)
 
         help_layout.addStretch()
 
         # Add tabs to tab widget
-        tab_widget.addTab(basic_tab, "Basic")
-        tab_widget.addTab(levels_tab, "Levels")
-        tab_widget.addTab(advanced_tab, "Advanced")
-        tab_widget.addTab(help_tab, "Help")
+        self.tab_widget.addTab(basic_tab, _("Basic"))
+        self.tab_widget.addTab(levels_tab, _("Levels"))
+        self.tab_widget.addTab(advanced_tab, _("Advanced"))
+        self.tab_widget.addTab(help_tab, _("Help"))
+
+        # Place curve_plot widget above the tabs
+        control_panel_layout = QVBoxLayout()
+        control_panel_layout.addWidget(pw)
+        control_panel_layout.addWidget(about_group)
+        control_panel_layout.addWidget(self.tab_widget)
 
         # Add tab widget to main layout
-        main_layout.addWidget(tab_widget)
+        main_layout.addLayout(control_panel_layout)
 
         # Add reset button
-        reset_button = QPushButton("Reset to Defaults")
+        reset_button = QPushButton(_("Reset to Defaults"))
         reset_button.clicked.connect(self._reset_parameters)
         main_layout.addWidget(reset_button)
 
@@ -431,8 +550,11 @@ class ControlPanel(QWidget):
 
     def _reset_parameters(self):
         # Reset all controls to default values
-        self.mode_combo.setCurrentText("smooth")
+        self.mode_combo.setCurrentText("perceptive")
         self.gamma_spin.setValue(1.0)
+        self.gamma_r_spin.setValue(1.0)
+        self.gamma_g_spin.setValue(1.0)
+        self.gamma_b_spin.setValue(1.0)
         self.saturation_spin.setValue(1.0)
         self.blackpoint_spin.setValue(14)
         self.whitepoint_spin.setValue(255)
@@ -460,16 +582,34 @@ class ControlPanel(QWidget):
         model_path = self.model_combo.currentData()
         if model_path and automatic_curve_correction:
             params["model"] = model_path
+            self.tab_widget.setTabEnabled(1, False)
+            self.mode_combo.setEnabled(False)
+        else:
+            self.tab_widget.setTabEnabled(1, True)
+            self.mode_combo.setEnabled(True)
 
         # Mode
         params["mode"] = self.mode_combo.currentText()
         if params["mode"] == "histogram":
             params["mode"] = "hist"
+        if params["mode"] in ["smooth", "smoother"]:
+            self.blackclip_spin.setEnabled(False)
+            self.whiteclip_spin.setEnabled(False)
+            self.blackclip_spin.setToolTip(_('no clipping in mode “{mode}”').format(mode=params["mode"]))
+            self.whiteclip_spin.setToolTip(_('no clipping in mode “{mode}”').format(mode=params["mode"]))
+        else:
+            self.blackclip_spin.setEnabled(True)
+            self.whiteclip_spin.setEnabled(True)
+            self.blackclip_spin.setToolTip("")
+            self.whiteclip_spin.setToolTip("")
 
         # Gamma
         gamma = self.gamma_spin.value()
-        if gamma != 1.0:
-            params["gamma"] = str(gamma)
+        gamma_r = self.gamma_r_spin.value() * gamma
+        gamma_g = self.gamma_g_spin.value() * gamma
+        gamma_b = self.gamma_b_spin.value() * gamma
+        if any(val != 1.0 for val in (gamma_r, gamma_g, gamma_b)):
+            params["gamma"] = f'{gamma_r:.2f} {gamma_g:.2f} {gamma_b:.2f}'.split()
 
         # Saturation
         saturation = self.saturation_spin.value()
@@ -481,8 +621,13 @@ class ControlPanel(QWidget):
         if blackpoint != 14:
             params["blackpoint"] = str(blackpoint)
 
-        whitepoint = self.whitepoint_spin.value()
-        if whitepoint != 255:
+        if self.keep_whitepoint.isChecked():
+            # grey out whitepoint spin box
+            self.whitepoint_spin.setEnabled(False)
+        else:
+            # enable whitepoint spin box
+            self.whitepoint_spin.setEnabled(True)
+            whitepoint = self.whitepoint_spin.value()
             params["whitepoint"] = str(whitepoint)
 
         # Clip settings
@@ -524,50 +669,96 @@ class ControlPanel(QWidget):
         self.parameters_changed.emit(params)
 
     def _browse_icc(self):
-        file_path, _ = QFileDialog.getOpenFileName(
+        file_path, __ = QFileDialog.getOpenFileName(
             self,
-            "Select ICC Profile",
+            _("Select ICC Profile"),
             self.icc_path.text() or "",
             "ICC Profiles (*.icc *.icm *.ICC *.ICM)"
         )
         if file_path:
             self.icc_path.setText(file_path)
 
+    def _show_maxblack_info(self):
+        """Show help information about the max black."""
+        QMessageBox.information(self, _("Max black for full correction"),
+                                _('Some images have a very high black point because they show '
+                                  'scenes with naturally low contrast. You can use this parameter '
+                                  'to set an upper limit for what is considered “black”.<br><br>'
+                                  'If the measured black point is higher than this value, '
+                                  'it will only be shifted by a smaller amount, defined by the '
+                                  '“<code>Max black point change</code>” parameter below.'))
+
+    def _show_max_blackshift_info(self):
+        """Show help information about the max black shift."""
+        QMessageBox.information(self, _("Max black point change"),
+                                _("If an image has low contrast, this parameter limits the "
+                                  "correction of shadows by setting an upper limit for the "
+                                  "shift applied to the black point.<br><br>"
+                                  "The same limit applies either to all color channels or to none (if "
+                                  "no low contrast is detected)."))
+
+    def _show_minwhite_info(self):
+        """Show help information about the min white."""
+        QMessageBox.information(self, _("Min white for full correction"),
+                                _('Most photos (JPEG, 8-bit, sRGB) that were not professionally '
+                                  'edited have clipped highlights (areas with a pixel value of 255) '
+                                  'or are underexposed. This is particularly true for outdoor scenes, '
+                                  'which typically have a much larger dynamic range (range of '
+                                  'light intensities) than JPEG can handle. <br><br>'
+                                  'Sometimes only some of the three color channels '
+                                  'reach a value of 255 because white balance has been '
+                                  'adjusted without proper highlight reconstruction. In this case, '
+                                  'the best option is to restore the white point '
+                                  '(“<code>Target white</code>”) and adjust white balance using '
+                                  '<i>Gamma Correction</i>.<br><br>'
+                                  'This parameter sets a lower limit for what is considered “white”. '
+                                  'If the measured white point is lower than this value (in any '
+                                  'channel), RetroShine preserves hue and saturation of the white '
+                                  'point instead of shifting all three channels to '
+                                  '“<code>Target white</code>”.'))
+
+    def _show_max_whiteshift_info(self):
+        """Show help information about the max white shift."""
+        QMessageBox.information(self, _("Max white point change"),
+                                _('This parameter limits the maximum shift applied to the white point '
+                                  'in underexposed images.'))
+
     def _show_model_info(self):
         """Show help information about the curve model."""
-        QMessageBox.information(self, "Curve Model Info",
-                                "The curve model predicts for each image an optimal set of curves, "
+        QMessageBox.information(self, _("Curve Model Info"),
+                                _("The curve model predicts for each image an optimal set of curves, "
                                 "one per color channel. You can download a free curve model from "
-                                "<a href='https://www.kaggle.com/models/greendolphin/freecin'>here</a>."
+                                "<a href='https://github.com/yellowdolphin/darktable-autolevels-module/releases/download/v1.0.0rc/free_xcittiny_wa14.onnx'>github</a> "
+                                "or our <a href='https://retroshine.eu/download/free_xcittiny_wa14.onnx'>webpage</a>."
                                 "<br><br>Automatic Curve Correction disables the manual settings on the "
-                                '"Levels" tab.')
+                                '“Levels” tab.'))
 
     def _show_mode_info(self):
         """Show help information about the sampling mode."""
-        QMessageBox.information(self, "Black/White Point Sampling Mode",
-                                'When black and white points are simply calculated as minimum '
+        QMessageBox.information(self, _("Black/White Point Sampling Mode"),
+                                _('When black and white points are simply calculated as minimum '
                                 '(maximum) pixel values, the result is strongly affected by '
                                 'noise, sharpening, and compression artifacts. To avoid '
                                 'this, select one of the following methods:'
                                 '<dl><dt><b>smooth</b></dt><dd style="margin-bottom: 12px;">'
                                 'Takes the pixel min/max values from a copy of the image '
-                                'smoothened with a 3x3 envelope to compensate for '
+                                'smoothened with a 3×3 envelope to compensate for '
                                 'noise/sharpen effects.</dd>'
                                 '<dt><b>smoother</b></dt><dd style="margin-bottom: 12px;">'
-                                'Does the same with a 5x5 envelope.</dd>'
+                                'Does the same with a 5×5 envelope.</dd>'
                                 '<dt><b>histogram</b></dt><dd style="margin-bottom: 12px;">'
                                 'Allows a certain fraction of pixels (clipping threshold) to be darker '
                                 '(brighter) than the black (white) point, respectively. '
-                                'The clipping thresholds can be set on the "Levels" tab (Clip Settings). </dd>'
+                                'The clipping thresholds can be set on the “Levels” tab (Clipping Settings). </dd>'
                                 '<dt><b>perceptive</b></dt><dd style="margin-bottom: 12px;">'
                                 'Does the same with a weighted histogram, '
-                                'which is slower but can improve the blackpoint of '
-                                'images with color cast.</dd></dl>')
+                                'which is slower but can improve the black point of '
+                                'images with color cast.</dd></dl>'))
 
     def _show_icc_info(self):
         """Show help information about the ICC profiles."""
-        QMessageBox.information(self, "ICC Profile Info",
-                                "When scanning images, the raw data is usually converted to sRGB "
+        QMessageBox.information(self, _("ICC Profile Info"),
+                                _("When scanning images, the raw data is usually converted to sRGB "
                                 "color space by the scan software using an ICC profile calibrated to "
                                 "the device. Alternatively, you can try disabling the color conversion "
                                 "and save the images in the original color space. Then you can specify "
@@ -578,13 +769,13 @@ class ControlPanel(QWidget):
                                 "reverse. Once the color channels are mixed, information is lost and "
                                 "any existing color cast becomes difficult to correct without "
                                 "introducing visual artifacts.<br><br>"
-                                "Note: this option disables 48-bit output.")
+                                "Note: this option disables 48-bit output."))
 
     def _uninstall_linux(self):
         reply = QMessageBox.question(
             self,
-            "Uninstall RetroShine",
-            "Are you sure you want to uninstall RetroShine from your system?",
+            _("Uninstall RetroShine"),
+            _("Are you sure you want to uninstall RetroShine from your system?"),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No
         )
@@ -603,15 +794,15 @@ class ControlPanel(QWidget):
                     if e.returncode == 126:  # PolicyKit authentication failed
                         QMessageBox.warning(
                             self,
-                            "Authentication Failed",
-                            "Authentication was cancelled or failed. Uninstallation aborted.",
+                            _("Authentication Failed"),
+                            _("Authentication was cancelled or failed. Uninstallation aborted."),
                             QMessageBox.StandardButton.Ok
                         )
                     else:
                         QMessageBox.warning(
                             self,
-                            "Uninstall Failed",
-                            f"Failed to remove package: {e}",
+                            _("Uninstall Failed"),
+                            f"{_('Failed to remove package:')} {e}",
                             QMessageBox.StandardButton.Ok
                         )
                     return
@@ -639,7 +830,7 @@ class ControlPanel(QWidget):
             for fn in local_files:
                 (Path.home() / '.local' / fn).unlink(missing_ok=True)
 
-        QMessageBox.information(self, "Uninstall Complete", "RetroShine has been removed from your system.")
+        QMessageBox.information(self, _("Uninstall Complete"), _("RetroShine has been removed from your system."))
 
         # Hide uninstall button after uninstallation
         if hasattr(self, 'uninstall_button'):

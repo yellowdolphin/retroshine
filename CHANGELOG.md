@@ -1,12 +1,30 @@
 # Changelog
+### v1.2.1
+Release date: 2025-12-09
+- Based on Python 3.13.9, autolevels 1.3.4
+- Tweak layout
+- Screenresolution-dependent size/icon/maximize
+- Fix: onnx Download url
+
+### v1.2.0
+Release date: 2025-12-08
+- Based on Python 3.13.9, autolevels 1.3.4
+- Translations into 12 european languages
+- Allow setting RGB values for gamma correction
+- Add curve chart with image histogram
+- Fix: "cannot access local variable 'status_message' where it is not associated with a value"
+- Remove temp dir on close event
+- disable inactive tabs and parameters
+- fix: load images with PIL if QPixmap fails
+
 ### v1.1.2
 Release date: 2025-11-21
 - Based on Python 3.13.9, autolevels 1.3.3
-- rename mode "hist" -> "histogram"
-- disable redundant previews purges
-- fix/improve status updates
-- fix output file status update
-- clean temp dir on close event
+- Rename mode "hist" -> "histogram"
+- Disable redundant previews purges
+- Fix/improve status updates
+- Fix output file status update
+- Clean temp dir on close event
 
 ### v1.1.1
 Relase date: 2025-07-09

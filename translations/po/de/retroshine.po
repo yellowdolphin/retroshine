@@ -1,0 +1,548 @@
+# German translations for retroshine package.
+# Copyright (C) 2025 'RetroShine team'
+# This file is distributed under the same license as the retroshine package.
+# Automatically generated, 2025.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: retroshine 1.0\n"
+"Report-Msgid-Bugs-To: translations@retroshine.eu\n"
+"POT-Creation-Date: 2026-12-15 22:48+0100\n"
+"PO-Revision-Date: 2025-09-17 21:21+0200\n"
+"Last-Translator: anthropic/claude-sonnet-4.5\n"
+"Language-Team: none\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/retroshine/gui/control_panel.py:82
+msgid "Curve Correction"
+msgstr "Kurvenkorrektur"
+
+#: src/retroshine/gui/control_panel.py:94
+msgid "Manual/Levels"
+msgstr "Manuell/Tonwerte"
+
+#: src/retroshine/gui/control_panel.py:96
+msgid "Automatic"
+msgstr "Automatisch"
+
+#: src/retroshine/gui/control_panel.py:143
+msgid "Gamma Correction"
+msgstr "Gammakorrektur"
+
+#: src/retroshine/gui/control_panel.py:148
+msgid "Gamma"
+msgstr "Gamma"
+
+#: src/retroshine/gui/control_panel.py:164
+msgid "Red"
+msgstr "Rot"
+
+#: src/retroshine/gui/control_panel.py:165
+msgid "Green"
+msgstr "Grün"
+
+#: src/retroshine/gui/control_panel.py:166
+msgid "Blue"
+msgstr "Blau"
+
+#: src/retroshine/gui/control_panel.py:181
+#: src/retroshine/gui/control_panel.py:185
+msgid "Saturation"
+msgstr "Sättigung"
+
+#: src/retroshine/gui/control_panel.py:195
+msgid "Apply saturation before other corrections"
+msgstr "Sättigung vor anderen Korrekturen anwenden"
+
+#: src/retroshine/gui/control_panel.py:210
+msgid "Target Values for Black/White Point"
+msgstr "Zielwerte für Schwarz-/Weißpunkt"
+
+#: src/retroshine/gui/control_panel.py:214
+msgid "Target black"
+msgstr "Zielschwarz"
+
+#: src/retroshine/gui/control_panel.py:221
+msgid "Target white"
+msgstr "Zielweiß"
+
+#: src/retroshine/gui/control_panel.py:227
+msgid "Preserve original white point"
+msgstr "Ursprünglichen Weißpunkt beibehalten"
+
+#: src/retroshine/gui/control_panel.py:237
+msgid "Clipping Settings"
+msgstr "Clipping-Einstellungen"
+
+#: src/retroshine/gui/control_panel.py:240
+msgid "Below black"
+msgstr "Unter Schwarz"
+
+#: src/retroshine/gui/control_panel.py:248
+msgid "Above white"
+msgstr "Über Weiß"
+
+#: src/retroshine/gui/control_panel.py:262
+msgid "Limits for Low-Contrast/Underexposed Images"
+msgstr "Grenzwerte für kontrastarme/unterbelichtete Bilder"
+
+#: src/retroshine/gui/control_panel.py:265
+#: src/retroshine/gui/control_panel.py:683
+msgid "Max black for full correction"
+msgstr "Max. Schwarz für vollständige Korrektur"
+
+#: src/retroshine/gui/control_panel.py:273
+#: src/retroshine/gui/control_panel.py:693
+msgid "Max black point change"
+msgstr "Max. Schwarzpunkt-Änderung"
+
+#: src/retroshine/gui/control_panel.py:281
+#: src/retroshine/gui/control_panel.py:702
+msgid "Min white for full correction"
+msgstr "Min. Weiß für vollständige Korrektur"
+
+#: src/retroshine/gui/control_panel.py:289
+#: src/retroshine/gui/control_panel.py:722
+msgid "Max white point change"
+msgstr "Max. Weißpunkt-Änderung"
+
+#: src/retroshine/gui/control_panel.py:320
+#: src/retroshine/gui/control_panel.py:738
+msgid "Black/White Point Sampling Mode"
+msgstr "Schwarz-/Weißpunkt-Erfassungsmodus"
+
+#: src/retroshine/gui/control_panel.py:332
+msgid "Mode"
+msgstr "Modus"
+
+#: src/retroshine/gui/control_panel.py:342
+msgid "Curve Model"
+msgstr "Kurvenmodell"
+
+#: src/retroshine/gui/control_panel.py:346
+msgid "Select model for automatic correction"
+msgstr "Modell für automatische Korrektur auswählen"
+
+#: src/retroshine/gui/control_panel.py:359
+msgid "Model"
+msgstr "Modell"
+
+#: src/retroshine/gui/control_panel.py:370
+msgid "No Curve Models Found"
+msgstr "Keine Kurvenmodelle gefunden"
+
+#: src/retroshine/gui/control_panel.py:372
+msgid "No curve model files (*.onnx) were found in the models directory."
+msgstr "Es wurden keine Kurvenmodell-Dateien (*.onnx) im Modellverzeichnis gefunden."
+
+#: src/retroshine/gui/control_panel.py:373
+msgid "Automatic Curve Correction will not be available."
+msgstr "Automatische Kurvenkorrektur wird nicht verfügbar sein."
+
+#: src/retroshine/gui/control_panel.py:374
+msgid "Please download a curve model file and place it in the models directory."
+msgstr "Bitte laden Sie eine Kurvenmodell-Datei herunter und legen Sie sie im Modellverzeichnis ab."
+
+#: src/retroshine/gui/control_panel.py:383
+msgid "Automatic Curve Correction unavailable - no models found"
+msgstr "Automatische Kurvenkorrektur nicht verfügbar – keine Modelle gefunden"
+
+#: src/retroshine/gui/control_panel.py:397
+msgid "ICC Profile"
+msgstr "ICC-Profil"
+
+#: src/retroshine/gui/control_panel.py:400
+msgid "Convert to sRGB color space"
+msgstr "In sRGB-Farbraum konvertieren"
+
+#: src/retroshine/gui/control_panel.py:409
+msgid "Select ICC profile file (.icc, .icm)"
+msgstr "ICC-Profil-Datei auswählen (.icc, .icm)"
+
+#: src/retroshine/gui/control_panel.py:412
+#: src/retroshine/gui/file_management_panel.py:71
+#: src/retroshine/gui/file_management_panel.py:97
+msgid "Browse..."
+msgstr "Durchsuchen..."
+
+#: src/retroshine/gui/control_panel.py:463
+msgid "Privacy Policy"
+msgstr "Datenschutzrichtlinie"
+
+#: src/retroshine/gui/control_panel.py:466
+msgid "No ads, no trackers, no third-party services.<br>See <a href='https://retroshine.eu/privacy_policy.html'>Privacy Policy</a> for more information."
+msgstr "Keine Werbung, keine Tracker, keine Dienste von Drittanbietern.<br>Weitere Informationen finden Sie in der <a href='https://retroshine.eu/de/privacy_policy.html'>Datenschutzrichtlinie</a>."
+
+#: src/retroshine/gui/control_panel.py:477
+msgid "License"
+msgstr "Lizenz"
+
+#: src/retroshine/gui/control_panel.py:480
+msgid "RetroShine uses <a href='https://pypi.org/project/autolevels/'>AutoLevels</a> as its backend processing engine."
+msgstr "RetroShine verwendet <a href='https://pypi.org/project/autolevels/'>AutoLevels</a> als Backend-Verarbeitungsmodul."
+
+#: src/retroshine/gui/control_panel.py:486
+msgid "<a href='https://github.com/yellowdolphin/retroshine'>RetroShine</a> and <a href='https://github.com/yellowdolphin/autolevels'>AutoLevels</a> are free, open-source software available on <a href='https://github.com/yellowdolphin'>GitHub</a>. RetroShine is licensed under <a href='https://github.com/yellowdolphin/retroshine/blob/master/LICENSE'>GPL-3.0-only</a>. Licenses of dynamically linked libraries can be found <a href='https://github.com/yellowdolphin/retroshine/blob/master/NOTICE.txt'>here</a>."
+msgstr "<a href='https://github.com/yellowdolphin/retroshine'>RetroShine</a> und <a href='https://github.com/yellowdolphin/autolevels'>AutoLevels</a> sind freie Open-Source-Software und auf <a href='https://github.com/yellowdolphin'>GitHub</a> verfügbar. RetroShine steht unter der <a href='https://github.com/yellowdolphin/retroshine/blob/master/LICENSE'>GPL-3.0-only</a>. Die Lizenzen dynamisch gelinkter Bibliotheken finden Sie <a href='https://github.com/yellowdolphin/retroshine/blob/master/NOTICE.txt'>hier</a>."
+
+#: src/retroshine/gui/control_panel.py:497
+msgid "Bugs && Feature Requests"
+msgstr "Fehler melden, neue Funktionen vorschlagen"
+
+#: src/retroshine/gui/control_panel.py:499
+msgid "Bugs and feature requests are welcome! Raise an issue <a href='https://github.com/yellowdolphin/autolevels/issues'>here</a> or send an email to <a href='mailto:contact@retroshine.eu'>contact@retroshine.eu</a>"
+msgstr "Fehler und Funktionsanfragen sind willkommen! Erstellen Sie ein Issue <a href='https://github.com/yellowdolphin/autolevels/issues'>hier</a> oder senden Sie eine E-Mail an <a href='mailto:contact@retroshine.eu'>contact@retroshine.eu</a>"
+
+#: src/retroshine/gui/control_panel.py:516
+msgid "Uninstall"
+msgstr "Deinstallieren"
+
+#: src/retroshine/gui/control_panel.py:523
+msgid "Basic"
+msgstr "Basis"
+
+#: src/retroshine/gui/control_panel.py:524
+msgid "Levels"
+msgstr "Tonwerte"
+
+#: src/retroshine/gui/control_panel.py:525
+msgid "Advanced"
+msgstr "Erweitert"
+
+#: src/retroshine/gui/control_panel.py:526
+msgid "Help"
+msgstr "Hilfe"
+
+#: src/retroshine/gui/control_panel.py:538
+msgid "Reset to Defaults"
+msgstr "Auf Standardwerte zurücksetzen"
+
+#: src/retroshine/gui/control_panel.py:598
+#: src/retroshine/gui/control_panel.py:599
+#, python-brace-format
+msgid "no clipping in mode “{mode}”"
+msgstr "kein Clipping im „{mode}“-Modus"
+
+#: src/retroshine/gui/control_panel.py:674
+msgid "Select ICC Profile"
+msgstr "ICC-Profil auswählen"
+
+#: src/retroshine/gui/control_panel.py:684
+msgid "Some images have a very high black point because they show scenes with naturally low contrast. You can use this parameter to set an upper limit for what is considered “black”.<br><br>If the measured black point is higher than this value, it will only be shifted by a smaller amount, defined by the “<code>Max black point change</code>” parameter below."
+msgstr "Einige Bilder haben einen sehr hohen Schwarzpunkt, weil sie Motive mit natürlich niedrigem Kontrast zeigen. Mit diesem Parameter können Sie eine Obergrenze festlegen, was als „Schwarz“ betrachtet wird.<br><br>Wenn der gemessene Schwarzpunkt höher als dieser Wert ist, wird er nur um einen kleineren Betrag verschoben, der durch den Parameter „<code>Maximale Schwarzpunktänderung</code>“ weiter unten definiert wird."
+
+#: src/retroshine/gui/control_panel.py:694
+msgid "If an image has low contrast, this parameter limits the correction of shadows by setting an upper limit for the shift applied to the black point.<br><br>The same limit applies either to all color channels or to none (if no low contrast is detected)."
+msgstr "Wenn ein Bild einen niedrigen Kontrast aufweist, begrenzt dieser Parameter die Korrektur der Schatten, indem er eine Obergrenze für die Verschiebung des Schwarzpunkts festlegt.<br><br>Die gleiche Grenze gilt entweder für alle Farbkanäle oder für keinen (wenn kein niedriger Kontrast erkannt wird)."
+
+#: src/retroshine/gui/control_panel.py:703
+msgid "Most photos (JPEG, 8-bit, sRGB) that were not professionally edited have clipped highlights (areas with a pixel value of 255) or are underexposed. This is particularly true for outdoor scenes, which typically have a much larger dynamic range (range of light intensities) than JPEG can handle. <br><br>Sometimes only some of the three color channels reach a value of 255 because white balance has been adjusted without proper highlight reconstruction. In this case, the best option is to restore the white point (“<code>Target white</code>”) and adjust white balance using <i>Gamma Correction</i>.<br><br>This parameter sets a lower limit for what is considered “white”. If the measured white point is lower than this value (in any channel), RetroShine preserves hue and saturation of the white point instead of shifting all three channels to “<code>Target white</code>”."
+msgstr "Die meisten Fotos (JPEG, 8-Bit, sRGB), die nicht professionell bearbeitet wurden, weisen abgeschnittene Lichter (Bereiche mit einem Pixelwert von 255) auf oder sind unterbelichtet. Dies gilt insbesondere für Außenaufnahmen, die typischerweise einen viel größeren Dynamikumfang (Bereich der Lichtintensitäten) haben, als JPEG verarbeiten kann. <br><br>Manchmal erreichen nur einige der drei Farbkanäle einen Wert von 255, weil der Weißabgleich ohne ordnungsgemäße Lichterrekonstruktion angepasst wurde. In diesem Fall ist es am besten, den Weißpunkt („<code>Zielweiß</code>“) wiederherzustellen und den Weißabgleich mit <i>Gammakorrektur</i> anzupassen.<br><br>Dieser Parameter legt eine Untergrenze fest, was als „Weiß“ betrachtet wird. Wenn der gemessene Weißpunkt niedriger als dieser Wert ist (in einem beliebigen Kanal), bewahrt RetroShine Farbton und Sättigung des Weißpunkts, anstatt alle drei Kanäle auf „<code>Zielweiß</code>“ zu verschieben."
+
+#: src/retroshine/gui/control_panel.py:723
+msgid "This parameter limits the maximum shift applied to the white point in underexposed images."
+msgstr "Dieser Parameter begrenzt die maximale Verschiebung, die auf den Weißpunkt in unterbelichteten Bildern angewendet wird."
+
+#: src/retroshine/gui/control_panel.py:728
+msgid "Curve Model Info"
+msgstr "Informationen zum Kurvenmodell"
+
+#: src/retroshine/gui/control_panel.py:729
+msgid "The curve model predicts for each image an optimal set of curves, one per color channel. You can download a free curve model from <a href='https://github.com/yellowdolphin/darktable-autolevels-module/releases/download/v1.0.0rc/free_xcittiny_wa14.onnx'>github</a> or our <a href='https://retroshine.eu/download/free_xcittiny_wa14.onnx'>webpage</a>.<br><br>Automatic Curve Correction disables the manual settings on the “Levels” tab."
+msgstr "Das Kurvenmodell berechnet für jedes Bild einen optimalen Satz von Kurven, eine pro Farbkanal. Sie können ein kostenloses Kurvenmodell von <a href='https://github.com/yellowdolphin/darktable-autolevels-module/releases/download/v1.0.0rc/free_xcittiny_wa14.onnx'>GitHub</a> oder unserer <a href='https://retroshine.eu/download/free_xcittiny_wa14.onnx'>Webseite</a> herunterladen.<br><br>Die automatische Kurvenkorrektur deaktiviert die manuellen Einstellungen im Reiter „Tonwerte“."
+
+#: src/retroshine/gui/control_panel.py:739
+msgid "When black and white points are simply calculated as minimum (maximum) pixel values, the result is strongly affected by noise, sharpening, and compression artifacts. To avoid this, select one of the following methods:<dl><dt><b>smooth</b></dt><dd style=\"margin-bottom: 12px;\">Takes the pixel min/max values from a copy of the image smoothened with a 3×3 envelope to compensate for noise/sharpen effects.</dd><dt><b>smoother</b></dt><dd style=\"margin-bottom: 12px;\">Does the same with a 5×5 envelope.</dd><dt><b>histogram</b></dt><dd style=\"margin-bottom: 12px;\">Allows a certain fraction of pixels (clipping threshold) to be darker (brighter) than the black (white) point, respectively. The clipping thresholds can be set on the “Levels” tab (Clipping Settings). </dd><dt><b>perceptive</b></dt><dd style=\"margin-bottom: 12px;\">Does the same with a weighted histogram, which is slower but can improve the black point of images with color cast.</dd></dl>"
+msgstr "Wenn Schwarz- und Weißpunkte einfach als minimale (maximale) Pixelwerte berechnet werden, wird das Ergebnis stark von Rauschen, Schärfung und Komprimierungsartefakten beeinflusst. Um dies zu vermeiden, wählen Sie eine der folgenden Methoden:<dl><dt><b>smooth</b></dt><dd style=\"margin-bottom: 12px;\">Nimmt die Pixel-Min/Max-Werte von einer Kopie des Bildes, die mit einer 3×3-Hüllkurve geglättet wurde, um Rausch-/Schärfungseffekte zu kompensieren.</dd><dt><b>smoother</b></dt><dd style=\"margin-bottom: 12px;\">Macht dasselbe mit einer 5×5-Hüllkurve.</dd><dt><b>histogram</b></dt><dd style=\"margin-bottom: 12px;\">Erlaubt es einem bestimmten Anteil von Pixeln (Clipping-Schwellwert), dunkler (heller) als der Schwarz- (Weiß-)punkt zu sein. Die Clipping-Schwellwerte können im Tab „Tonwerte“ (Clipping-Einstellungen) festgelegt werden. </dd><dt><b>perceptive</b></dt><dd style=\"margin-bottom: 12px;\">Macht dasselbe mit einem gewichteten Histogramm, was langsamer ist, aber den Schwarzpunkt von Bildern mit Farbstich verbessern kann.</dd></dl>"
+
+#: src/retroshine/gui/control_panel.py:760
+msgid "ICC Profile Info"
+msgstr "Informationen zum ICC-Profil"
+
+#: src/retroshine/gui/control_panel.py:761
+msgid "When scanning images, the raw data is usually converted to sRGB color space by the scan software using an ICC profile calibrated to the device. Alternatively, you can try disabling the color conversion and save the images in the original color space. Then you can specify the ICC file for your scanner here to do the conversion <em>after</em> curve corrections, which yields better results.<br><br>The reason is technical: ICC profiles modify all three color channels simultaneously, which channel-wise curve corrections cannot fully reverse. Once the color channels are mixed, information is lost and any existing color cast becomes difficult to correct without introducing visual artifacts.<br><br>Note: this option disables 48-bit output."
+msgstr "Beim Scannen von Bildern werden die Rohdaten normalerweise von der Scan-Software mithilfe eines gerätespezifischen ICC-Profils in den sRGB-Farbraum konvertiert. Alternativ können Sie versuchen, die Farbkonvertierung zu deaktivieren und die Bilder im ursprünglichen Farbraum zu speichern. Dann können Sie hier die ICC-Datei für Ihren Scanner angeben, um die Konvertierung <em>nach</em> den Kurvenanpassungen durchzuführen, was bessere Ergebnisse liefert.<br><br>Der Grund ist technischer Natur: ICC-Profile verändern alle drei Farbkanäle gleichzeitig, was durch kanalweise Kurvenanpassungen nicht vollständig rückgängig gemacht werden kann. Sobald die Farbkanäle gemischt sind, gehen Informationen verloren und vorhandene Farbstiche lassen sich nur schwer korrigieren, ohne sichtbare Artefakte zu erzeugen.<br><br>Hinweis: Diese Option deaktiviert die 48-Bit-Ausgabe."
+
+#: src/retroshine/gui/control_panel.py:777
+msgid "Uninstall RetroShine"
+msgstr "RetroShine deinstallieren"
+
+#: src/retroshine/gui/control_panel.py:778
+msgid "Are you sure you want to uninstall RetroShine from your system?"
+msgstr "Sind Sie sicher, dass Sie RetroShine von Ihrem System deinstallieren möchten?"
+
+#: src/retroshine/gui/control_panel.py:797
+msgid "Authentication Failed"
+msgstr "Authentifizierung fehlgeschlagen"
+
+#: src/retroshine/gui/control_panel.py:798
+msgid "Authentication was cancelled or failed. Uninstallation aborted."
+msgstr "Die Authentifizierung wurde abgebrochen oder ist fehlgeschlagen. Die Deinstallation wurde abgebrochen."
+
+#: src/retroshine/gui/control_panel.py:804
+msgid "Uninstall Failed"
+msgstr "Deinstallation fehlgeschlagen"
+
+#: src/retroshine/gui/control_panel.py:805
+msgid "Failed to remove package:"
+msgstr "Paket konnte nicht entfernt werden:"
+
+#: src/retroshine/gui/control_panel.py:833
+msgid "Uninstall Complete"
+msgstr "Deinstallation abgeschlossen"
+
+#: src/retroshine/gui/control_panel.py:833
+msgid "RetroShine has been removed from your system."
+msgstr "RetroShine wurde von Ihrem System entfernt."
+
+#: src/retroshine/gui/file_management_panel.py:63
+msgid "Input Folder"
+msgstr "Eingabeordner"
+
+#: src/retroshine/gui/file_management_panel.py:67
+msgid "Select folder..."
+msgstr "Ordner auswählen..."
+
+#: src/retroshine/gui/file_management_panel.py:78
+msgid "File Filter"
+msgstr "Dateifilter"
+
+#: src/retroshine/gui/file_management_panel.py:80
+msgid "File pattern (e.g., *.jpeg)"
+msgstr "Dateimuster (z.B. *.jpeg)"
+
+#: src/retroshine/gui/file_management_panel.py:84
+msgid "Input Files"
+msgstr "Eingabedateien"
+
+#: src/retroshine/gui/file_management_panel.py:89
+msgid "Output Folder"
+msgstr "Ausgabeordner"
+
+#: src/retroshine/gui/file_management_panel.py:93
+msgid "Output folder (optional)"
+msgstr "Ausgabeordner (optional)"
+
+#: src/retroshine/gui/file_management_panel.py:108
+msgid "Output Suffix"
+msgstr "Ausgabesuffix"
+
+#: src/retroshine/gui/file_management_panel.py:110
+msgid "Default: _al.* (keeps original extension)"
+msgstr "Standard: _al.* (behält Originaldateiendung)"
+
+#: src/retroshine/gui/file_management_panel.py:114
+msgid "Output Files"
+msgstr "Ausgabedateien"
+
+#: src/retroshine/gui/file_management_panel.py:119
+#: src/retroshine/gui/file_management_panel.py:306
+msgid "Write Output Files"
+msgstr "Ausgabedateien schreiben"
+
+#: src/retroshine/gui/file_management_panel.py:166
+msgid "Select Input Folder"
+msgstr "Eingabeordner auswählen"
+
+#: src/retroshine/gui/file_management_panel.py:179
+msgid "Select Output Directory"
+msgstr "Ausgabeverzeichnis auswählen"
+
+#: src/retroshine/gui/file_management_panel.py:293
+#: src/retroshine/gui/file_management_panel.py:320
+msgid "Error"
+msgstr "Fehler"
+
+#: src/retroshine/gui/file_management_panel.py:293
+msgid "Could not access control panel"
+msgstr "Konnte Systemsteuerung nicht zugreifen"
+
+#: src/retroshine/gui/file_management_panel.py:300
+msgid "No Files"
+msgstr "Keine Dateien"
+
+#: src/retroshine/gui/file_management_panel.py:300
+msgid "No output files to process"
+msgstr "Keine Ausgabedateien zum Verarbeiten"
+
+#: src/retroshine/gui/file_management_panel.py:307
+#, python-brace-format
+msgid ""
+"Process {N} images with current settings?\n"
+"Outputs will be written to \n"
+"{filename}."
+msgstr ""
+"{N} Bilder mit aktuellen Einstellungen verarbeiten?\n"
+"Ausgaben werden geschrieben nach:\n"
+"{filename}."
+
+#: src/retroshine/gui/file_management_panel.py:320
+msgid "Please select an input folder"
+msgstr "Bitte wählen Sie einen Eingabeordner aus"
+
+#: src/retroshine/gui/file_management_panel.py:337
+#, python-brace-format
+msgid "Starting batch processing of {N} images..."
+msgstr "Starte Stapelverarbeitung von {N} Bildern..."
+
+#: src/retroshine/gui/file_management_panel.py:343
+msgid "Error: Number of input files and output files differ!"
+msgstr "Fehler: Anzahl der Eingabe- und Ausgabedateien unterscheidet sich!"
+
+#: src/retroshine/gui/file_management_panel.py:409
+#, python-brace-format
+msgid "Processed {n}/{N}: "
+msgstr "Verarbeitet {n}/{N}: "
+
+#: src/retroshine/gui/file_management_panel.py:411
+msgid " - Success"
+msgstr " - Erfolgreich"
+
+#: src/retroshine/gui/file_management_panel.py:413
+msgid " - Failed: "
+msgstr " - Fehlgeschlagen: "
+
+#: src/retroshine/gui/file_management_panel.py:435
+#, python-brace-format
+msgid "Batch processing complete. {N} files processed, {M} with errors."
+msgstr "Stapelverarbeitung abgeschlossen. {N} Dateien verarbeitet, {M} mit Fehlern."
+
+#: src/retroshine/gui/file_management_panel.py:437
+#, python-brace-format
+msgid "Batch processing complete. {N} files processed."
+msgstr "Stapelverarbeitung abgeschlossen. {N} Dateien verarbeitet."
+
+#: src/retroshine/gui/main_window.py:80
+msgid "Ready"
+msgstr "Bereit"
+
+#: src/retroshine/gui/preview_widget.py:73
+msgid "Show:"
+msgstr "Anzeigen:"
+
+#: src/retroshine/gui/preview_widget.py:77
+msgid "Original"
+msgstr "Original"
+
+#: src/retroshine/gui/preview_widget.py:79
+msgid "Preview"
+msgstr "Vorschau"
+
+#: src/retroshine/gui/preview_widget.py:81
+msgid "Output"
+msgstr "Ausgabe"
+
+#: src/retroshine/gui/preview_widget.py:183
+#, python-brace-format
+msgid "Input file does not exist anymore: {path}"
+msgstr "Eingabedatei existiert nicht mehr: {path}"
+
+#: src/retroshine/gui/preview_widget.py:252
+#, python-brace-format
+msgid "Output file does not exist yet: {path}"
+msgstr "Ausgabedatei existiert noch nicht: {path}"
+
+#: src/retroshine/gui/preview_widget.py:292
+#: src/retroshine/gui/preview_widget.py:467
+msgid "Error: Could not access file management panel"
+msgstr "Fehler: Dateiverwaltungs-Panel konnte nicht zugegriffen werden"
+
+#: src/retroshine/gui/preview_widget.py:298
+#: src/retroshine/gui/preview_widget.py:473
+msgid "Error: Could not find output file in list"
+msgstr "Fehler: Ausgabedatei konnte nicht in der Liste gefunden werden"
+
+#: src/retroshine/gui/preview_widget.py:304
+#: src/retroshine/gui/preview_widget.py:479
+msgid "Error: Could not find corresponding input file"
+msgstr "Fehler: Entsprechende Eingabedatei konnte nicht gefunden werden"
+
+#: src/retroshine/gui/preview_widget.py:390
+#, python-brace-format
+msgid "Error: File not found: {path}"
+msgstr "Fehler: Datei nicht gefunden: {path}"
+
+#: src/retroshine/gui/preview_widget.py:405
+#, python-brace-format
+msgid "Error: Could not load image {path}"
+msgstr "Fehler: Bild konnte nicht geladen werden: {path}"
+
+#: src/retroshine/gui/preview_widget.py:419
+#, python-brace-format
+msgid "Showing {filename}"
+msgstr "Zeige {filename}"
+
+#: src/retroshine/gui/preview_widget.py:462
+#, python-brace-format
+msgid "Processing preview for {filename}"
+msgstr "Vorschau wird verarbeitet für {filename}"
+
+#: src/retroshine/gui/preview_widget.py:582
+msgid "Preview generated for"
+msgstr "Vorschau generiert für"
+
+#: src/retroshine/gui/preview_widget.py:637
+#, python-brace-format
+msgid "Error: {message}"
+msgstr "Fehler: {message}"
+
+#: src/retroshine/gui/preview_widget.py:816
+msgid "Preview generated successfully"
+msgstr "Vorschau erfolgreich generiert"
+
+#: src/retroshine/gui/preview_widget.py:816
+msgid "Failed to generate preview"
+msgstr "Vorschau konnte nicht generiert werden"
+
+#: src/retroshine/utils/autolevels_wrapper.py:110
+msgid "AutoLevels processing complete"
+msgstr "AutoLevels-Verarbeitung abgeschlossen"
+
+#: src/retroshine/utils/autolevels_wrapper.py:112
+#, python-brace-format
+msgid "AutoLevels error: {message}"
+msgstr "AutoLevels-Fehler: {message}"
+
+#~ msgid "AutoLevels is free, open-source software available on <a href='https://github.com/yellowdolphin/autolevels'>GitHub</a>."
+#~ msgstr "AutoLevels ist eine kostenlose Open-Source-Software, die auf <a href='https://github.com/yellowdolphin/autolevels'>GitHub</a> verfügbar ist."
+
+#~ msgid "About RetroShine"
+#~ msgstr "Über RetroShine"
+
+#~ msgid "smooth"
+#~ msgstr "glatt"
+
+#~ msgid "Add Files..."
+#~ msgstr "Dateien hinzufügen..."
+
+#~ msgid "Select Images"
+#~ msgstr "Bilder auswählen"
+
+#~ msgid "Images (*.png *.jpg *.jpeg *.webp *.tiff *.bmp)"
+#~ msgstr "Bilder (*.png *.jpg *.jpeg *.webp *.tiff *.bmp)"
+
+#~ msgid "Select input or output file to display"
+#~ msgstr "Eingabe- oder Ausgabedatei zum Anzeigen auswählen"
+
+#, python-brace-format
+#~ msgid "Preview generated for {image}"
+#~ msgstr "Vorschau generiert für {image}"
+
+#~ msgid "Black point"
+#~ msgstr "Schwarzpunkt"
+
+#~ msgid "White point"
+#~ msgstr "Weißpunkt"
+
+#~ msgid "Black clip"
+#~ msgstr "Schwarzclipping"
+
+#~ msgid "White clip"
+#~ msgstr "Weißausschnitt"
+
+#~ msgid "Shift Limits"
+#~ msgstr "Verschiebungsgrenzen"

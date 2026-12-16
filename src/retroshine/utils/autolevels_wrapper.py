@@ -1,4 +1,17 @@
 import autolevels as al
+import gettext
+from retroshine.utils.packaging import resource_path
+from PyQt6.QtCore import QLocale
+
+gettext.bindtextdomain("retroshine", resource_path("_internal/locale"))
+gettext.textdomain("retroshine")
+locale = QLocale.system()
+language_code = locale.name()  # e.g. "de_DE"
+language = language_code.split('_')[0]
+locale_path = resource_path("_internal/locale")
+translation = gettext.translation("retroshine", localedir=locale_path, languages=[language], fallback=True)
+translation.install()
+_ = translation.gettext
 
 
 def process_image(input_path: str, input_folder: str, parameters: dict,
@@ -57,7 +70,7 @@ def process_image(input_path: str, input_folder: str, parameters: dict,
 
     # Curve options
     if "gamma" in parameters:
-        cmd.extend(["--gamma", parameters["gamma"]])
+        cmd.extend(["--gamma", *parameters["gamma"]])
 
     if "model" in parameters:
         cmd.extend(["--model", parameters["model"]])
@@ -94,6 +107,6 @@ def process_image(input_path: str, input_folder: str, parameters: dict,
     try:
         # print(f'  calling autolevels {" ".join(cmd)}')
         error = al.main(callback=callback, loaded_model=loaded_model, argv=cmd)
-        return (False, error) if error else (True, "Processing complete")
+        return (False, error) if error else (True, _("AutoLevels processing complete"))
     except Exception as e:
-        return False, f'autolevels error: {e}'
+        return False, _('AutoLevels error: {message}').format(message=str(e))

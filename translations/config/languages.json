@@ -1,0 +1,17 @@
+{
+  "supported_languages": [
+    {"code": "es_ES", "name": "Spanish", "native_name": "Español"},
+    {"code": "fr_FR", "name": "French", "native_name": "Français"},
+    {"code": "de_DE", "name": "German", "native_name": "Deutsch"},
+    {"code": "it_IT", "name": "Italian", "native_name": "Italiano"},
+    {"code": "da_DK", "name": "Danish", "native_name": "Dansk"},
+    {"code": "uk_UA", "name": "Ukrainian", "native_name": "Українська"},
+    {"code": "pl_PL", "name": "Polish", "native_name": "Polski"},
+    {"code": "ro_RO", "name": "Romanian", "native_name": "Română"},
+    {"code": "nl_NL", "name": "Dutch", "native_name": "Nederlands"},
+    {"code": "pt_PT", "name": "Portuguese", "native_name": "Português"},
+    {"code": "sv_SE", "name": "Swedish", "native_name": "Svenska"},
+    {"code": "fi_FI", "name": "Finnish", "native_name": "Suomi"}
+  ],
+  "default_language": "en"
+}

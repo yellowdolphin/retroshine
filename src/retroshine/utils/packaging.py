@@ -9,5 +9,5 @@ def resource_path(relative_path):
     else:
         # Normal development
         base_path = Path(__file__).resolve().parent.parent.parent.parent
-        relative_path = relative_path.replace('_internal/', '')
+        relative_path = relative_path.replace('_internal/', '').replace('locale', 'translations/mo')
     return base_path / relative_path

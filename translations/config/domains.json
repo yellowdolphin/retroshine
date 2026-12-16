@@ -1,0 +1,13 @@
+{
+  "domains": [
+    {
+      "name": "retroshine",
+      "source_dirs": [
+        "src/retroshine/gui",
+        "src/retroshine/utils"
+      ],
+      "file_patterns": ["*.py"],
+      "keywords": ["_", "ngettext", "gettext"]
+    }
+  ]
+}
