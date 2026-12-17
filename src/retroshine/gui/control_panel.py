@@ -9,6 +9,7 @@ from retroshine.i18n import _
 from retroshine.version import __version__
 from retroshine.utils.session import set_state
 from retroshine.custom.animated_toggle import AnimatedToggle
+from retroshine.custom.icon_button import IconButton
 from retroshine.utils.packaging import resource_path
 from PyQt6.QtWidgets import (
     QWidget,
@@ -186,11 +187,7 @@ class ControlPanel(QWidget):
         sat_value_layout.addWidget(saturation_label)
         sat_value_layout.addWidget(self.saturation_spin)
 
-        self.saturation_first = QCheckBox(_("Apply saturation before other corrections"))
-        self.saturation_first.stateChanged.connect(self._on_parameters_changed)
-
         saturation_layout.addLayout(sat_value_layout)
-        saturation_layout.addWidget(self.saturation_first)
 
         # Add groups to basic tab
         basic_layout.addWidget(model_group)
@@ -253,7 +250,7 @@ class ControlPanel(QWidget):
         clip_layout.addWidget(self.whiteclip_spin, 1, 1)
 
         # Shift limits
-        shift_group = QGroupBox(_("Limits for Low-Contrast/Underexposed Images"))
+        shift_group = QGroupBox(_("Limits for Low-Contrast Images"))
         shift_layout = QGridLayout(shift_group)
 
         maxblack_label = QLabel(_("Max black for full correction"))
@@ -416,8 +413,8 @@ class ControlPanel(QWidget):
         # Add custom attr to identify user-added items in utils.session.get_state
         self.icc_in.builtin_items = [self.icc_in.itemText(i) for i in range(self.icc_in.count())]
 
-        browse_icc_in_button = QToolButton()
-        browse_icc_in_button.setText("🗁")
+        # for speed: use combo with least items as height reference
+        browse_icc_in_button = IconButton('folder-open.svg', refs=(self.mode_combo,))
         browse_icc_in_button.clicked.connect(lambda: self._browse_icc(self.icc_in))
 
         icc_in_description_layout.addWidget(icc_in_description)
@@ -440,11 +437,11 @@ class ControlPanel(QWidget):
             self.icc_out.addItem(profile, userData=profile)
         self.icc_out.currentIndexChanged.connect(self._on_parameters_changed)
 
-        # Add custom attr to identify user-added items in utils.session.get_state
+        # add custom attr to identify user-added items in utils.session.get_state
         self.icc_out.builtin_items = [self.icc_out.itemText(i) for i in range(self.icc_out.count())]
 
-        browse_icc_out_button = QToolButton()
-        browse_icc_out_button.setText("🗁")
+        # for speed: use combo with least items as height reference
+        browse_icc_out_button = IconButton('folder-open.svg', refs=(self.model_combo,))
         browse_icc_out_button.clicked.connect(lambda: self._browse_icc(self.icc_out))
 
         icc_out_description_layout.addWidget(icc_out_description)
@@ -512,11 +509,11 @@ class ControlPanel(QWidget):
 
         # Add logo
         logo_label = QLabel()
-        icon_size = 64 if small_screen else 128
-        logo_pixmap = QPixmap(str(resource_path(f"icons/icon{icon_size}.png")))
+        logo_icon_size = 64 if small_screen else 128
+        logo_pixmap = QPixmap(str(resource_path(f"icons/icon{logo_icon_size}.png")))
         if logo_pixmap.isNull():
             print("DEBUG: logo_pixmap is null")
-            icon_path = resource_path(f"icons/icon{icon_size}.png")
+            icon_path = resource_path(f"icons/icon{logo_icon_size}.png")
             print(f"icon path: {icon_path}")
             print(f"exists: {icon_path.exists()}")
         logo_label.setPixmap(logo_pixmap)
@@ -620,8 +617,9 @@ class ControlPanel(QWidget):
         self.icc_display = QComboBox()
         self.icc_display.addItem("sRGB", userData="sRGB")  # default
         self.icc_display.currentIndexChanged.connect(self._on_parameters_changed)
-        browse_icc_display_button = QToolButton()
-        browse_icc_display_button.setText("🗁")
+
+        # for speed: use combo with least items as height reference
+        browse_icc_display_button = IconButton('folder-open.svg', refs=(self.mode_combo,))
         browse_icc_display_button.clicked.connect(lambda: self._browse_icc(self.icc_display))
         icc_display_layout = QHBoxLayout()
         icc_display_layout.addWidget(icc_display_description)
@@ -674,7 +672,6 @@ class ControlPanel(QWidget):
             "max_whiteshift_spin": 30,
             "maxblack_spin": 44,
             "minwhite_spin": 240,
-            "saturation_first": False,
             "icc_in": 0,
             "icc_out": 0,
             "icc_display": 0,
@@ -699,6 +696,11 @@ class ControlPanel(QWidget):
     def _reset_parameters(self):
         """Reset all GUI controls to default values"""
         set_state(self, self.defaults)
+
+        # Reset ROI
+        main_window = self.window()
+        if hasattr(main_window, 'preview') and hasattr(main_window.preview, 'image_display'):
+            main_window.preview.image_display.reset_roi()
 
         # Update parameters
         self._on_parameters_changed()
@@ -739,6 +741,19 @@ class ControlPanel(QWidget):
             self.whiteclip_spin.setEnabled(True)
             self.blackclip_spin.setToolTip("")
             self.whiteclip_spin.setToolTip("")
+
+        # Region Of Interest
+        main_window = self.window()
+        if hasattr(main_window, 'preview') and hasattr(main_window.preview, 'roi'):
+            roi = main_window.preview.roi
+            if roi != (0, 1, 0, 1):
+                params["roi"] = roi
+
+        # export
+        if hasattr(main_window, 'file_panel') and hasattr(main_window.file_panel, 'output_format'):
+            export = main_window.file_panel.output_format.currentData()['export']
+            if export:
+                params['export'] = export
 
         # Gamma
         gamma = self.gamma_spin.value()
@@ -792,10 +807,6 @@ class ControlPanel(QWidget):
         minwhite = self.minwhite_spin.value()
         if minwhite != 240:
             params["minwhite"] = str(minwhite)
-
-        # Saturation options
-        if self.saturation_first.isChecked():
-            params["saturation_first"] = True
 
         # Input ICC profile
         if self.icc_in.currentIndex() > 0:

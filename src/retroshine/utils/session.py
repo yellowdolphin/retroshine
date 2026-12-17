@@ -138,7 +138,10 @@ def set_state(parent: QWidget, parameter_dict: dict):
                 widget.setCurrentIndex(value["index"])
                 widget.blockSignals(False)
             elif isinstance(value, int):
-                widget.setCurrentIndex(value)
+                if 0 <= value < widget.count():
+                    widget.setCurrentIndex(value)
+                else:
+                    print(f"Warning: index {value} out of range for {name}, keeping current/default")
         elif isinstance(widget, str):
             # folder_path_portal, output_dir_portal are just str
             setattr(parent, name, value)

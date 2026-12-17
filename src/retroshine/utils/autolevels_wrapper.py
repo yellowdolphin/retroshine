@@ -36,6 +36,10 @@ def process_image(input_paths: str, input_folder: str, parameters: dict,
     if "mode" in parameters:
         cmd.extend(["--mode", parameters["mode"]])
 
+    # Region Of Interest
+    if "roi" in parameters:
+        cmd.extend(["--roi"] + [f"{p:.4f}" for p in parameters["roi"]])
+
     # Black/White points
     if "blackpoint" in parameters:
         cmd.extend(["--blackpoint", parameters["blackpoint"]])
@@ -87,9 +91,6 @@ def process_image(input_paths: str, input_folder: str, parameters: dict,
     if "saturation" in parameters:
         cmd.extend(["--saturation", parameters["saturation"]])
 
-    if "saturation_first" in parameters and parameters["saturation_first"]:
-        cmd.append("--saturation-first")
-
     # Add outdir parameter (output or preview path)
     # If not specified, use input_folder (CLI otherwise uses ".", which does not make sense here)
     output_folder = output_folder or input_folder
@@ -99,9 +100,11 @@ def process_image(input_paths: str, input_folder: str, parameters: dict,
         cmd.extend(["--outdir", output_folder])
         Path(output_folder).mkdir(parents=True, exist_ok=True)
 
-    # Add suffix parameter
+    # Add outsuffix and export parameters
     if output_suffix:
         cmd.extend(["--outsuffix", output_suffix])
+    if "export" in parameters and not viewport:
+        cmd.extend(["--export", parameters["export"]])
 
     # Add ICC profile parameters
     if "input_icc_profile" in parameters:

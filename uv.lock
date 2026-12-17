@@ -1,14 +1,6 @@
 version = 1
-revision = 3
-requires-python = ">=3.14.0"
-resolution-markers = [
-    "implementation_name == 'pypy' and sys_platform == 'darwin'",
-    "implementation_name != 'pypy' and sys_platform == 'darwin'",
-    "implementation_name == 'pypy' and platform_machine == 'aarch64' and sys_platform == 'linux'",
-    "implementation_name != 'pypy' and platform_machine == 'aarch64' and sys_platform == 'linux'",
-    "(implementation_name == 'pypy' and platform_machine != 'aarch64' and sys_platform == 'linux') or (implementation_name == 'pypy' and sys_platform != 'darwin' and sys_platform != 'linux')",
-    "(implementation_name != 'pypy' and platform_machine != 'aarch64' and sys_platform == 'linux') or (implementation_name != 'pypy' and sys_platform != 'darwin' and sys_platform != 'linux')",
-]
+revision = 5
+requires-python = ">=3.14.11"
 
 [[package]]
 name = "altgraph"
@@ -21,7 +13,7 @@ wheels = [
 
 [[package]]
 name = "autolevels"
-version = "1.4.0"
+version = "1.5.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "h5py" },
@@ -34,9 +26,9 @@ dependencies = [
     { name = "python-lcms2" },
     { name = "tifffile" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/a0/44/e04031b398a222eff0bb503fbac96f70dff8940b39f6d432f6d5a5de6aed/autolevels-1.4.0.tar.gz", hash = "sha256:de66245acf513102bbb0a7c16478925483335e72642bb6c1a209e6c6175dca8b", size = 315568, upload-time = "2026-10-28T19:46:42.376Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/28/f2/ed88ce8e8493390728b554c13eb91659fc1f014f053f71b1b86d5b0e45ba/autolevels-1.5.3.tar.gz", hash = "sha256:2af0f9627c460d037d6f9ddb76d3107ab1ff9e4c67a5303dd2580cae1f464983", size = 328379, upload-time = "2026-12-01T23:19:49.511Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/09/3f/64004c25c6065cf04a9a241ac626edf421ae3a52dbfe9534807fffe224bf/autolevels-1.4.0-py3-none-any.whl", hash = "sha256:74871b7d890c1dbf9eb4f13494bb031c32fa729f46a658b3172b4d5167d6b2ad", size = 136623, upload-time = "2026-10-28T19:46:39.727Z" },
+    { url = "https://files.pythonhosted.org/packages/c2/98/15a6a76d8369c4c7187d427f4d350cdf88ca72c78d6fcd79e987061b0e50/autolevels-1.5.3-py3-none-any.whl", hash = "sha256:fc0e10fd57a10bbb6bf965c0ca1daf21ac6ed305c9402843bb59365f28bdbe85", size = 145103, upload-time = "2026-12-01T23:19:47.012Z" },
 ]
 
 [[package]]
@@ -135,7 +127,7 @@ name = "macholib"
 version = "1.16.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "altgraph", marker = "sys_platform == 'darwin'" },
+    { name = "altgraph" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/95/ee/af1a3842bdd5902ce133bd246eb7ffd4375c38642aeb5dc0ae3a0329dfa2/macholib-1.16.3.tar.gz", hash = "sha256:07ae9e15e8e4cd9a788013d81f5908b3609aa76f9b1421bae9c4d7606ec86a30", size = 59309, upload-time = "2023-09-25T09:10:16.155Z" }
 wheels = [
@@ -453,48 +445,24 @@ name = "retroshine"
 version = "0.0.0"
 source = { editable = "." }
 dependencies = [
-    { name = "altgraph" },
     { name = "autolevels" },
-    { name = "flatbuffers" },
-    { name = "h5py" },
     { name = "imagecodecs" },
-    { name = "numpy" },
     { name = "onnxruntime" },
-    { name = "opencv-python-headless" },
-    { name = "packaging" },
     { name = "pillow" },
-    { name = "protobuf" },
     { name = "pyinstaller" },
-    { name = "pyinstaller-hooks-contrib" },
     { name = "pyqt6" },
-    { name = "pyqt6-qt6" },
-    { name = "pyqt6-sip" },
     { name = "pyqtgraph" },
-    { name = "python-lcms2" },
-    { name = "setuptools" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "altgraph", specifier = "==0.17.5" },
-    { name = "autolevels", specifier = "==1.4.0" },
-    { name = "flatbuffers", specifier = "==25.12.19" },
-    { name = "h5py", specifier = "==3.16.0" },
-    { name = "imagecodecs", specifier = "==2026.10.10" },
-    { name = "numpy", specifier = "==2.5.4" },
-    { name = "onnxruntime", specifier = "==1.31.1" },
-    { name = "opencv-python-headless", specifier = "==5.0.0.93" },
-    { name = "packaging", specifier = "==26.3" },
-    { name = "pillow", specifier = "==13.0.0" },
-    { name = "protobuf", specifier = "==7.36.2" },
-    { name = "pyinstaller", specifier = "==6.22.3" },
-    { name = "pyinstaller-hooks-contrib", specifier = "==2026.9" },
-    { name = "pyqt6", specifier = "==6.11.0" },
-    { name = "pyqt6-qt6", specifier = "==6.11.2" },
-    { name = "pyqt6-sip", specifier = "==13.12.0" },
+    { name = "autolevels", specifier = ">=1.5.3" },
+    { name = "imagecodecs", specifier = ">=2026.10.10" },
+    { name = "onnxruntime", specifier = ">=1.31.1" },
+    { name = "pillow", specifier = ">=13.0.0" },
+    { name = "pyinstaller", specifier = ">=6.22.3" },
+    { name = "pyqt6", specifier = ">=6.11.0" },
     { name = "pyqtgraph", specifier = ">=0.14" },
-    { name = "python-lcms2", specifier = "==0.1.1" },
-    { name = "setuptools", specifier = "==84.2.1" },
 ]
 
 [[package]]

@@ -157,9 +157,11 @@ To update NOTICE.txt, run:
         --add-data=LICENSE:. --add-data=NOTICE.txt:. \
         --add-data=translations/mo:locale \
         --add-data=exiftool/Image-ExifTool-13.58:exiftool \
-        --collect-data autolevels --hidden-import autolevels.data \
-        --copy-metadata imageio --collect-all imagecodecs
+        --collect-data autolevels --hidden-import autolevels.data --collect-submodules=autolevels.export \
+        --copy-metadata imageio --collect-all imagecodecs --collect-data lcms2
+
     scripts/make_AppImage.sh
+
     scripts/make_deb.sh
 
 ### Build Windows app
@@ -170,8 +172,8 @@ To update NOTICE.txt, run:
         --add-data=LICENSE:. --add-data=NOTICE.txt:. ^
         --add-data=translations/mo:locale ^
         --add-data=exiftool\exiftool-13.58_64:exiftool ^
-        --collect-data autolevels --hidden-import autolevels.data ^
-        --copy-metadata imageio --collect-all imagecodecs
+        --collect-data autolevels --hidden-import autolevels.data --collect-submodules=autolevels.export ^
+        --copy-metadata imageio --collect-all imagecodecs --collect-data lcms2
 
 For debugging with console output, skip the `--windowed` option, add `--onedir --debug=all`.
 

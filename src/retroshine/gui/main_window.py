@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 import json
 from retroshine.i18n import _
@@ -8,6 +9,7 @@ from PyQt6.QtWidgets import (
     QHBoxLayout,
     QSplitter,
     QStatusBar,
+    QMessageBox,
 )
 from PyQt6.QtCore import Qt, pyqtSlot, QStandardPaths
 from PyQt6.QtGui import QIcon
@@ -95,7 +97,25 @@ class MainWindow(QMainWindow):
             self.preview.output_button.setChecked(True)
 
         # Load model
-        self.preview.load_model(self.control_panel.model_combo.currentData())
+        try:
+            self.preview.load_model(self.control_panel.model_combo.currentData())
+        except Exception as e:
+            # Translate autolevel's ImportError
+            message = _(
+                "onnxruntime failed to load a required DLL. Install the Microsoft "
+                "Visual C++ Redistributable (x64):\nhttps://aka.ms/vs/17/release/vc_redist.x64.exe\n"
+                "If it is already installed, please report your issue at\n"
+                "https://github.com/yellowdolphin/autolevels/issues/"
+            ) if "Visual C++ Redistributable" in str(e) else str(e)
+
+            box = QMessageBox(QMessageBox.Icon.Warning, _("Model could not be loaded"), message)
+            ignore = box.addButton(_("Ignore"), QMessageBox.ButtonRole.RejectRole)
+            exit_ = box.addButton(_("Exit"), QMessageBox.ButtonRole.AcceptRole)
+            box.setDefaultButton(exit_)
+            box.setEscapeButton(ignore)
+            box.exec()
+            if box.clickedButton() is exit_:
+                sys.exit(message)
 
 
     def get_session_file_path(self):

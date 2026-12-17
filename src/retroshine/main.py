@@ -5,6 +5,8 @@ from PyQt6.QtWidgets import QApplication
 from PyQt6.QtCore import QLoggingCategory
 QLoggingCategory.setFilterRules("qt.qpa.wayland.textinput=false")  # avoid focus-change messages
 
+from retroshine.version import __version__
+
 
 def main():
     if sys.argv[1:] == ["--self-test"]:
@@ -16,8 +18,9 @@ def main():
     from retroshine import i18n  # import after app instantiation, before importing UI modules
     from retroshine.gui.main_window import MainWindow
 
-    # Set application name (not sure this is necessary)
-    app.setApplicationName("RetroShine")
+    # Set application attributes
+    app.setApplicationName("RetroShine")  # affects QStandardPaths for session.json etc.
+    app.setStyle("Fusion")  # more OS-agnostic
 
     # Decide layout based on screen size
     screen = app.primaryScreen()

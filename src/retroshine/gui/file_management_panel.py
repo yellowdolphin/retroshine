@@ -11,7 +11,6 @@ from PyQt6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QPushButton,
-    QToolButton,
     QLabel,
     QFrame,
     QHBoxLayout,
@@ -20,9 +19,10 @@ from PyQt6.QtWidgets import (
     QComboBox,
     QAbstractItemView,
 )
-from PyQt6.QtCore import pyqtSignal, Qt, QDir, QThread, QObject, QCollator, pyqtSlot
+from PyQt6.QtCore import pyqtSignal, Qt, QDir, QThread, QObject, QCollator, pyqtSlot, QItemSelectionModel
 from retroshine.utils.autolevels_wrapper import process_image
 from retroshine.utils.session import DeFuse, get_existing_directory
+from retroshine.custom.icon_button import IconButton
 from autolevels import next_free_path
 
 
@@ -142,9 +142,7 @@ class FileManagementPanel(QWidget):
         self.folder_path.setPlaceholderText(_("Select folder..."))
         self.folder_path.textChanged.connect(self._update_file_lists)
         self.folder_path_portal = ""  # folder_path: realpath
-
-        browse_folder_button = QToolButton()
-        browse_folder_button.setText("🗁")
+        browse_folder_button = IconButton('folder-open.svg', refs=(self.folder_path,))
         browse_folder_button.clicked.connect(self._browse_folder)
 
         folder_layout.addWidget(self.folder_path)
@@ -157,6 +155,7 @@ class FileManagementPanel(QWidget):
         self.file_filter.setPlaceholderText(_("File pattern (e.g., *.jpeg)"))
         self.file_filter.textChanged.connect(self._update_file_lists)
         LIMITED_FORMATS = {'PALM', 'PDF', 'BUFR', 'GRIB', 'HDF5', 'MPEG'}
+        Image.init()  # Load all available format plugins.
         extensions = {ext: fmt for ext, fmt in Image.registered_extensions().items() if fmt not in LIMITED_FORMATS}
         pattern = (lambda ext: f'*{ext}') if os.name == 'nt' else (lambda ext: f'*{ext}|*{ext.upper()}')
         ALL_IMAGES = '|'.join(pattern(ext) for ext in extensions.keys())
@@ -191,8 +190,7 @@ class FileManagementPanel(QWidget):
         self.output_dir.textChanged.connect(self._update_file_lists)
         self.output_dir_portal = ""  # output_dir: realpath
 
-        browse_output_button = QToolButton()
-        browse_output_button.setText("🗁")
+        browse_output_button = IconButton('folder-open.svg', refs=(self.output_dir,))
         browse_output_button.clicked.connect(self._browse_output_dir)
 
         output_dir_layout.addWidget(self.output_dir)
@@ -203,10 +201,69 @@ class FileManagementPanel(QWidget):
         self.keep_input_subfolders = False
 
         # Output Suffix Section
-        suffix_label = QLabel(_("Output Suffix"))
+        suffix_label = QLabel(_("Output Format and Suffix"))
+        self.output_format = QComboBox()
+        self.output_format.addItem(_("Keep"), userData=dict(ext="", export=None))
+        self.output_format.insertSeparator(self.output_format.count())
+        output_formats = [
+            dict(name="AVIF", ext=".avif", export=None),
+            dict(name="BLP", ext=".blp", export=None),
+            dict(name="BMP", ext=".bmp", export=None),
+            dict(name="DDS", ext=".dds", export=None),
+            dict(name="DIB", ext=".dib", export=None),
+            #dict(name="EPS", ext=".eps", export=None),
+            dict(name="GIF", ext=".gif", export=None),
+            #dict(name="ICNS", ext=".icns", export=None),
+            dict(name="ICO", ext=".ico", export=None),
+            dict(name="JPEG", ext=".jpg", export=None),
+            dict(name="JPEG2000", ext=".jp2", export=None),
+            dict(name="MPO", ext=".mpo", export=None),
+            #dict(name="MSP", ext=".msp", export=None),
+            #dict(name="PCX", ext=".pcx", export=None),
+            dict(name="PNG", ext=".png", export=None),
+            dict(name="PPM", ext=".ppm", export=None),
+            dict(name="QOI", ext=".qoi", export=None),
+            #dict(name="SGI", ext=".sgi", export=None),
+            dict(name="TIFF", ext=".tif", export=None),
+            dict(name="TGA", ext=".tga", export=None),
+            dict(name="WEBP", ext=".webp", export=None),
+            #dict(name="WMF", ext=".emf", export=None),
+            #dict(name="XBM", ext=".xbm", export=None),
+            dict(name="darktable (XMP)", ext=".xmp", export="darktable"),
+            dict(name="RawTherapee (PP3)", ext=".*.pp3", export="rawtherapee"),
+            dict(name="Adobe Lightroom (XMP)", ext=".lightroom.xmp", export="lightroom"),
+            dict(name="ACV (GIMP, Adobe Photoshop)", ext=".acv", export="acv"),
+            dict(name="1D LUT (CUBE)", ext=".cube", export="cube"),
+        ]
+
+        # Check the list is still up-to-date
+        pil_writable_formats = set(fmt for fmt in extensions.values() if fmt in Image.SAVE)
+        pil_deprecated_formats = {'IM',}
+        inappropriate_formats = {'SGI', 'EPS', 'WMF', 'ICNS', 'XBM', 'MSP', 'PCX'}
+        inappropriate_formats.update(pil_deprecated_formats)
+        defined_output_formats = set(f['name'] for f in output_formats if f['export'] is None)
+        for fmt in pil_writable_formats - inappropriate_formats - defined_output_formats:
+            print(f"Info: PIL supports another output format {fmt}")
+        for fmt in defined_output_formats - pil_writable_formats:
+            print(f"Warning: output format {fmt} no longer supported by PIL")
+
+        for fmt in output_formats:
+            if fmt["export"] == "darktable":
+                self.output_format.insertSeparator(self.output_format.count())
+            self.output_format.addItem(fmt["name"], userData=fmt)
+
+        self.output_format.currentIndexChanged.connect(self._update_output_suffix)
+        #self.output_settings = QToolButton()  # not used yet
+        #self.output_settings.setText("⚙")
+        #self.output_settings.setToolTip("Output settings")
+        #self.output_settings.clicked.connect(self._open_output_settings)
         self.output_suffix = QLineEdit()
-        self.output_suffix.setPlaceholderText(_("Default: _al.* (keeps original extension)"))
+        self.output_suffix.setPlaceholderText("_al.*")
         self.output_suffix.textChanged.connect(self._update_file_lists)
+        output_layout = QHBoxLayout()
+        output_layout.addWidget(self.output_format)
+        #output_layout.addWidget(self.output_settings)
+        output_layout.addWidget(self.output_suffix)
 
         # Output Files Preview Section
         output_preview_label = QLabel(_("Output Files"))
@@ -250,7 +307,7 @@ class FileManagementPanel(QWidget):
         layout.addWidget(output_label)
         layout.addLayout(output_dir_layout)
         layout.addWidget(suffix_label)
-        layout.addWidget(self.output_suffix)
+        layout.addLayout(output_layout)
         layout.addWidget(create_separator())
         layout.addWidget(output_preview_label)
         layout.addWidget(self.output_list, stretch=1)
@@ -269,6 +326,7 @@ class FileManagementPanel(QWidget):
             "file_filter": "*.*",
             "filter_combo": 1,
             "output_dir_portal": "",
+            "output_format": 1,
             "output_suffix": "",
         }
 
@@ -294,8 +352,27 @@ class FileManagementPanel(QWidget):
         output_dir_ui = DeFuse.get_ui_path(self.output_dir_portal)
         self.output_dir.setText(output_dir_ui)
 
-    def _update_file_filter(self, current_text):
+    def _open_output_settings(self):
+        pass
+
+    def _update_file_filter(self, _current_text):
         self.file_filter.setText(self.filter_combo.currentData())
+
+    def _update_output_suffix(self, _index):
+        fmt = self.output_format.currentData()
+        ext, export = fmt["ext"], fmt["export"]
+        suffix = self.output_suffix.text() or '_al.*'
+        if export == 'darktable':
+            # There are two suffices that darktable recognizes:
+            suffix = '_??.*.xmp' if '?' in suffix else '.*.xmp'
+            # "??" is replaced by the next available number, "*" by the input file extension.
+        else:
+            # Sanitize previous suffix, append ext
+            suffix = suffix.removesuffix(".lightroom.xmp")
+            suffix = suffix.removesuffix(".*.xmp")
+            suffix = suffix.removesuffix(".*.pp3")
+            suffix = suffix.rsplit(".", 1)[0] + ext
+        self.output_suffix.setText(suffix)
 
     def _update_file_lists(self):
         # Remember all selected filenames and current row
@@ -357,6 +434,8 @@ class FileManagementPanel(QWidget):
                     output_suffix = custom_suffix
                 else:  # Just the suffix part, keep original extension
                     output_suffix = f"{custom_suffix}{input_path.suffix}"
+                if '.*' in output_suffix:
+                    output_suffix = output_suffix.replace('.*', input_path.suffix)
                 if '?' in output_suffix:
                     output_path = next_free_path(output_dir, input_path.stem, output_suffix)
                     output_name = output_path.name
@@ -403,9 +482,10 @@ class FileManagementPanel(QWidget):
                     self.input_list.item(i).setSelected(True)
                     if i < self.output_list.count():
                         self.output_list.item(i).setSelected(True)
-            if current_row:
-                self.input_list.setCurrentRow(current_row)
-                self.output_list.setCurrentRow(current_row)
+            if current_row is not None and current_row >= 0:
+                # Pitfall: setCurrentRow() alters the selection unless this command (SelectionFlag) passed:
+                self.input_list.setCurrentRow(current_row, QItemSelectionModel.SelectionFlag.NoUpdate)
+                self.output_list.setCurrentRow(current_row, QItemSelectionModel.SelectionFlag.NoUpdate)
             self.input_list.blockSignals(False)
             self.output_list.blockSignals(False)
 
@@ -460,6 +540,7 @@ class FileManagementPanel(QWidget):
     def _write_output_images(self):
         """Process all or selected output images in the list."""
         main_window = self.window()
+        control_panel = main_window.control_panel
         process_all = self.sender() is self.write_all_button
 
         if process_all:
@@ -479,7 +560,7 @@ class FileManagementPanel(QWidget):
         N = len(indices)
 
         # Confirm with the user based on ask_before_processing setting
-        ask_mode = main_window.control_panel.ask_before_processing.currentData()
+        ask_mode = control_panel.ask_before_processing.currentData()
         should_ask = False
         num_overwitten = 0
         input_and_output_folder_are_identical = Path(self.output_dir_portal) == Path(self.folder_path_portal)
@@ -515,8 +596,13 @@ class FileManagementPanel(QWidget):
             if reply != QMessageBox.StandardButton.Yes:
                 return
 
+        # Update control_panel.current_parameters but don't trigger preview update
+        control_panel.blockSignals(True)
+        control_panel._on_parameters_changed()
+        control_panel.blockSignals(False)
+
         # Get the current parameters from the control panel
-        self.current_parameters = main_window.control_panel.current_parameters
+        self.current_parameters = control_panel.current_parameters
 
         # Get folder path
         folder_path = self.folder_path_portal

@@ -1,14 +1,15 @@
 import os
 from types import SimpleNamespace
+from pathlib import Path
 import tempfile
 import threading
 import h5py
+import math
 import numpy as np
 from PIL import Image, ImageCms
 import imageio.v3 as iio
 import lcms2
 import cv2
-
 
 from retroshine.i18n import _
 from PyQt6.QtWidgets import (
@@ -19,13 +20,17 @@ from PyQt6.QtWidgets import (
     QHBoxLayout,
     QPushButton,
     QButtonGroup,
-    QFrame
+    QFrame,
+    QSizePolicy,
 )
-from PyQt6.QtCore import Qt, pyqtSignal, QThread, QObject
+from PyQt6.QtCore import Qt, pyqtSignal, QThread, QObject, QSize
 from PyQt6.QtGui import QPixmap, QPalette, QImage, QColorSpace
-from pathlib import Path
+from PyQt6.QtCore import QPointF, QRectF
+from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen
+
 from retroshine.utils.autolevels_wrapper import process_image
 from retroshine.utils.session import DeFuse
+from retroshine.custom.icon_button import IconButton
 
 
 QIMAGE_FORMAT_TABLE = {
@@ -58,10 +63,14 @@ class PreviewWidget(QWidget):
         palette.setColor(QPalette.ColorRole.Window, Qt.GlobalColor.darkGray)
         self.scroll_area.setPalette(palette)
 
-        # Create image display (QLabel with QPixmap)
-        self.image_display = QLabel()
-        self.image_display.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        # Image display with Region Of Interest overlay
+        self.image_display = RoiLabel()
         self.scroll_area.setWidget(self.image_display)
+
+        # Region Of Interest, synchronized with the displayed overlay
+        self.roi = self.image_display.roi  # x0, x1, y0, y1 (relative coordinates)
+        self.image_display.roi_changed.connect(self._on_roi_changed)
+        self.image_display.roi_committed.connect(self._on_roi_committed)
 
         # Create view mode buttons
         self.view_buttons_layout = QHBoxLayout()
@@ -76,15 +85,22 @@ class PreviewWidget(QWidget):
 
         # Create "Show" label
         show_label = QLabel(_("Show:"))
+        self.view_buttons_layout.addStretch()
         self.view_buttons_layout.addWidget(show_label)
 
-        # Create the three buttons
+        # Create the three view mode buttons
         self.input_button = QPushButton(_("Original"))
         self.input_button.setCheckable(True)
         self.preview_button = QPushButton(_("Preview"))
         self.preview_button.setCheckable(True)
         self.output_button = QPushButton(_("Output"))
         self.output_button.setCheckable(True)
+
+        # Create the ROI frame activating button
+        self.roi_button = IconButton("scan.svg", refs=(self.output_button,))
+        self.roi_button.setToolTip(_("Select region of interest"))
+        self.roi_button.setCheckable(True)
+        self.roi_button.toggled.connect(self.image_display.set_roi_enabled)
 
         # Add buttons to button group
         self.view_button_group.addButton(self.input_button)
@@ -95,6 +111,8 @@ class PreviewWidget(QWidget):
         self.view_buttons_layout.addWidget(self.input_button)
         self.view_buttons_layout.addWidget(self.preview_button)
         self.view_buttons_layout.addWidget(self.output_button)
+        self.view_buttons_layout.addStretch()
+        self.view_buttons_layout.addWidget(self.roi_button)
 
         # Connect button signals
         self.input_button.clicked.connect(self._on_input_button_clicked)
@@ -103,7 +121,7 @@ class PreviewWidget(QWidget):
 
         # Add widgets to layout
         layout.addWidget(self.scroll_area, stretch=1)
-        layout.addWidget(separator)
+        #layout.addWidget(separator)
         layout.addLayout(self.view_buttons_layout)
 
         self.current_input_path = self.current_output_path = None
@@ -129,6 +147,36 @@ class PreviewWidget(QWidget):
 
         # ICC Profile for the display, needed for view_mode "input" and "output"
         self.display_profile = None
+
+    def _on_roi_changed(self, roi):
+        self.roi = roi
+
+    def _on_roi_committed(self, roi):
+        """Update histogram based on new region of interest."""
+        self.roi = roi
+
+        if self.current_view_mode == "preview":
+            # Update also preview image
+            self.current_parameters['roi'] = roi
+            self._show_processing()
+        else:
+            # Update only histogram on control_panel
+            # Use the pixmap already displayed, avoiding image loading/processing.
+            pixmap = self.image_display.pixmap()
+            if pixmap is None or pixmap.isNull():
+                return
+
+            if not hasattr(self, 'histograms'):
+                return
+            control_panel = self._find_control_panel()
+            if control_panel is None:
+                return
+
+            self._calculate_histogram(pixmap, roi=roi)
+
+            curve_plot = control_panel.curve_plot
+            for plot_data_item, idx in zip(curve_plot[:3], (2, 0, 1)):
+                plot_data_item.setData(range(-1, 256), self.histograms[idx])
 
     def _on_input_button_clicked(self):
         """Handle input button click - switch to input view."""
@@ -350,28 +398,28 @@ class PreviewWidget(QWidget):
             icc_bytes if isinstance(icc_bytes, bytes) else
             icc_bytes.info.get("icc_profile") if isinstance(icc_bytes, Image.Image) else
             None)
-        embedded_profile = lcms2.Profile(buffer=embedded_profile) if embedded_profile else SimpleNamespace(name=None)
+        embedded_profile = lcms2.Profile(embedded_profile) if embedded_profile else SimpleNamespace(description=None)
 
-        source_description = assigned_profile or embedded_profile.name or 'sRGB'
-        # too sloppy:
-        #if all('sRGB' in p for p in (target_description, source_description)):
-        #    return False
+        source_description = assigned_profile or embedded_profile.description or 'sRGB'
+
+        source_description = source_description.removeprefix('Compatible with ').removesuffix(' built-in')
+        target_description = target_description.removeprefix('Compatible with ').removesuffix(' built-in')
         if target_description == source_description:
             return False
 
-        if False:
-            # Complete profile comparison takes 4-6 ms, longer than ICC conversion with QColorSpace
+        if True:
+            # Complete profile comparison takes up to 1 ms
             from autolevels.icc.icc import profiles_differ, get_icc_profile
             source_profile = get_icc_profile(assigned_profile) if assigned_profile else embedded_profile
             if display_profile:
-                target_profile = lcms2.Profile(buffer=ImageCms.ImageCmsProfile(display_profile).tobytes())
+                target_profile = lcms2.Profile(ImageCms.ImageCmsProfile(display_profile).tobytes())
             else:
                 target_profile = lcms2.Profile('sRGB')
             return profiles_differ(source_profile, target_profile)
         else:
             # Quick check: Use AutoLevels criterion for equivalent profile descriptions
             from autolevels.icc.icc import profiles_differ
-            return profiles_differ(SimpleNamespace(name=target_description), SimpleNamespace(name=source_description))
+            return profiles_differ(SimpleNamespace(description=target_description), SimpleNamespace(description=source_description))
 
     @staticmethod
     def _qpixmap_from_array(array: np.ndarray, display_profile: ImageCms.core.CmsProfile, input_profile: str=None, icc_bytes: bytes=None) -> QPixmap:
@@ -385,9 +433,7 @@ class PreviewWidget(QWidget):
         :return: A PyQt6 QPixmap object.
         """
         # Convert to display color space, but only if necessary
-        # Performance bottle neck is profileToProfile, rest is negligible.
-        assert isinstance(display_profile, ImageCms.core.CmsProfile), f'display profile is {type(display_profile)}'
-        # TODO: adapt PreviewWidget.conversion_needed, pass icc_bytes instead of pil_image
+        # Performance bottle neck is conversion, rest is negligible.
         conversion_needed = PreviewWidget.conversion_needed(display_profile, input_profile, icc_bytes)
         #print(f"display conversion needed: {conversion_needed}")
         #print(f"  display_profile:   {display_profile} {display_profile.profile_description}")
@@ -404,7 +450,7 @@ class PreviewWidget(QWidget):
                 source_lcms_profile = get_icc_profile(input_profile)
                 icc_bytes = source_lcms_profile.to_bytes()
             else:
-                source_lcms_profile = lcms2.Profile(buffer=icc_bytes)
+                source_lcms_profile = lcms2.Profile(icc_bytes)
             if icc_bytes is None:
                 source_lcms_profile = lcms2.Profile('sRGB')
                 icc_bytes = source_lcms_profile.to_bytes()
@@ -414,32 +460,29 @@ class PreviewWidget(QWidget):
             display_color_space = 'RGB'
             cmm = 'lcms2' if (source_color_space == 'XYZ') else 'QColorSpace'
 
-            if cmm == 'QColorSpace':  # sRGB2014 -> sRGB built-in: 360 ms, Rec2020-V4-g10 -> sRGB built-in: 40 ms, XYZ source not supported
+            if cmm == 'QColorSpace':  # sRGB2014 -> sRGB built-in: 360 ms, Rec2020-V4-g10 -> sRGB built-in: 40 ms, resized: ~ 10 ms sRGB -> sRGB v4
+                # XYZ source not supported
                 source_qcolorspace = QColorSpace.fromIccProfile(icc_bytes)
                 if not source_qcolorspace.isValid():
                     raise ValueError("PyQt6 failed to parse the image ICC profile.")
                 display_qcolorspace = QColorSpace.fromIccProfile(ImageCms.ImageCmsProfile(display_profile).tobytes())
                 if not display_qcolorspace.isValid():
                     raise ValueError("PyQt6 failed to parse the display ICC profile.")
-            elif cmm == 'lcms2':  # sRGB2014 -> sRGB built-in: 380 ms, Rec2020-V4-g10 -> sRGB built-in: 85 ms
-                display_profile = lcms2.Profile(buffer=ImageCms.ImageCmsProfile(display_profile).tobytes())
-                print(f"    Converting from {source_lcms_profile.name} to {display_profile.name} with lcms2, dtype: {array.dtype}")
-                suffix_source = '8' if array.dtype == np.uint8 else '16' if array.dtype == np.uint16 else 'FLT'
-                suffix_target = '8' if array.dtype == np.uint8 else '16'
+            elif cmm == 'lcms2':  # sRGB2014 -> sRGB built-in: 380 ms, Rec2020-V4-g10 -> sRGB built-in: 85 ms, resized: ~ 22 ms sRGB -> sRGB v4
+                display_profile = lcms2.Profile(ImageCms.ImageCmsProfile(display_profile).tobytes())
+                #print(f"    Converting from {source_lcms_profile.description} to {display_profile.description} with lcms2, dtype: {array.dtype}")
                 if source_color_space == 'XYZ' and suffix_source == '8':
                     # avoid invalid data format: lcms2 only supports XYZ_16
                     suffix_source = '16'
                     array = array.astype(np.uint16) * 256
-                transform = lcms2.Transform(source_lcms_profile, f'{source_color_space}_{suffix_source}',
-                                            display_profile, f'{display_color_space}_{suffix_target}')
-                array = transform.apply(array)
+                array = lcms2.convert(array, source_lcms_profile, display_profile)
 
         # array -> QImage
         qimage = PreviewWidget.array_to_qimage(array)
         #print(f"dtype: {array.dtype}, qimage.format(): {qimage.format()} shape: {array.shape}")
 
         if conversion_needed and cmm == 'QColorSpace':
-            print(f"    Converting from {source_lcms_profile.name} to {display_profile.profile_description} with QColorSpace, dtype: {array.dtype}, shape: {array.shape}")
+            #print(f"    Converting from {source_lcms_profile.description} to {display_profile.profile_description} with QColorSpace, dtype: {array.dtype}, shape: {array.shape}")
             qimage.setColorSpace(source_qcolorspace)
             qimage.convertToColorSpace(display_qcolorspace)
             #print(f"qimage.pixelFormat(): {qimage.pixelFormat().bitsPerPixel(), qimage.format()}")
@@ -511,12 +554,14 @@ class PreviewWidget(QWidget):
                 array = cv2_resize(array, viewport_height, viewport_width)
 
         except Exception as e:
-            print(f"DEBUG: ImageIO pipeline failed: {e}, using PIL")
+            print(f"Warning: ImageIO pipeline failed ({e}), using PIL instead")
             try:
                 with Image.open(path) as pil_image:
                     if mode != 'preview':
                         # Resize to fit into current viewport size
                         pil_image = pil_resize(pil_image, viewport_height, viewport_width)
+                    array = np.array(pil_image)
+                    icc_bytes = pil_image.info.get('icc_profile', None)
 
             except Exception as e:
                 print(f"Error loading image with PIL: {e}")
@@ -537,18 +582,9 @@ class PreviewWidget(QWidget):
 
         self.cached_pixmap = pixmap  # cache for resize
 
-        # Scale pixmap to fit viewport while maintaining aspect ratio
-        scaled_pixmap = pixmap.scaled(
-            self.scroll_area.viewport().size(),
-            Qt.AspectRatioMode.KeepAspectRatio,
-            Qt.TransformationMode.SmoothTransformation
-        )
+        self._calculate_histogram(pixmap, roi=self.roi)
 
-        if scaled_pixmap.width() * scaled_pixmap.height() < pixmap.width() * pixmap.height():
-            self._calculate_histogram(scaled_pixmap)
-        else:
-            self._calculate_histogram(pixmap)
-        self.image_display.setPixmap(scaled_pixmap)
+        self.image_display.setPixmap(pixmap)  # resize in RoiLabel
 
         # For curve plots (reading curves from h5 file): need to infer RGB or grayscale
         self.is_grayscale = array.ndim == 2 or (array.ndim == 3 and array.shape[-1] == 1)
@@ -575,26 +611,70 @@ class PreviewWidget(QWidget):
         )
         self.image_display.setPixmap(scaled_pixmap)
 
-    def _calculate_histogram(self, pixmap):
-        """Return an RGB histogram of a QImage, shape (3, 256)."""
+    def _calculate_histogram(self, pixmap, roi=(0, 1, 0, 1), max_pixels=147_456):
+        """Calculate an RGB histogram, shape (3, 256), of a QImage and update self.histograms.
+
+        Only consider pixels with the region of interest.
+        Resize large pixmaps to max_pixels.
+        """
+        if pixmap.isNull():
+            self.histograms = np.zeros((3, 256), dtype=float)
+            return
+
+        if not isinstance(max_pixels, int) or max_pixels < 1:
+            raise ValueError("max_pixels must be a positive integer")
+
+        x0, x1, y0, y1 = roi
+        if not (0 <= x0 < x1 <= 1 and 0 <= y0 < y1 <= 1):
+            raise ValueError(
+                "roi must satisfy 0 <= x0 < x1 <= 1 "
+                "and 0 <= y0 < y1 <= 1"
+            )
+        roi = None if roi == (0, 1, 0, 1) else roi
+
+        # Crop to region of interest
+        if roi is not None:
+            # Convert normalized coordinates to pixel coordinates.
+            width, height = pixmap.width(), pixmap.height()
+            left, right = math.floor(x0 * width), math.ceil(x1 * width)
+            top, bottom = math.floor(y0 * height), math.ceil(y1 * height)
+
+            pixmap = pixmap.copy(
+                left, top, right - left, bottom - top
+            )
+
+        # Resize large images
+        width, height = pixmap.width(), pixmap.height()
+        if width * height > max_pixels:
+            scale = math.sqrt(max_pixels / (width * height))
+
+            # Keep the pixel cap even for extremely wide or tall images.
+            scaled_width = min(max_pixels, max(1, int(width * scale)))
+            scaled_height = min(
+                max_pixels // scaled_width,
+                max(1, int(height * scale)),
+            )
+
+            pixmap = pixmap.scaled(
+                QSize(scaled_width, scaled_height),
+                Qt.AspectRatioMode.KeepAspectRatio,
+                Qt.TransformationMode.SmoothTransformation,
+            )
+
         q_image = pixmap.toImage().convertToFormat(QImage.Format.Format_RGBA8888)
         ptr = q_image.bits()
-        ptr.setsize(q_image.width() * q_image.height() * 4)  # make the sip.voidptr behave as a bytes-like object
+        ptr.setsize(q_image.sizeInBytes())  # make the sip.voidptr behave as a bytes-like object
 
-        # copy the data into numpy-managed memory
+        # Copy the data into numpy-managed memory
         image = np.frombuffer(bytes(ptr), np.uint8).copy()  # crashes if q_image has already been garbage-collected
         image = image.reshape(q_image.height(), q_image.width(), 4)[..., :3]  # prevent q_image from being garbage collected
 
-        try:
-            histograms = np.array(Image.fromarray(image).histogram()).reshape(3, 256)
-        except Exception as e:
-            print(f"PIL histogram failed ({e}), using Numpy instead")
-            histograms = []
-            for channel in range(3):
-                histograms.append(np.histogram(image[:, :, channel], bins=256, range=(0, 256))[0])
-            histograms = np.stack(histograms, axis=0)
+        # np.bincount is faster than PIL.histogram
+        histograms = np.stack([np.bincount(image[..., channel].ravel(), minlength=256) for channel in range(3)])
 
-        self.histograms = histograms / histograms.max()  # normalize to peak at 1
+        # Normalize to peak at 1
+        peak = histograms.max()
+        self.histograms = histograms / peak if peak else histograms.astype(float)
 
     def _show_processing(self):
         """Start processing an image but keep showing existing preview until new one is ready.
@@ -686,8 +766,12 @@ class PreviewWidget(QWidget):
         if control_panel.automatic_curve_correction.isChecked():
             # Update with last AutoLevels curves
             num_channels = 1 if self.is_grayscale else 3
-            with h5py.File(str(self.exported_curves), 'r') as hdf_file:
-                curves = np.array(hdf_file['001'])[-num_channels:]
+            try:
+                with h5py.File(str(self.exported_curves), 'r') as hdf_file:
+                    curves = np.array(hdf_file['001'])[-num_channels:]
+            except OSError as e:
+                print(f"Error reading curves from file: {e}")  # batch process is writing h5
+                return
             # Exported curves from autolevels are missing gamma correction
             curves = np.power(curves, gamma)
 
@@ -985,3 +1069,244 @@ def cv2_resize(array: np.ndarray, viewport_height: int, viewport_width: int) -> 
         new_width = int(new_height * ar_image)
 
     return cv2.resize(array, (new_width, new_height), cv2.INTER_AREA)
+
+
+class RoiLabel(QLabel):
+    roi_changed = pyqtSignal(tuple)
+    roi_committed = pyqtSignal(tuple)  # update display, histogram
+
+    HANDLE_SIZE = 8
+    HIT_RADIUS = 9
+    DEFAULT_ROI = (0.05, 0.95, 0.05, 0.95)
+    FULL_IMAGE = (0.0, 1.0, 0.0, 1.0)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setMouseTracking(True)
+        self.setMinimumSize(1, 1)
+        self.setSizePolicy(
+            QSizePolicy.Policy.Ignored,
+            QSizePolicy.Policy.Ignored,
+        )
+
+        # Public normalized coordinates: x0, x1, y0, y1
+        self.roi = self.FULL_IMAGE
+        self.previous_roi = self.DEFAULT_ROI
+        self.roi_enabled = False
+        self._drag = None
+
+    def reset_roi(self):
+        self.roi = self.DEFAULT_ROI if self.roi_enabled else self.FULL_IMAGE
+        self.previous_roi = self.DEFAULT_ROI
+        self.roi_changed.emit(self.roi)
+        self.roi_committed.emit(self.roi)
+        self.update()
+
+    def set_roi_enabled(self, enabled):
+        if enabled == self.roi_enabled:
+            return
+
+        current_roi = self.roi
+        if enabled:
+            self.roi = self.previous_roi
+        else:
+            self.previous_roi = self.roi
+            self.roi = self.FULL_IMAGE
+
+        self.roi_enabled = enabled
+        self._drag = None
+        self.unsetCursor()
+
+        if self.roi != current_roi:
+            self.roi_changed.emit(self.roi)
+            self.roi_committed.emit(self.roi)
+
+        self.update()
+
+    def _image_rect(self):
+        """Actual fitted image rectangle in widget coordinates."""
+        pixmap = self.pixmap()
+        if pixmap is None or pixmap.isNull():
+            return QRectF()
+
+        available = QRectF(self.contentsRect())
+        size = pixmap.deviceIndependentSize()
+        scale = min(
+            available.width() / size.width(),
+            available.height() / size.height(),
+        )
+        width = size.width() * scale
+        height = size.height() * scale
+
+        return QRectF(
+            available.center().x() - width / 2,
+            available.center().y() - height / 2,
+            width,
+            height,
+        )
+
+    def _roi_rect(self, image):
+        x0, x1, y0, y1 = self.roi
+        return QRectF(
+            image.left() + x0 * image.width(),
+            image.top() + y0 * image.height(),
+            (x1 - x0) * image.width(),
+            (y1 - y0) * image.height(),
+        )
+
+    def _handles(self, rect):
+        cx, cy = rect.center().x(), rect.center().y()
+        return {
+            "tl": rect.topLeft(),
+            "t": QPointF(cx, rect.top()),
+            "tr": rect.topRight(),
+            "r": QPointF(rect.right(), cy),
+            "br": rect.bottomRight(),
+            "b": QPointF(cx, rect.bottom()),
+            "bl": rect.bottomLeft(),
+            "l": QPointF(rect.left(), cy),
+        }
+
+    def _hit_test(self, position):
+        image = self._image_rect()
+        if not self.roi_enabled or image.isEmpty():
+            return None
+
+        rect = self._roi_rect(image)
+        for name, point in self._handles(rect).items():
+            if (
+                abs(position.x() - point.x()) <= self.HIT_RADIUS
+                and abs(position.y() - point.y()) <= self.HIT_RADIUS
+            ):
+                return name
+
+        return "move" if rect.contains(position) else None
+
+    def _update_cursor(self, hit):
+        cursors = {
+            "tl": Qt.CursorShape.SizeFDiagCursor,
+            "br": Qt.CursorShape.SizeFDiagCursor,
+            "tr": Qt.CursorShape.SizeBDiagCursor,
+            "bl": Qt.CursorShape.SizeBDiagCursor,
+            "l": Qt.CursorShape.SizeHorCursor,
+            "r": Qt.CursorShape.SizeHorCursor,
+            "t": Qt.CursorShape.SizeVerCursor,
+            "b": Qt.CursorShape.SizeVerCursor,
+            "move": Qt.CursorShape.SizeAllCursor,
+        }
+        if hit:
+            self.setCursor(cursors[hit])
+        else:
+            self.unsetCursor()
+
+    def paintEvent(self, event):
+        image = self._image_rect()
+        if image.isEmpty():
+            super().paintEvent(event)
+            return
+
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        pixmap = self.pixmap()
+        painter.drawPixmap(image, pixmap, QRectF(pixmap.rect()))
+
+        if not self.roi_enabled:
+            return
+
+        rect = self._roi_rect(image)
+
+        # Dim everything outside the ROI, within the image.
+        shade = QPainterPath()
+        shade.addRect(image)
+        cutout = QPainterPath()
+        cutout.addRect(rect)
+        painter.fillPath(shade.subtracted(cutout), QColor(0, 0, 0, 110))
+
+        # Clip handles to the image, including at its outer boundaries.
+        painter.setClipRect(image)
+        painter.setPen(QPen(Qt.GlobalColor.black, 3))
+        painter.drawRect(rect)
+        painter.setPen(QPen(Qt.GlobalColor.white, 1))
+        painter.drawRect(rect)
+
+        painter.setBrush(Qt.GlobalColor.white)
+        painter.setPen(QPen(Qt.GlobalColor.black, 1))
+        half = self.HANDLE_SIZE / 2
+        for point in self._handles(rect).values():
+            painter.drawRect(
+                QRectF(
+                    point.x() - half,
+                    point.y() - half,
+                    self.HANDLE_SIZE,
+                    self.HANDLE_SIZE,
+                )
+            )
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            hit = self._hit_test(event.position())
+            if hit:
+                self._drag = (hit, event.position(), self.roi)
+                event.accept()
+                return
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event):
+        if self._drag is None:
+            self._update_cursor(self._hit_test(event.position()))
+            super().mouseMoveEvent(event)
+            return
+
+        image = self._image_rect()
+        if image.isEmpty():
+            return
+
+        hit, start, original = self._drag
+        x0, x1, y0, y1 = original
+        dx = (event.position().x() - start.x()) / image.width()
+        dy = (event.position().y() - start.y()) / image.height()
+
+        if hit == "move":
+            dx = max(-x0, min(dx, 1.0 - x1))
+            dy = max(-y0, min(dy, 1.0 - y1))
+            x0, x1 = x0 + dx, x1 + dx
+            y0, y1 = y0 + dy, y1 + dy
+        else:
+            # Minimum selection size: 12 display pixels where possible.
+            min_w = min(1.0, 12 / image.width())
+            min_h = min(1.0, 12 / image.height())
+
+            if "l" in hit:
+                x0 = max(0.0, min(x0 + dx, x1 - min_w))
+            if "r" in hit:
+                x1 = min(1.0, max(x1 + dx, x0 + min_w))
+            if "t" in hit:
+                y0 = max(0.0, min(y0 + dy, y1 - min_h))
+            if "b" in hit:
+                y1 = min(1.0, max(y1 + dy, y0 + min_h))
+
+        updated = (x0, x1, y0, y1)
+        if updated != self.roi:
+            self.roi = updated
+            self.roi_changed.emit(updated)
+            self.update()
+        event.accept()
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton and self._drag:
+            original_roi = self._drag[2]
+            self._drag = None
+            self._update_cursor(self._hit_test(event.position()))
+
+            if self.roi != original_roi:
+                self.roi_committed.emit(self.roi)
+
+            event.accept()
+            return
+
+        super().mouseReleaseEvent(event)
+
+    def leaveEvent(self, event):
+        if self._drag is None:
+            self.unsetCursor()
+        super().leaveEvent(event)
