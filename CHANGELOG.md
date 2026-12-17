@@ -1,4 +1,14 @@
 # Changelog
+### v1.3.0
+Release date: 2026-07-12
+- Complete color management: source, target, display ICC profiles
+- 8-bit, 16-bit, float-formats for all supporting image formats
+- Metadata preserved whenever possible (exiftool)
+- Continue last session, user prefereces
+- Improved UI: Interactive error handling, batch-process control
+- File format filter presets
+- New languages: Νέα Ελληνικά, Magyar
+
 ### v1.2.4
 Release date: 2026-05-10
 - Based on Python 3.14, autolevels 1.3.6

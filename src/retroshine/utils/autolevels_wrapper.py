@@ -1,25 +1,15 @@
 import os
 from pathlib import Path
 import autolevels as al
-import gettext
+from retroshine.i18n import _
 from retroshine.utils.packaging import resource_path
-from PyQt6.QtCore import QLocale
-
-gettext.bindtextdomain("retroshine", resource_path("_internal/locale"))
-gettext.textdomain("retroshine")
-locale = QLocale.system()
-language_code = locale.name()  # e.g. "de_DE"
-language = language_code.split('_')[0]
-locale_path = resource_path("_internal/locale")
-translation = gettext.translation("retroshine", localedir=locale_path, languages=[language], fallback=True)
-translation.install()
-_ = translation.gettext
 
 
-def process_image(input_path: str, input_folder: str, parameters: dict,
+def process_image(input_paths: str, input_folder: str, parameters: dict,
                   output_folder: str = None, output_suffix: str = None,
                   loaded_model = None,
-                  callback: callable = None) -> tuple:
+                  callback: callable = None,
+                  viewport=None) -> tuple:
     """
     Process an image using autolevels with the given parameters.
 
@@ -30,6 +20,7 @@ def process_image(input_path: str, input_folder: str, parameters: dict,
         output_folder: Output folder path (optional)
         output_suffix: If passed, replaces Path(input_path).suffix
         callback: called to update batch processing of multiple files
+        viewport: (height, width) of viewport
 
     Returns:
         tuple: (success, message) where success is bool and message contains command output
@@ -79,8 +70,14 @@ def process_image(input_path: str, input_folder: str, parameters: dict,
     if "model" in parameters:
         cmd.extend(["--model", parameters["model"]])
 
-    if "exiftool" in parameters:
-        cmd.extend(["--exiftool", parameters["exiftool"]])
+    # Always add exiftool path
+    exiftool_executable = 'exiftool.exe' if os.name == 'nt' else 'exiftool'
+    exiftool_path = resource_path(f'_internal/exiftool/{exiftool_executable}')
+    if exiftool_path:
+        cmd.extend(["--exiftool", str(exiftool_path)])
+
+    if viewport:
+        cmd.append("--skip-metadata")
 
     # Saturation
     if "saturation" in parameters:
@@ -102,22 +99,36 @@ def process_image(input_path: str, input_folder: str, parameters: dict,
     if output_suffix:
         cmd.extend(["--outsuffix", output_suffix])
 
-    # Add ICC profile parameter
-    if "icc_profile" in parameters:
-        cmd.extend(["--icc-profile", parameters["icc_profile"]])
+    # Add ICC profile parameters
+    if "input_icc_profile" in parameters:
+        cmd.extend(["--input-icc-profile", parameters["input_icc_profile"]])
+
+    if viewport:
+        cmd.extend(["--output-icc-profile", parameters.get("display_icc_profile", "sRGB")])
+    elif "output_icc_profile" in parameters:
+        cmd.extend(["--output-icc-profile", parameters["output_icc_profile"]])
+
+    if "rendering_intent" in parameters:
+        cmd.extend(["--rendering-intent", parameters["rendering_intent"]])
+
+    if "model_space" in parameters:
+        cmd.extend(["--model-space", parameters["model_space"]])
+
+    # Use linear (default) interpolation for previews
+    if "lut_interpolation" in parameters and not viewport:
+        cmd.extend(["--lut-interpolation", parameters["lut_interpolation"]])
 
     # Add input_path(s) as final argument
     cmd.append("--")
-    if isinstance(input_path, list):
-        cmd.extend(input_path)
+    if isinstance(input_paths, list):
+        cmd.extend(input_paths)
     else:
-        cmd.append(input_path)
+        cmd.append(input_paths)
 
     try:
         os.chdir(output_folder)  # export curves in temp_dir
-
-        # print(f'  calling autolevels {" ".join(cmd)}')
-        error = al.main(callback=callback, loaded_model=loaded_model, argv=cmd)
+        print(f'  calling autolevels {" ".join(cmd)}')
+        error = al.main(callback=callback, loaded_model=loaded_model, argv=cmd, viewport=viewport)
         return (False, error) if error else (True, _("AutoLevels processing complete"))
     except Exception as e:
-        return False, _('AutoLevels error: {message}').format(message=str(e))
+        return False, f'AutoLevels: "{e}"'

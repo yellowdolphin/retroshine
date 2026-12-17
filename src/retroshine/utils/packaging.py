@@ -17,6 +17,6 @@ def resource_path(relative_path):
         if 'exiftool' in relative_path:
             # Match "latest" exiftool subfolder. Warning: lexical sorting might fail!
             path = base_path / relative_path
-            executables = path.parent.glob(f'*/{path.name}')
-            return sorted(executables)[-1] if executables else None
+            executables = sorted(path.parent.glob(f'*/{path.name}'))
+            return executables[-1] if executables else None
     return base_path / relative_path

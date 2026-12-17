@@ -1,10 +1,13 @@
 import sys
+import os
 from pathlib import Path
-import gettext
+from PIL import Image
 import numpy as np
 import pyqtgraph
 
+from retroshine.i18n import _
 from retroshine.version import __version__
+from retroshine.utils.session import set_state
 from retroshine.custom.animated_toggle import AnimatedToggle
 from retroshine.utils.packaging import resource_path
 from PyQt6.QtWidgets import (
@@ -13,7 +16,7 @@ from PyQt6.QtWidgets import (
     QHBoxLayout,
     QGridLayout,
     QLabel,
-    QLineEdit,
+    QToolButton,
     QPushButton,
     QFileDialog,
     QSpinBox,
@@ -25,19 +28,10 @@ from PyQt6.QtWidgets import (
     QMessageBox,
     QApplication,
 )
-from PyQt6.QtCore import pyqtSignal, Qt, QLocale
+from PyQt6.QtCore import pyqtSignal, Qt
 from PyQt6.QtGui import QPixmap, QPalette
 
 DEFAULT_MODEL = 'free_xcittiny_wa14.onnx'  # ignored if not found
-gettext.bindtextdomain("retroshine", resource_path("_internal/locale"))
-gettext.textdomain("retroshine")
-locale = QLocale.system()
-language_code = locale.name()  # e.g. "de_DE"
-language = language_code.split('_')[0]
-locale_path = resource_path("_internal/locale")
-translation = gettext.translation("retroshine", localedir=locale_path, languages=[language], fallback=True)
-translation.install()
-_ = translation.gettext
 
 class ControlPanel(QWidget):
     parameters_changed = pyqtSignal(dict)
@@ -69,12 +63,14 @@ class ControlPanel(QWidget):
         levels_tab = QWidget()
         advanced_tab = QWidget()
         help_tab = QWidget()
+        preferences_tab = QWidget()
 
         # Setup tab layouts
         basic_layout = QVBoxLayout(basic_tab)
         levels_layout = QVBoxLayout(levels_tab)
         advanced_layout = QVBoxLayout(advanced_tab)
         help_layout = QVBoxLayout(help_tab)
+        preferences_layout = QVBoxLayout(preferences_tab)
 
         # ===== BASIC TAB =====
 
@@ -391,32 +387,114 @@ class ControlPanel(QWidget):
         model_selection_layout.addLayout(model_description_layout)
         model_selection_layout.addLayout(model_selector_layout)
 
-        # Add ICC profile selection
-        icc_group = QGroupBox(_("ICC Profile"))
+        # Add Color Management Section
+        icc_group = QGroupBox(_("Color Management"))
         icc_layout = QVBoxLayout(icc_group)
+        BUILTIN_ICC_PROFILES = [
+            'Adobe RGB (1998)', 'Apple RGB', 'Best RGB', 'Beta RGB', 'Bruce RGB',
+            'CIE RGB', 'ColorMatch RGB', 'Don RGB 4', 'ECI RGB v2', 'Ekta Space PS5',
+            'Linear Rec709 RGB', 'Linear Rec2020 RGB', 'NTSC RGB', 'PAL/SECAM RGB',
+            'ProPhoto RGB', 'Rec2020 RGB', 'Rec709 RGB', 'SMPTE-C RGB',
+            'sRGB', 'sRGB v4 ICC preference', 'Wide Gamut RGB', 'D50 XYZ']
 
-        icc_description = QLabel(_("Convert to sRGB color space"))
-        icc_description.setWordWrap(False)
-        icc_info = InfoButton()
-        icc_info.clicked.connect(self._show_icc_info)
+        # Input color profile
+        icc_in_description = QLabel(_("Assign source color profile"))
+        icc_in_description.setWordWrap(False)
+        icc_in_info = InfoButton()
+        icc_in_info.clicked.connect(self._show_icc_in_info)
 
-        icc_description_layout = QHBoxLayout()  # Place InfoButton
-        icc_description_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
-        icc_file_layout = QHBoxLayout()
-        self.icc_path = QLineEdit()
-        self.icc_path.setPlaceholderText(_("Select ICC profile file (.icc, .icm)"))
-        self.icc_path.textChanged.connect(self._on_parameters_changed)
+        icc_in_description_layout = QHBoxLayout()  # place InfoButton
+        icc_in_description_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
+        icc_in_widgets_layout = QHBoxLayout()
+        self.icc_in = QComboBox()
+        self.icc_in.addItem(_("From input image or sRGB"))
+        for profile in BUILTIN_ICC_PROFILES:
+            self.icc_in.addItem(profile, userData=profile)
+        self.icc_in.currentIndexChanged.connect(self._on_parameters_changed)
 
-        browse_icc_button = QPushButton(_("Browse..."))
-        browse_icc_button.clicked.connect(self._browse_icc)
+        # Add custom attr to identify user-added items in utils.session.get_state
+        self.icc_in.builtin_items = [self.icc_in.itemText(i) for i in range(self.icc_in.count())]
 
-        icc_description_layout.addWidget(icc_description)
-        icc_description_layout.addWidget(icc_info)
-        icc_file_layout.addWidget(self.icc_path)
-        icc_file_layout.addWidget(browse_icc_button)
+        browse_icc_in_button = QToolButton()
+        browse_icc_in_button.setText("🗁")
+        browse_icc_in_button.clicked.connect(lambda: self._browse_icc(self.icc_in))
 
-        icc_layout.addLayout(icc_description_layout)
-        icc_layout.addLayout(icc_file_layout)
+        icc_in_description_layout.addWidget(icc_in_description)
+        icc_in_description_layout.addWidget(icc_in_info)
+        icc_in_widgets_layout.addWidget(self.icc_in)
+        icc_in_widgets_layout.addWidget(browse_icc_in_button)
+
+        # Output color profile
+        icc_out_description = QLabel(_("Set target color profile"))
+        icc_out_description.setWordWrap(False)
+        icc_out_info = InfoButton()
+        icc_out_info.clicked.connect(self._show_icc_out_info)
+
+        icc_out_description_layout = QHBoxLayout()
+        icc_out_description_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
+        icc_out_widgets_layout = QHBoxLayout()
+        self.icc_out = QComboBox()
+        self.icc_out.addItem(_("Keep source color profile"))
+        for profile in BUILTIN_ICC_PROFILES:
+            self.icc_out.addItem(profile, userData=profile)
+        self.icc_out.currentIndexChanged.connect(self._on_parameters_changed)
+
+        # Add custom attr to identify user-added items in utils.session.get_state
+        self.icc_out.builtin_items = [self.icc_out.itemText(i) for i in range(self.icc_out.count())]
+
+        browse_icc_out_button = QToolButton()
+        browse_icc_out_button.setText("🗁")
+        browse_icc_out_button.clicked.connect(lambda: self._browse_icc(self.icc_out))
+
+        icc_out_description_layout.addWidget(icc_out_description)
+        icc_out_description_layout.addWidget(icc_out_info)
+        icc_out_widgets_layout.addWidget(self.icc_out)
+        icc_out_widgets_layout.addWidget(browse_icc_out_button)
+
+        # Rendering intent
+        rendering_intent_description = QLabel(_("Rendering Intent"))
+        rendering_intent_description.setWordWrap(False)
+        rendering_intent_info = InfoButton()
+        rendering_intent_info.clicked.connect(self._show_rendering_intent_info)
+
+        self.rendering_intent = QComboBox()
+        self.rendering_intent.addItem(_("Recommended"))
+        self.rendering_intent.addItem(_("Perceptual"), userData="perceptual")
+        self.rendering_intent.addItem(_("Relative colorimetric"), userData="relative")
+        self.rendering_intent.addItem(_("Saturation"), userData="saturation")
+        self.rendering_intent.addItem(_("Absolute colorimetric"), userData="absolute")
+        self.rendering_intent.currentIndexChanged.connect(self._on_parameters_changed)
+
+        rendering_intent_widgets_layout = QHBoxLayout()
+        rendering_intent_widgets_layout.addWidget(rendering_intent_description)
+        rendering_intent_widgets_layout.addWidget(rendering_intent_info)
+        rendering_intent_widgets_layout.addStretch()
+        rendering_intent_widgets_layout.addWidget(self.rendering_intent)
+
+        # Model space
+        model_space_description = QLabel(_("Model input adaptation"))
+        model_space_description.setWordWrap(False)
+        model_space_info = InfoButton()
+        model_space_info.clicked.connect(self._show_model_space_info)
+
+        model_space_widgets_layout = QHBoxLayout()
+        self.model_space = QComboBox()
+        self.model_space.addItem(_("Default"), userData="sRGB")
+        self.model_space.addItem(_("Only Gamma"), userData="gamma")
+        self.model_space.addItem(_("Off"), userData="none")
+        self.model_space.currentIndexChanged.connect(self._on_parameters_changed)
+
+        model_space_widgets_layout.addWidget(model_space_description)
+        model_space_widgets_layout.addWidget(model_space_info)
+        model_space_widgets_layout.addStretch()
+        model_space_widgets_layout.addWidget(self.model_space)
+
+        icc_layout.addLayout(icc_in_description_layout)
+        icc_layout.addLayout(icc_in_widgets_layout)
+        icc_layout.addLayout(icc_out_description_layout)
+        icc_layout.addLayout(icc_out_widgets_layout)
+        icc_layout.addLayout(rendering_intent_widgets_layout)
+        icc_layout.addLayout(model_space_widgets_layout)
 
         # Add the groups to the advanced tab
         advanced_layout.addWidget(model_selection_group)
@@ -517,11 +595,53 @@ class ControlPanel(QWidget):
 
         help_layout.addStretch()
 
+        # ===== PREFERENCES TAB =====
+        self.resume_sessions = QCheckBox(_("Resume sessions"))
+        self.resume_sessions.stateChanged.connect(self._on_parameters_changed)
+
+        self.show_output_path = QCheckBox(_("Show full path of output files"))
+        self.show_output_path.stateChanged.connect(self._update_file_lists)
+
+        ask_before_processing_layout = QVBoxLayout()
+        ask_before_processing_combo_layout = QHBoxLayout()
+        ask_before_processing_label = QLabel(_("Ask before processing files"))
+        self.ask_before_processing = QComboBox()
+        self.ask_before_processing.addItem(_("Always"))
+        self.ask_before_processing.addItem(_("Only if files are overwritten"))
+        self.ask_before_processing.addItem(_("Only if input and output folder are identical"))
+        self.ask_before_processing.addItem(_("Never"))
+        self.ask_before_processing.currentIndexChanged.connect(self._on_parameters_changed)
+        ask_before_processing_layout.addWidget(ask_before_processing_label)
+        ask_before_processing_combo_layout.addStretch()
+        ask_before_processing_combo_layout.addWidget(self.ask_before_processing)
+        ask_before_processing_layout.addLayout(ask_before_processing_combo_layout)
+        icc_display_description = QLabel(_("Display ICC profile"))
+        self.icc_display = QComboBox()
+        self.icc_display.addItem("sRGB", userData="sRGB")  # default
+        self.icc_display.currentIndexChanged.connect(self._on_parameters_changed)
+        browse_icc_display_button = QToolButton()
+        browse_icc_display_button.setText("🗁")
+        browse_icc_display_button.clicked.connect(lambda: self._browse_icc(self.icc_display))
+        icc_display_layout = QHBoxLayout()
+        icc_display_layout.addWidget(icc_display_description)
+        icc_display_layout.addWidget(self.icc_display)
+        icc_display_layout.addWidget(browse_icc_display_button)
+
+        # Add custom attr to identify user-added items in utils.session.get_state
+        self.icc_display.builtin_items = [self.icc_display.itemText(i) for i in range(self.icc_display.count())]
+
+        preferences_layout.addWidget(self.resume_sessions)
+        preferences_layout.addWidget(self.show_output_path)
+        preferences_layout.addLayout(ask_before_processing_layout)
+        preferences_layout.addLayout(icc_display_layout)
+        preferences_layout.addStretch()
+
         # Add tabs to tab widget
         self.tab_widget.addTab(basic_tab, _("Basic"))
         self.tab_widget.addTab(levels_tab, _("Levels"))
         self.tab_widget.addTab(advanced_tab, _("Advanced"))
         self.tab_widget.addTab(help_tab, _("Help"))
+        self.tab_widget.addTab(preferences_tab, "☰")
 
         # Place curve_plot widget above the tabs
         control_panel_layout = QVBoxLayout()
@@ -537,6 +657,34 @@ class ControlPanel(QWidget):
         reset_button.clicked.connect(self._reset_parameters)
         main_layout.addWidget(reset_button)
 
+        # Panel default state: UI parameters (not params parameters!)
+        self.defaults = {
+            "mode_combo": "perceptive",
+            "gamma_spin": 1.0,
+            "gamma_r_spin": 1.0,
+            "gamma_g_spin": 1.0,
+            "gamma_b_spin": 1.0,
+            "saturation_spin": 1.0,
+            "blackpoint_spin": 14,
+            "whitepoint_spin": 255,
+            "blackclip_spin": 0.002,
+            "whiteclip_spin": 0.001,
+            "max_blackshift_spin": 30,
+            "max_whiteshift_spin": 30,
+            "maxblack_spin": 44,
+            "minwhite_spin": 240,
+            "saturation_first": False,
+            "icc_in": 0,
+            "icc_out": 0,
+            "icc_display": 0,
+            "rendering_intent": 0,
+            "model_space": 0,
+            "model_combo": DEFAULT_MODEL,
+            "automatic_curve_correction": True,
+            "show_output_path": True,
+            "ask_before_processing": 0,
+        }
+
         # Initialize parameters with defaults
         self._on_parameters_changed()
 
@@ -546,29 +694,19 @@ class ControlPanel(QWidget):
         if model_path != self.current_parameters["model"]:
             self.model_changed.emit(model_path)
 
+
     def _reset_parameters(self):
-        # Reset all controls to default values
-        self.mode_combo.setCurrentText("perceptive")
-        self.gamma_spin.setValue(1.0)
-        self.gamma_r_spin.setValue(1.0)
-        self.gamma_g_spin.setValue(1.0)
-        self.gamma_b_spin.setValue(1.0)
-        self.saturation_spin.setValue(1.0)
-        self.blackpoint_spin.setValue(14)
-        self.whitepoint_spin.setValue(255)
-        self.blackclip_spin.setValue(0.002)
-        self.whiteclip_spin.setValue(0.001)
-        self.max_blackshift_spin.setValue(30)
-        self.max_whiteshift_spin.setValue(30)
-        self.maxblack_spin.setValue(44)
-        self.minwhite_spin.setValue(240)
-        self.saturation_first.setChecked(False)
-        self.icc_path.clear()  # Clear ICC profile path
-        self.model_combo.setCurrentText(DEFAULT_MODEL)
-        self.automatic_curve_correction.setChecked(True)
+        """Reset all GUI controls to default values"""
+        set_state(self, self.defaults)
 
         # Update parameters
         self._on_parameters_changed()
+
+    def _update_file_lists(self):
+        """Update file lists when `show output path` preference changes."""
+        main_window = self.window()
+        if main_window and hasattr(main_window, 'file_panel'):
+            main_window.file_panel._update_file_lists()
 
     def _on_parameters_changed(self, *args, **kwargs):
         """Update parameters when any control changes."""
@@ -658,23 +796,57 @@ class ControlPanel(QWidget):
         if self.saturation_first.isChecked():
             params["saturation_first"] = True
 
-        # ICC profile
-        if self.icc_path.text():
-            params["icc_profile"] = self.icc_path.text()
+        # Input ICC profile
+        if self.icc_in.currentIndex() > 0:
+            params["input_icc_profile"] = self.icc_in.currentData()
+        else:
+            params.pop("input_icc_profile", None)
+
+        # Output ICC profile
+        if self.icc_out.currentIndex() > 0:
+            params["output_icc_profile"] = self.icc_out.currentData()
+        else:
+            params.pop("output_icc_profile", None)
+
+        # Display ICC profile (always required for preview)
+        params["display_icc_profile"] = self.icc_display.currentData()
+
+        # Rendering intent
+        if self.rendering_intent.currentIndex() > 0:
+            params["rendering_intent"] = self.rendering_intent.currentData()
+            print(f"param rendering_intent set to {params['rendering_intent']}")
+        else:
+            params.pop("rendering_intent", None)
+
+        # Model space
+        if 'model' in params:
+            params["model_space"] = self.model_space.currentData()
+        else:
+            params.pop("model_space", None)
 
         # Update current parameters and emit signal
         self.current_parameters = params
         self.parameters_changed.emit(params)
 
-    def _browse_icc(self):
+    def _browse_icc(self, combo):
+        filter_icc_str = ' '.join(f'*{e} *{e.upper()}' for e in ['.icc', '.icm'])
+        filter_images_str = ' '.join(f'*{e} *{e.upper()}' for e in Image.registered_extensions())
+        most_common_icc_path = r'C:\Windows\System32\spool\drivers\color' if (os.name == 'nt') else '/usr/share/color/icc/colord'
         file_path, __ = QFileDialog.getOpenFileName(
             self,
             _("Select ICC Profile"),
-            self.icc_path.text() or "",
-            "ICC Profiles (*.icc *.icm *.ICC *.ICM)"
+            combo.currentData() if (combo.currentIndex() > 0) else most_common_icc_path,
+            f"Image or ICC Files ({filter_icc_str} {filter_images_str})"
         )
         if file_path:
-            self.icc_path.setText(file_path)
+            index = combo.findData(file_path)
+            if index == -1:
+                # Create new item with this path and select it
+                combo.addItem(Path(file_path).stem, file_path)
+                combo.setCurrentIndex(combo.count() - 1)
+            else:
+                # Path already registered, select it
+                combo.setCurrentIndex(index)
 
     def _show_maxblack_info(self):
         """Show help information about the max black."""
@@ -738,36 +910,79 @@ class ControlPanel(QWidget):
                                 '(maximum) pixel values, the result is strongly affected by '
                                 'noise, sharpening, and compression artifacts. To avoid '
                                 'this, select one of the following methods:'
-                                '<dl><dt><b>smooth</b></dt><dd style="margin-bottom: 12px;">'
+                                "<dl><dt><b>smooth</b></dt><dd style='margin-bottom: 12px;'>"
                                 'Takes the pixel min/max values from a copy of the image '
                                 'smoothened with a 3×3 envelope to compensate for '
                                 'noise/sharpen effects.</dd>'
-                                '<dt><b>smoother</b></dt><dd style="margin-bottom: 12px;">'
+                                "<dt><b>smoother</b></dt><dd style='margin-bottom: 12px;'>"
                                 'Does the same with a 5×5 envelope.</dd>'
-                                '<dt><b>histogram</b></dt><dd style="margin-bottom: 12px;">'
+                                "<dt><b>histogram</b></dt><dd style='margin-bottom: 12px;'>"
                                 'Allows a certain fraction of pixels (clipping threshold) to be darker '
                                 '(brighter) than the black (white) point, respectively. '
                                 'The clipping thresholds can be set on the “Levels” tab (Clipping Settings). </dd>'
-                                '<dt><b>perceptive</b></dt><dd style="margin-bottom: 12px;">'
+                                "<dt><b>perceptive</b></dt><dd style='margin-bottom: 12px;'>"
                                 'Does the same with a weighted histogram, '
                                 'which is slower but can improve the black point of '
                                 'images with color cast.</dd></dl>'))
 
-    def _show_icc_info(self):
-        """Show help information about the ICC profiles."""
-        QMessageBox.information(self, _("ICC Profile Info"),
-                                _("When scanning images, the raw data is usually converted to sRGB "
-                                "color space by the scan software using an ICC profile calibrated to "
-                                "the device. Alternatively, you can try disabling the color conversion "
-                                "and save the images in the original color space. Then you can specify "
-                                "the ICC file for your scanner here to do the conversion <em>after</em> "
+    def _show_icc_in_info(self):
+        """Show help information about input ICC profiles."""
+        QMessageBox.information(self, _("Input ICC Profile Info"),
+                                _(
+                                "Color profiles help to correctly display and process images.<br><br>"
+                                "By default, RetroShine looks for an ICC profile embedded in your "
+                                "input images as metadata. If none is found, sRGB is used as the default. "
+                                "You can assign a different profile (for all images) by selecting either "
+                                "a built-in profile or browsing for an ICC/ICM file or another image that "
+                                "contains an embedded ICC profile (its pixel content is ignored).<br><br>"
+                                "<em>Pro Tip</em>: When scanning images, the raw data is usually converted to sRGB "
+                                "color space by the scan software using a generic device ICC profile for your "
+                                "scanner model. This conversion loses information and is irreversible. "
+                                "Alternatively, you can disable color adaptation in the scan program "
+                                "and save the images in the original/RAW color space. Then you can specify "
+                                "the ICC file for your scanner here to apply it <em>after</em> "
                                 "curve corrections, which yields better results.<br><br>"
-                                "The reason is technical: ICC profiles modify all three color channels "
-                                "simultaneously, which channel-wise curve corrections cannot fully "
-                                "reverse. Once the color channels are mixed, information is lost and "
-                                "any existing color cast becomes difficult to correct without "
-                                "introducing visual artifacts.<br><br>"
-                                "Note: this option disables 48-bit output."))
+                                "If you still experience high black points or color casts, try changing "
+                                "<em>Model input adaptation</em>."))
+
+    def _show_icc_out_info(self):
+        """Show help information about output ICC profiles."""
+        QMessageBox.information(self, _("Output ICC Profile Info"),
+                                _("Specify a color profile for the processed image. "
+                                "By default, the color profile is not changed. You can convert "
+                                "the output images to a different ICC profile by selecting either "
+                                "a built-in profile, browsing for an ICC/ICM file, or another image file "
+                                "that contains the ICC profile you want.<br><br>"
+                                "The processed images are always saved with their ICC profiles embedded "
+                                "(as long as the profile is known)."))
+
+    def _show_rendering_intent_info(self):
+        """Show help information about rendering intents."""
+        QMessageBox.information(self, _("Rendering Intent Info"),
+                                _("Specify the rendering intent for color conversion. "
+                                "The rendering intent determines how colors are mapped when converting "
+                                "from one color space to another.<br><br>"
+                                "<b>Recommended</b>: Automatically selects the most appropriate rendering intent "
+                                "based on your source and target color spaces.<br><br>"
+                                "<b>Perceptual</b>: Preserves the visual relationship between colors, useful for "
+                                "images where color relationships are more important than absolute accuracy.<br><br>"
+                                "<b>Relative colorimetric</b>: Maintains the exact color values for colors that "
+                                "can be reproduced in the target space, while mapping out-of-gamut colors "
+                                "to the closest reproducible ones.<br><br>"
+                                "<b>Saturation</b>: Emphasizes color intensity and contrast, useful for graphics "
+                                "and images where vibrant colors are desired.<br><br>"
+                                "<b>Absolute colorimetric</b>: Similar to relative colorimetric but includes "
+                                "correction for the illuminant, useful for proofing and color-critical "
+                                "applications."))
+
+    def _show_model_space_info(self):
+        """Show help information about model input adaptation."""
+        QMessageBox.information(self, _("Model input adaptation Info"),
+                                _("Some device ICC profiles with lookup tables produce artifacts that can confuse "
+                                "the curve prediction model for automatic curve correction. This leads to incomplete "
+                                "removal of color casts or artificially high black points.<br><br>"
+                                "In this case, try the <b>Only Gamma</b> option. The <b>Off</b> setting only works "
+                                "for input images that were saved with a display gamma of 2.2."))
 
     def _uninstall_linux(self):
         reply = QMessageBox.question(

@@ -2,12 +2,12 @@
 import sys
 
 from PyQt6.QtWidgets import QApplication
-from PyQt6.QtGui import QScreen
-from retroshine.gui.main_window import MainWindow
-
 
 def main():
     app = QApplication(sys.argv)
+
+    from retroshine import i18n  # import after app instantiation, before importing UI modules
+    from retroshine.gui.main_window import MainWindow
 
     # Set application name (not sure this is necessary)
     app.setApplicationName("RetroShine")
@@ -15,24 +15,15 @@ def main():
     # Decide layout based on screen size
     screen = app.primaryScreen()
     if screen:
-        size = screen.size()
-        rect = screen.availableGeometry() # without taskbars/docks
-        screen_width = rect.width()
-        screen_height = rect.height()
-        print(f"Full Resolution: {size.width()} x {size.height()}")
-        print(f"Available Space: {screen_width} x {screen_height}")
+        size = screen.availableSize()  # Wayland: same as size
+        if size.height() != screen.size().height():
+            print(f"Info: detected availableSize {size}")
+        screen_width = size.width()
+        screen_height = size.height()
     else:
-        print("No screen detected, trying with tkinter...")
-        try:
-            import tkinter  # standard lib, but libtk8.6 no on all Linux distros
-            root = tkinter.Tk()
-            screen_width = root.winfo_screenwidth()
-            screen_height = root.winfo_screenheight()
-            root.destroy()
-        except Exception as e:
-            print(f"Failed to get screen size with tkinter: {e}")
-            screen_width = 1600
-            screen_height = 890
+        print("Info: no screen detected, using large-screen layout")
+        screen_width = 1600
+        screen_height = 890
 
     max_window_decoration_height = 40
     if screen_width < 1600 or screen_height < 890:

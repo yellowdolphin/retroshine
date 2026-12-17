@@ -103,7 +103,7 @@ Clone this repository:
 
 Create a virtual environment with all dependencies:
 
-    uv sync --python 3.13
+    uv sync --python 3.14
 
 Activate the virtual environment (**Linux**):
 
@@ -153,7 +153,9 @@ To update NOTICE.txt, run:
         --add-data=models:models --add-data=icons:icons \
         --add-data=LICENSE:. --add-data=NOTICE.txt:. \
         --add-data=translations/mo:locale \
-        --add-data=exiftool/Image-ExifTool-13.58:exiftool
+        --add-data=exiftool/Image-ExifTool-13.58:exiftool \
+        --collect-data autolevels --hidden-import autolevels.data \
+        --copy-metadata imageio --collect-all imagecodecs
     scripts/make_AppImage.sh
     scripts/make_deb.sh
 
@@ -164,7 +166,9 @@ To update NOTICE.txt, run:
         --add-data=models:models --add-data=icons:icons ^
         --add-data=LICENSE:. --add-data=NOTICE.txt:. ^
         --add-data=translations/mo:locale ^
-        --add-data=exiftool\exiftool-13.58_64:exiftool
+        --add-data=exiftool\exiftool-13.58_64:exiftool ^
+        --collect-data autolevels --hidden-import autolevels.data ^
+        --copy-metadata imageio --collect-all imagecodecs
 
 For debugging with console output, skip the `--windowed` option, add `--onedir --debug=all`.
 

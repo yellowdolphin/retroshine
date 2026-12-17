@@ -1,4 +1,6 @@
-import gettext
+from pathlib import Path
+import json
+from retroshine.i18n import _
 
 from PyQt6.QtWidgets import (
     QMainWindow,
@@ -7,35 +9,21 @@ from PyQt6.QtWidgets import (
     QSplitter,
     QStatusBar,
 )
-from PyQt6.QtCore import Qt, pyqtSlot, QLocale
+from PyQt6.QtCore import Qt, pyqtSlot, QStandardPaths
 from PyQt6.QtGui import QIcon
 from retroshine.gui.file_management_panel import FileManagementPanel
 from retroshine.gui.preview_widget import PreviewWidget
 from retroshine.gui.control_panel import ControlPanel
 from retroshine.utils.packaging import resource_path
-
-gettext.bindtextdomain("retroshine", resource_path("_internal/locale"))
-gettext.textdomain("retroshine")
-locale = QLocale.system()
-
-language_code = locale.name()  # e.g. "de_DE"
-language = language_code.split('_')[0]
-locale_path = resource_path("_internal/locale")
-translation = gettext.translation("retroshine", localedir=locale_path, languages=[language], fallback=True)
-translation.install()
-_ = translation.gettext
+from retroshine.utils.session import get_state, set_state
 
 
 class MainWindow(QMainWindow):
     def __init__(self, small_screen, window_size):
         super().__init__()
 
-        if small_screen:
-            # Adapt to screensize of older laptops
-            self.resize(*window_size)
-        else:
-            self.resize(*window_size)
-        #self.setMinimumSize(1366, 768)  # allows window to be smaller (squeeze)
+        self.resize(*window_size)
+        self.setMinimumSize(1366, 768)  # allows window to be smaller (squeeze)
 
         self.setWindowTitle("RetroShine")
         icon_path = resource_path('_internal/icons/icon128.png')
@@ -79,11 +67,11 @@ class MainWindow(QMainWindow):
         self.setStatusBar(self.statusBar)
         self.statusBar.showMessage(_("Ready"))
 
-        # Connect signals
-        self.file_panel.input_file_selected.connect(self.preview.update_preview)
-        self.file_panel.output_file_selected.connect(self.preview.update_preview)
+        # Connect signals between different panels
+        self.file_panel.file_selected.connect(self.preview.update_preview)
         self.control_panel.parameters_changed.connect(self.preview.update_parameters)
         self.control_panel.model_changed.connect(self.preview.load_model)
+        self.control_panel.icc_display.currentIndexChanged.connect(self.preview.update_display_profile)
 
         # Connect the status update signals
         self.preview.status_updated.connect(self.update_status)
@@ -106,22 +94,76 @@ class MainWindow(QMainWindow):
         #    print(f"{key:<20}: {value}")
         #print("realpath:", os.path.realpath(__file__))
 
+        # Resume last session
+        self.restore_session_data()
 
         # Initialize current_parameters
         self.control_panel._on_parameters_changed()
+        if self.preview.current_view_mode == 'input':
+            self.preview.input_button.setChecked(True)
+        elif self.preview.current_view_mode == 'preview':
+            self.preview.preview_button.setChecked(True)
+        else:
+            self.preview.output_button.setChecked(True)
 
-        # Load default model
+        # Load model
         self.preview.load_model(self.control_panel.model_combo.currentData())
+
+
+    def get_session_file_path(self):
+        r"""
+        Returns path of session.json inside a writable folder.
+
+        Linux:   ~/.local/share/RetroShine
+        Windows: C:\Users\...\AppData\Roaming\RetroShine
+        """
+        app_data_dir = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppDataLocation))
+        app_data_dir.mkdir(parents=True, exist_ok=True)
+        return app_data_dir / "session.json"
+
+
+    def save_session_data(self):
+        session_file_path = self.get_session_file_path()
+        if self.control_panel.resume_sessions.isChecked():
+            # Save UI state in session file
+            session_data = {
+                'file_panel': get_state(self.file_panel, list(self.file_panel.defaults.keys())),
+                'preview_panel': {'current_view_mode': self.preview.current_view_mode},
+                'control_panel': get_state(self.control_panel, list(self.control_panel.defaults.keys())),
+            }
+            with open(session_file_path, 'w') as f:
+                json.dump(session_data, f)
+        else:
+            # No session file signals: control_panel.resume_sessions is unchecked
+            session_file_path.unlink(missing_ok=True)
+
+
+    def restore_session_data(self):
+        session_file_path = Path(self.get_session_file_path())
+        if session_file_path.exists():
+            self.control_panel.resume_sessions.setChecked(True)
+            with open(session_file_path, 'r') as f:
+                try:
+                    session_data = json.load(f)
+                except json.JSONDecodeError:
+                    print("Error: Could not resume session (session file corrupted)")
+                    return
+            set_state(self.file_panel, session_data['file_panel'])
+            self.preview.current_view_mode = session_data['preview_panel'].get('current_view_mode', 'input')
+            set_state(self.control_panel, session_data['control_panel'])
+
 
     @pyqtSlot(str)
     def update_status(self, message):
         """Update the status bar with the given message."""
         self.statusBar.showMessage(message)
 
+
     def closeEvent(self, event):
-        """Clean up resources before closing."""
+        """Clean up resources, save session data, and close the application."""
         self.preview.exported_curves.unlink(missing_ok=True)
         self.preview._cleanup_temp_dir(rmdir=True)
+        self.save_session_data()
 
         super().closeEvent(event)
         event.accept()
