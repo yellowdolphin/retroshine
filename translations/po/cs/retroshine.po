@@ -7,9 +7,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: retroshine 1.0\n"
 "Report-Msgid-Bugs-To: translations@retroshine.eu\n"
-"POT-Creation-Date: 2026-11-06 19:48+0100\n"
-"PO-Revision-Date: 2025-12-19 01:06+0100\n"
-"Last-Translator: deepseek/deepseek-v4.1-flash-1017\n"
+"POT-Creation-Date: 2026-12-17 18:50+0100\n"
+"PO-Revision-Date: 2026-11-12 22:38+0100\n"
+"Last-Translator: OpenAI\n"
 "Language-Team: none\n"
 "Language: cs\n"
 "MIME-Version: 1.0\n"
@@ -17,386 +17,382 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
 
-#: src/retroshine/gui/control_panel.py:78
+#: src/retroshine/gui/control_panel.py:79
 msgid "Curve Correction"
-msgstr "Korekce křivky"
+msgstr "Korekce křivek"
 
-#: src/retroshine/gui/control_panel.py:90
+#: src/retroshine/gui/control_panel.py:91
 msgid "Manual/Levels"
-msgstr "Manuální/Úrovně"
+msgstr "Ručně / úrovně"
 
-#: src/retroshine/gui/control_panel.py:92
+#: src/retroshine/gui/control_panel.py:93
 msgid "Automatic"
-msgstr "Automaticky"
+msgstr "Automatická"
 
-#: src/retroshine/gui/control_panel.py:137
+#: src/retroshine/gui/control_panel.py:138
 msgid "Gamma Correction"
-msgstr "Korekce gamma"
+msgstr "Korekce gama"
 
-#: src/retroshine/gui/control_panel.py:142
+#: src/retroshine/gui/control_panel.py:143
 msgid "Gamma"
-msgstr "Gamma"
+msgstr "Gama"
 
-#: src/retroshine/gui/control_panel.py:158
+#: src/retroshine/gui/control_panel.py:159
 msgid "Red"
 msgstr "Červená"
 
-#: src/retroshine/gui/control_panel.py:159
+#: src/retroshine/gui/control_panel.py:160
 msgid "Green"
 msgstr "Zelená"
 
-#: src/retroshine/gui/control_panel.py:160
+#: src/retroshine/gui/control_panel.py:161
 msgid "Blue"
 msgstr "Modrá"
 
-#: src/retroshine/gui/control_panel.py:175
-#: src/retroshine/gui/control_panel.py:179
-#: src/retroshine/gui/control_panel.py:465
+#: src/retroshine/gui/control_panel.py:176
+#: src/retroshine/gui/control_panel.py:180
+#: src/retroshine/gui/control_panel.py:462
 msgid "Saturation"
 msgstr "Sytost"
 
-#: src/retroshine/gui/control_panel.py:189
-msgid "Apply saturation before other corrections"
-msgstr "Použít sytost před ostatními korekcemi"
-
-#: src/retroshine/gui/control_panel.py:204
+#: src/retroshine/gui/control_panel.py:201
 msgid "Target Values for Black/White Point"
-msgstr "Cílové hodnoty pro černý/bílý bod"
+msgstr "Cílové hodnoty černého a bílého bodu"
 
-#: src/retroshine/gui/control_panel.py:208
+#: src/retroshine/gui/control_panel.py:205
 msgid "Target black"
-msgstr "Cílová černá"
+msgstr "Cílový černý bod"
 
-#: src/retroshine/gui/control_panel.py:215
+#: src/retroshine/gui/control_panel.py:212
 msgid "Target white"
-msgstr "Cílová bílá"
+msgstr "Cílový bílý bod"
 
-#: src/retroshine/gui/control_panel.py:221
+#: src/retroshine/gui/control_panel.py:218
 msgid "Preserve original white point"
 msgstr "Zachovat původní bílý bod"
 
-#: src/retroshine/gui/control_panel.py:231
+#: src/retroshine/gui/control_panel.py:228
 msgid "Clipping Settings"
-msgstr "Nastavení oříznutí"
+msgstr "Nastavení ořezu jasových hodnot"
 
-#: src/retroshine/gui/control_panel.py:234
+#: src/retroshine/gui/control_panel.py:231
 msgid "Below black"
-msgstr "Pod černou"
+msgstr "Pod černým bodem"
 
-#: src/retroshine/gui/control_panel.py:242
+#: src/retroshine/gui/control_panel.py:239
 msgid "Above white"
-msgstr "Nad bílou"
+msgstr "Nad bílým bodem"
+
+#: src/retroshine/gui/control_panel.py:253
+msgid "Limits for Low-Contrast Images"
+msgstr "Omezení pro snímky s nízkým kontrastem"
 
 #: src/retroshine/gui/control_panel.py:256
-msgid "Limits for Low-Contrast/Underexposed Images"
-msgstr "Limity pro snímky s nízkým kontrastem/podexponované"
-
-#: src/retroshine/gui/control_panel.py:259
-#: src/retroshine/gui/control_panel.py:854
+#: src/retroshine/gui/control_panel.py:865
 msgid "Max black for full correction"
-msgstr "Max. černá pro plnou korekci"
+msgstr "Max. černý bod pro plnou korekci"
 
-#: src/retroshine/gui/control_panel.py:267
-#: src/retroshine/gui/control_panel.py:864
+#: src/retroshine/gui/control_panel.py:264
+#: src/retroshine/gui/control_panel.py:875
 msgid "Max black point change"
 msgstr "Max. změna černého bodu"
 
-#: src/retroshine/gui/control_panel.py:275
-#: src/retroshine/gui/control_panel.py:873
+#: src/retroshine/gui/control_panel.py:272
+#: src/retroshine/gui/control_panel.py:884
 msgid "Min white for full correction"
-msgstr "Min. bílá pro plnou korekci"
+msgstr "Min. bílý bod pro plnou korekci"
 
-#: src/retroshine/gui/control_panel.py:283
-#: src/retroshine/gui/control_panel.py:893
+#: src/retroshine/gui/control_panel.py:280
+#: src/retroshine/gui/control_panel.py:904
 msgid "Max white point change"
 msgstr "Max. změna bílého bodu"
 
-#: src/retroshine/gui/control_panel.py:314
-#: src/retroshine/gui/control_panel.py:909
+#: src/retroshine/gui/control_panel.py:311
+#: src/retroshine/gui/control_panel.py:920
 msgid "Black/White Point Sampling Mode"
-msgstr "Režim vzorkování černého/bílého bodu"
+msgstr "Způsob určení černého a bílého bodu"
 
-#: src/retroshine/gui/control_panel.py:326
+#: src/retroshine/gui/control_panel.py:323
 msgid "Mode"
 msgstr "Režim"
 
-#: src/retroshine/gui/control_panel.py:336
+#: src/retroshine/gui/control_panel.py:333
 msgid "Curve Model"
-msgstr "Model křivky"
+msgstr "Model křivek"
 
-#: src/retroshine/gui/control_panel.py:340
+#: src/retroshine/gui/control_panel.py:337
 msgid "Select model for automatic correction"
 msgstr "Vyberte model pro automatickou korekci"
 
-#: src/retroshine/gui/control_panel.py:353
+#: src/retroshine/gui/control_panel.py:350
 msgid "Model"
 msgstr "Model"
 
-#: src/retroshine/gui/control_panel.py:364
+#: src/retroshine/gui/control_panel.py:361
 msgid "No Curve Models Found"
 msgstr "Nebyly nalezeny žádné modely křivek"
 
-#: src/retroshine/gui/control_panel.py:366
+#: src/retroshine/gui/control_panel.py:363
 msgid "No curve model files (*.onnx) were found in the models directory."
 msgstr "Ve složce modelů nebyly nalezeny žádné soubory modelů křivek (*.onnx)."
 
-#: src/retroshine/gui/control_panel.py:368
+#: src/retroshine/gui/control_panel.py:365
 msgid "Automatic Curve Correction will not be available."
-msgstr "Automatická korekce křivky nebude k dispozici."
+msgstr "Automatická korekce křivek nebude k dispozici."
 
-#: src/retroshine/gui/control_panel.py:369
+#: src/retroshine/gui/control_panel.py:366
 msgid "Please download a curve model file and place it in the models directory."
-msgstr "Stáhněte soubor modelu křivky a umístěte jej do adresáře models."
+msgstr "Stáhněte si soubor modelu křivek a umístěte jej do složky models."
 
-#: src/retroshine/gui/control_panel.py:378
+#: src/retroshine/gui/control_panel.py:375
 msgid "Automatic Curve Correction unavailable - no models found"
-msgstr "Automatická korekce křivky není k dispozici – nebyly nalezeny žádné modely"
+msgstr "Automatická korekce křivek není k dispozici – nebyly nalezeny žádné modely"
 
-#: src/retroshine/gui/control_panel.py:392
+#: src/retroshine/gui/control_panel.py:389
 msgid "Color Management"
 msgstr "Správa barev"
 
-#: src/retroshine/gui/control_panel.py:402
+#: src/retroshine/gui/control_panel.py:399
 msgid "Assign source color profile"
 msgstr "Přiřadit zdrojový barevný profil"
 
-#: src/retroshine/gui/control_panel.py:411
+#: src/retroshine/gui/control_panel.py:408
 msgid "From input image or sRGB"
-msgstr "Z vstupního obrázku nebo sRGB"
+msgstr "Ze vstupního snímku, jinak sRGB"
 
-#: src/retroshine/gui/control_panel.py:429
+#: src/retroshine/gui/control_panel.py:426
 msgid "Set target color profile"
 msgstr "Nastavit cílový barevný profil"
 
-#: src/retroshine/gui/control_panel.py:438
+#: src/retroshine/gui/control_panel.py:435
 msgid "Keep source color profile"
 msgstr "Zachovat zdrojový barevný profil"
 
-#: src/retroshine/gui/control_panel.py:456
+#: src/retroshine/gui/control_panel.py:453
 msgid "Rendering Intent"
-msgstr "Metoda vykreslení"
+msgstr "Způsob převodu barev"
 
-#: src/retroshine/gui/control_panel.py:462
+#: src/retroshine/gui/control_panel.py:459
 msgid "Recommended"
 msgstr "Doporučeno"
 
-#: src/retroshine/gui/control_panel.py:463
+#: src/retroshine/gui/control_panel.py:460
 msgid "Perceptual"
 msgstr "Perceptuální"
 
-#: src/retroshine/gui/control_panel.py:464
+#: src/retroshine/gui/control_panel.py:461
 msgid "Relative colorimetric"
 msgstr "Relativní kolorimetrická"
 
-#: src/retroshine/gui/control_panel.py:466
+#: src/retroshine/gui/control_panel.py:463
 msgid "Absolute colorimetric"
 msgstr "Absolutní kolorimetrická"
 
-#: src/retroshine/gui/control_panel.py:476
+#: src/retroshine/gui/control_panel.py:473
 msgid "Model input adaptation"
-msgstr "Adaptace vstupu modelu"
+msgstr "Přizpůsobení vstupu modelu"
 
-#: src/retroshine/gui/control_panel.py:483
+#: src/retroshine/gui/control_panel.py:480
 msgid "Default"
 msgstr "Výchozí"
 
-#: src/retroshine/gui/control_panel.py:484
+#: src/retroshine/gui/control_panel.py:481
 msgid "Only Gamma"
 msgstr "Pouze gama"
 
-#: src/retroshine/gui/control_panel.py:485
+#: src/retroshine/gui/control_panel.py:482
 msgid "Off"
 msgstr "Vypnuto"
 
-#: src/retroshine/gui/control_panel.py:540
+#: src/retroshine/gui/control_panel.py:537
 msgid "Privacy Policy"
 msgstr "Zásady ochrany osobních údajů"
 
-#: src/retroshine/gui/control_panel.py:543
+#: src/retroshine/gui/control_panel.py:540
 msgid "No ads, no trackers, no third-party services.<br>See <a href='https://retroshine.eu/privacy_policy.html'>Privacy Policy</a> for more information."
 msgstr "Žádné reklamy, žádné sledovací nástroje, žádné služby třetích stran.<br>Více informací naleznete v dokumentu <a href='https://retroshine.eu/cs/privacy_policy.html'>Zásady ochrany osobních údajů</a>."
 
-#: src/retroshine/gui/control_panel.py:554
+#: src/retroshine/gui/control_panel.py:551
 msgid "License"
 msgstr "Licence"
 
-#: src/retroshine/gui/control_panel.py:557
+#: src/retroshine/gui/control_panel.py:554
 msgid "RetroShine uses <a href='https://pypi.org/project/autolevels/'>AutoLevels</a> as its backend processing engine."
-msgstr "RetroShine používá <a href='https://pypi.org/project/autolevels/'>AutoLevels</a> jako svůj zpracovatelský engine na pozadí."
+msgstr "RetroShine používá ke zpracování snímků knihovnu <a href='https://pypi.org/project/autolevels/'>AutoLevels</a>."
 
-#: src/retroshine/gui/control_panel.py:563
+#: src/retroshine/gui/control_panel.py:560
 msgid "<a href='https://github.com/yellowdolphin/retroshine'>RetroShine</a> and <a href='https://github.com/yellowdolphin/autolevels'>AutoLevels</a> are free, open-source software available on <a href='https://github.com/yellowdolphin'>GitHub</a>. RetroShine is licensed under <a href='https://github.com/yellowdolphin/retroshine/blob/master/LICENSE'>GPL-3.0-only</a>. Licenses of dynamically linked libraries can be found <a href='https://github.com/yellowdolphin/retroshine/blob/master/NOTICE.txt'>here</a>."
 msgstr "<a href='https://github.com/yellowdolphin/retroshine'>RetroShine</a> a <a href='https://github.com/yellowdolphin/autolevels'>AutoLevels</a> jsou svobodný software s otevřeným zdrojovým kódem dostupný na <a href='https://github.com/yellowdolphin'>GitHubu</a>. RetroShine je licencován pod licencí <a href='https://github.com/yellowdolphin/retroshine/blob/master/LICENSE'>GPL-3.0-only</a>. Licence dynamicky linkovaných knihoven najdete <a href='https://github.com/yellowdolphin/retroshine/blob/master/NOTICE.txt'>zde</a>."
 
-#: src/retroshine/gui/control_panel.py:574
+#: src/retroshine/gui/control_panel.py:571
 msgid "Bugs && Feature Requests"
-msgstr "Chyby a požadavky na funkce"
+msgstr "Hlášení chyb a návrhy na vylepšení"
 
-#: src/retroshine/gui/control_panel.py:576
+#: src/retroshine/gui/control_panel.py:573
 msgid "Bugs and feature requests are welcome! Raise an issue <a href='https://github.com/yellowdolphin/autolevels/issues'>here</a> or send an email to <a href='mailto:contact@retroshine.eu'>contact@retroshine.eu</a>"
-msgstr "Chyby a požadavky na funkce jsou vítány! Nahlaste problém <a href='https://github.com/yellowdolphin/autolevels/issues'>zde</a> nebo napište e-mail na <a href='mailto:contact@retroshine.eu'>contact@retroshine.eu</a>"
+msgstr "Uvítáme hlášení chyb i návrhy na vylepšení! Nahlaste problém <a href='https://github.com/yellowdolphin/autolevels/issues'>zde</a> nebo napište e-mail na <a href='mailto:contact@retroshine.eu'>contact@retroshine.eu</a>"
 
-#: src/retroshine/gui/control_panel.py:593
+#: src/retroshine/gui/control_panel.py:590
 msgid "Uninstall"
 msgstr "Odinstalovat"
 
-#: src/retroshine/gui/control_panel.py:600
+#: src/retroshine/gui/control_panel.py:597
 msgid "Resume sessions"
-msgstr "Obnovit relace"
+msgstr "Pokračovat v předchozí relaci"
 
-#: src/retroshine/gui/control_panel.py:603
+#: src/retroshine/gui/control_panel.py:600
 msgid "Show full path of output files"
-msgstr "Zobrazit úplnou cestu výstupních souborů"
+msgstr "Zobrazovat úplné cesty k výstupním souborům"
 
-#: src/retroshine/gui/control_panel.py:608
+#: src/retroshine/gui/control_panel.py:605
 msgid "Ask before processing files"
 msgstr "Zeptat se před zpracováním souborů"
 
-#: src/retroshine/gui/control_panel.py:610
+#: src/retroshine/gui/control_panel.py:607
 msgid "Always"
 msgstr "Vždy"
 
-#: src/retroshine/gui/control_panel.py:611
+#: src/retroshine/gui/control_panel.py:608
 msgid "Only if files are overwritten"
 msgstr "Pouze pokud budou soubory přepsány"
 
-#: src/retroshine/gui/control_panel.py:612
+#: src/retroshine/gui/control_panel.py:609
 msgid "Only if input and output folder are identical"
 msgstr "Pouze pokud jsou vstupní a výstupní složka totožné"
 
-#: src/retroshine/gui/control_panel.py:613
+#: src/retroshine/gui/control_panel.py:610
 msgid "Never"
 msgstr "Nikdy"
 
-#: src/retroshine/gui/control_panel.py:619
+#: src/retroshine/gui/control_panel.py:616
 msgid "Display ICC profile"
 msgstr "Profil ICC monitoru"
 
-#: src/retroshine/gui/control_panel.py:641
+#: src/retroshine/gui/control_panel.py:639
 msgid "Basic"
 msgstr "Základní"
 
-#: src/retroshine/gui/control_panel.py:642
+#: src/retroshine/gui/control_panel.py:640
 msgid "Levels"
 msgstr "Úrovně"
 
-#: src/retroshine/gui/control_panel.py:643
+#: src/retroshine/gui/control_panel.py:641
 msgid "Advanced"
 msgstr "Pokročilé"
 
-#: src/retroshine/gui/control_panel.py:644
+#: src/retroshine/gui/control_panel.py:642
 msgid "Help"
 msgstr "Nápověda"
 
-#: src/retroshine/gui/control_panel.py:657
+#: src/retroshine/gui/control_panel.py:655
 msgid "Reset to Defaults"
-msgstr "Obnovit výchozí"
+msgstr "Obnovit výchozí nastavení"
 
-#: src/retroshine/gui/control_panel.py:735
-#: src/retroshine/gui/control_panel.py:736
+#: src/retroshine/gui/control_panel.py:737
+#: src/retroshine/gui/control_panel.py:738
 #, python-brace-format
 msgid "no clipping in mode “{mode}”"
-msgstr "žádné oříznutí v režimu “{mode}”"
+msgstr "bez ořezu jasových hodnot v režimu „{mode}“"
 
-#: src/retroshine/gui/control_panel.py:838
+#: src/retroshine/gui/control_panel.py:849
 msgid "Select ICC Profile"
-msgstr "Vybrat ICC profil"
+msgstr "Vybrat profil ICC"
 
-#: src/retroshine/gui/control_panel.py:855
+#: src/retroshine/gui/control_panel.py:866
 msgid "Some images have a very high black point because they show scenes with naturally low contrast. You can use this parameter to set an upper limit for what is considered “black”.<br><br>If the measured black point is higher than this value, it will only be shifted by a smaller amount, defined by the “<code>Max black point change</code>” parameter below."
-msgstr "Některé obrázky mají velmi vysoký černý bod, protože zobrazují scény s přirozeně nízkým kontrastem. Tento parametr můžete použít k nastavení horního limitu pro to, co je považováno za “černou”.<br><br>Pokud je naměřený černý bod vyšší než tato hodnota, bude posunut pouze o menší část, definovanou parametrem “<code>Max black point change</code>” níže."
+msgstr "Některé snímky mají velmi vysokou hodnotu černého bodu, protože zachycují scény s přirozeně nízkým kontrastem. Tímto parametrem můžete nastavit horní hranici toho, co se považuje za „černou“.<br><br>Pokud je naměřený černý bod vyšší než tato hodnota, posune se pouze o menší hodnotu určenou níže uvedeným parametrem „<code>Max. změna černého bodu</code>“."
 
-#: src/retroshine/gui/control_panel.py:865
+#: src/retroshine/gui/control_panel.py:876
 msgid "If an image has low contrast, this parameter limits the correction of shadows by setting an upper limit for the shift applied to the black point.<br><br>The same limit applies either to all color channels or to none (if no low contrast is detected)."
-msgstr "Pokud má obrázek nízký kontrast, tento parametr omezuje korekci stínů nastavením horního limitu pro posun aplikovaný na černý bod.<br><br>Stejný limit platí buď pro všechny barevné kanály, nebo pro žádný (pokud není detekován nízký kontrast)."
+msgstr "U snímků s nízkým kontrastem tento parametr omezuje korekci stínů tím, že určuje maximální posun černého bodu.<br><br>Stejné omezení platí buď pro všechny barevné kanály, nebo pro žádný z nich (pokud není zjištěn nízký kontrast)."
 
-#: src/retroshine/gui/control_panel.py:874
+#: src/retroshine/gui/control_panel.py:885
 msgid "Most photos (JPEG, 8-bit, sRGB) that were not professionally edited have clipped highlights (areas with a pixel value of 255) or are underexposed. This is particularly true for outdoor scenes, which typically have a much larger dynamic range (range of light intensities) than JPEG can handle. <br><br>Sometimes only some of the three color channels reach a value of 255 because white balance has been adjusted without proper highlight reconstruction. In this case, the best option is to restore the white point (“<code>Target white</code>”) and adjust white balance using <i>Gamma Correction</i>.<br><br>This parameter sets a lower limit for what is considered “white”. If the measured white point is lower than this value (in any channel), RetroShine preserves hue and saturation of the white point instead of shifting all three channels to “<code>Target white</code>”."
-msgstr "Většina fotografií (JPEG, 8bit, sRGB), které nebyly profesionálně upraveny, má oříznutá světla (oblasti s hodnotou pixelu 255) nebo je podexponovaná. To platí zejména pro venkovní scény, které mají obvykle mnohem větší dynamický rozsah (rozsah intenzit světla), než JPEG zvládne. <br><br>Někdy dosáhne hodnoty 255 pouze některý ze tří barevných kanálů, protože byla upravena vyvážení bílé bez řádné rekonstrukce světel. V tomto případě je nejlepší možností obnovit vyvážení bílé („<code>Cílová bílá</code>“) a upravit vyvážení bílé pomocí <i>Korekce gama</i>.<br><br>Tento parametr nastavuje dolní limit pro to, co je považováno za „bílou“. Pokud je naměřený bod bílé nižší než tato hodnota (v libovolném kanálu), RetroShine zachovává odstín a sytost bodu bílé namísto posunu všech tří kanálů na „<code>Cílová bílá</code>“."
+msgstr "Většina fotografií (JPEG, 8 bitů, sRGB), které nebyly profesionálně upraveny, má přepálená světla (oblasti s hodnotou pixelu 255) nebo je podexponovaná. To platí zejména pro venkovní scény, které obvykle mají mnohem větší dynamický rozsah (rozsah intenzit světla), než dokáže formát JPEG zachytit. <br><br>Někdy dosahují hodnoty 255 jen některé ze tří barevných kanálů, protože bylo upraveno vyvážení bílé bez náležité rekonstrukce světel. V takovém případě je nejlepší obnovit bílý bod („<code>Cílový bílý bod</code>“) a vyvážení bílé upravit pomocí <i>Korekce gama</i>.<br><br>Tento parametr určuje dolní hranici toho, co se považuje za „bílou“. Pokud je naměřený bílý bod nižší než tato hodnota (v kterémkoli kanálu), RetroShine zachová odstín a sytost bílého bodu, místo aby posunul všechny tři kanály na hodnotu „<code>Cílový bílý bod</code>“."
 
-#: src/retroshine/gui/control_panel.py:894
+#: src/retroshine/gui/control_panel.py:905
 msgid "This parameter limits the maximum shift applied to the white point in underexposed images."
-msgstr "Tento parametr omezuje maximální posun aplikovaný na bod bílé u podexponovaných snímků."
+msgstr "Tento parametr omezuje maximální posun bílého bodu u podexponovaných snímků."
 
-#: src/retroshine/gui/control_panel.py:899
+#: src/retroshine/gui/control_panel.py:910
 msgid "Curve Model Info"
 msgstr "Informace o modelu křivek"
 
-#: src/retroshine/gui/control_panel.py:900
+#: src/retroshine/gui/control_panel.py:911
 msgid "The curve model predicts for each image an optimal set of curves, one per color channel. You can download a free curve model from <a href='https://github.com/yellowdolphin/darktable-autolevels-module/releases/download/v1.0.0rc/free_xcittiny_wa14.onnx'>github</a> or our <a href='https://retroshine.eu/download/free_xcittiny_wa14.onnx'>webpage</a>.<br><br>Automatic Curve Correction disables the manual settings on the “Levels” tab."
 msgstr "Model křivek pro každý snímek předpovídá optimální sadu křivek, jednu pro každý barevný kanál. Bezplatný model křivek si můžete stáhnout z <a href='https://github.com/yellowdolphin/darktable-autolevels-module/releases/download/v1.0.0rc/free_xcittiny_wa14.onnx'>githubu</a> nebo z našich <a href='https://retroshine.eu/download/free_xcittiny_wa14.onnx'>webových stránek</a>.<br><br>Automatická korekce křivek zakáže ruční nastavení na kartě „Úrovně“."
 
-#: src/retroshine/gui/control_panel.py:910
+#: src/retroshine/gui/control_panel.py:921
 msgid "When black and white points are simply calculated as minimum (maximum) pixel values, the result is strongly affected by noise, sharpening, and compression artifacts. To avoid this, select one of the following methods:<dl><dt><b>smooth</b></dt><dd style='margin-bottom: 12px;'>Takes the pixel min/max values from a copy of the image smoothened with a 3×3 envelope to compensate for noise/sharpen effects.</dd><dt><b>smoother</b></dt><dd style='margin-bottom: 12px;'>Does the same with a 5×5 envelope.</dd><dt><b>histogram</b></dt><dd style='margin-bottom: 12px;'>Allows a certain fraction of pixels (clipping threshold) to be darker (brighter) than the black (white) point, respectively. The clipping thresholds can be set on the “Levels” tab (Clipping Settings). </dd><dt><b>perceptive</b></dt><dd style='margin-bottom: 12px;'>Does the same with a weighted histogram, which is slower but can improve the black point of images with color cast.</dd></dl>"
-msgstr "Pokud se body černé a bílé jednoduše vypočítají jako minimální (maximální) hodnoty pixelů, výsledek je silně ovlivněn šumem, doostřením a kompresními artefakty. Abyste tomu předešli, vyberte jednu z následujících metod:<dl><dt><b>hladké</b></dt><dd style='margin-bottom: 12px;'>Použije minimální/maximální hodnoty pixelů z kopie snímku vyhlazené obálkou 3×3 pro kompenzaci vlivů šumu/doostření.</dd><dt><b>hladší</b></dt><dd style='margin-bottom: 12px;'>Provede totéž s obálkou 5×5.</dd><dt><b>histogram</b></dt><dd style='margin-bottom: 12px;'>Umožňuje, aby určitý zlomek pixelů (práh oříznutí) byl tmavší (světlejší) než bod černé (bílé). Prahy oříznutí lze nastavit na kartě „Úrovně“ (Nastavení oříznutí). </dd><dt><b>perceptivní</b></dt><dd style='margin-bottom: 12px;'>Provede totéž s váženým histogramem, což je pomalejší, ale může zlepšit bod černé u snímků s barevným nádechem.</dd></dl>"
+msgstr "Pokud se černý a bílý bod určují pouze jako minimální a maximální hodnoty pixelů, výsledek výrazně ovlivňuje šum, doostření a kompresní artefakty. Chcete-li tento vliv omezit, vyberte jednu z následujících metod:<dl><dt><b>smooth</b></dt><dd style='margin-bottom: 12px;'>Použije minimální a maximální hodnoty pixelů z kopie snímku vyhlazené filtrem o velikosti 3×3 pixelů, aby potlačila vliv šumu a doostření.</dd><dt><b>smoother</b></dt><dd style='margin-bottom: 12px;'>Provede totéž s filtrem o velikosti 5×5 pixelů.</dd><dt><b>histogram</b></dt><dd style='margin-bottom: 12px;'>Umožňuje, aby určitý podíl pixelů (práh ořezu) byl tmavší než černý bod, případně světlejší než bílý bod. Prahy ořezu lze nastavit na kartě „Úrovně“ v části „Nastavení ořezu jasových hodnot“. </dd><dt><b>perceptive</b></dt><dd style='margin-bottom: 12px;'>Provede totéž s váženým histogramem. Výpočet je pomalejší, ale u snímků s barevným nádechem může lépe určit černý bod.</dd></dl>"
 
-#: src/retroshine/gui/control_panel.py:931
+#: src/retroshine/gui/control_panel.py:942
 msgid "Input ICC Profile Info"
-msgstr "Informace o vstupním ICC profilu"
+msgstr "Informace o vstupním profilu ICC"
 
-#: src/retroshine/gui/control_panel.py:933
+#: src/retroshine/gui/control_panel.py:944
 msgid "Color profiles help to correctly display and process images.<br><br>By default, RetroShine looks for an ICC profile embedded in your input images as metadata. If none is found, sRGB is used as the default. You can assign a different profile (for all images) by selecting either a built-in profile or browsing for an ICC/ICM file or another image that contains an embedded ICC profile (its pixel content is ignored).<br><br><em>Pro Tip</em>: When scanning images, the raw data is usually converted to sRGB color space by the scan software using a generic device ICC profile for your scanner model. This conversion loses information and is irreversible. Alternatively, you can disable color adaptation in the scan program and save the images in the original/RAW color space. Then you can specify the ICC file for your scanner here to apply it <em>after</em> curve corrections, which yields better results.<br><br>If you still experience high black points or color casts, try changing <em>Model input adaptation</em>."
-msgstr "Barevné profily pomáhají správně zobrazovat a zpracovávat snímky.<br><br>Ve výchozím nastavení RetroShine hledá ICC profil vložený do vstupních snímků jako metadata. Pokud není nalezen žádný, použije se jako výchozí sRGB. Můžete přiřadit jiný profil (pro všechny snímky) výběrem vestavěného profilu nebo vyhledáním souboru ICC/ICM či jiného snímku, který obsahuje vložený ICC profil (jeho obsah pixelů je ignorován).<br><br><em>Tip pro profesionály</em>: Při skenování snímků jsou raw data obvykle převedena do barevného prostoru sRGB skenovacím softwarem pomocí obecného zařízení ICC profilu pro váš model skeneru. Tento převod ztrácí informace a je nevratný. Alternativně můžete v programu pro skenování zakázat barevnou adaptaci a ukládat snímky v původním/RAW barevném prostoru. Poté zde můžete zadat ICC soubor pro váš skener, který se použije <em>po</em> korekcích křivek, což poskytne lepší výsledky.<br><br>Pokud stále dochází k vysokým bodům černé nebo barevným nádechům, zkuste změnit <em>Adaptaci vstupu modelu</em>."
-
-#: src/retroshine/gui/control_panel.py:951
-msgid "Output ICC Profile Info"
-msgstr "Informace o výstupním ICC profilu"
-
-#: src/retroshine/gui/control_panel.py:952
-msgid "Specify a color profile for the processed image. By default, the color profile is not changed. You can convert the output images to a different ICC profile by selecting either a built-in profile, browsing for an ICC/ICM file, or another image file that contains the ICC profile you want.<br><br>The processed images are always saved with their ICC profiles embedded (as long as the profile is known)."
-msgstr "Zadejte barevný profil pro zpracovaný snímek. Ve výchozím nastavení se barevný profil nemění. Výstupní snímky můžete převést na jiný ICC profil výběrem vestavěného profilu, vyhledáním souboru ICC/ICM nebo jiného souboru snímku, který obsahuje požadovaný ICC profil.<br><br>Zpracované snímky jsou vždy ukládány s vloženými ICC profily (pokud je profil znám)."
+msgstr "Barevné profily pomáhají správně zobrazovat a zpracovávat snímky.<br><br>Ve výchozím nastavení RetroShine hledá profil ICC vložený do metadat vstupních snímků. Pokud jej nenajde, použije sRGB. Jiný profil můžete přiřadit všem snímkům výběrem některého z vestavěných profilů, souboru ICC/ICM nebo jiného snímku s vloženým profilem ICC (samotný obrazový obsah tohoto snímku se nepoužije).<br><br><em>Tip pro pokročilé</em>: Při skenování se nezpracovaná data obvykle převádějí do barevného prostoru sRGB pomocí obecného profilu ICC pro daný model skeneru. Při tomto nevratném převodu dochází ke ztrátě informací. Místo toho můžete ve skenovacím programu vypnout přizpůsobení barev a snímky ukládat v původním barevném prostoru (RAW). Poté zde můžete vybrat soubor ICC svého skeneru, aby se profil použil až <em>po</em> korekci křivek, což vede k lepším výsledkům.<br><br>Pokud jsou hodnoty černého bodu stále příliš vysoké nebo přetrvává barevný nádech, zkuste změnit nastavení <em>Přizpůsobení vstupu modelu</em>."
 
 #: src/retroshine/gui/control_panel.py:962
-msgid "Rendering Intent Info"
-msgstr "Informace o záměru vykreslování"
+msgid "Output ICC Profile Info"
+msgstr "Informace o výstupním profilu ICC"
 
 #: src/retroshine/gui/control_panel.py:963
+msgid "Specify a color profile for the processed image. By default, the color profile is not changed. You can convert the output images to a different ICC profile by selecting either a built-in profile, browsing for an ICC/ICM file, or another image file that contains the ICC profile you want.<br><br>The processed images are always saved with their ICC profiles embedded (as long as the profile is known)."
+msgstr "Zvolte barevný profil pro zpracovaný snímek. Ve výchozím nastavení se barevný profil nemění. Výstupní snímky můžete převést do jiného profilu ICC výběrem některého z vestavěných profilů, souboru ICC/ICM nebo jiného snímku obsahujícího požadovaný profil ICC.<br><br>Zpracované snímky se vždy ukládají s vloženým profilem ICC, pokud je profil znám."
+
+#: src/retroshine/gui/control_panel.py:973
+msgid "Rendering Intent Info"
+msgstr "Informace o způsobu převodu barev"
+
+#: src/retroshine/gui/control_panel.py:974
 msgid "Specify the rendering intent for color conversion. The rendering intent determines how colors are mapped when converting from one color space to another.<br><br><b>Recommended</b>: Automatically selects the most appropriate rendering intent based on your source and target color spaces.<br><br><b>Perceptual</b>: Preserves the visual relationship between colors, useful for images where color relationships are more important than absolute accuracy.<br><br><b>Relative colorimetric</b>: Maintains the exact color values for colors that can be reproduced in the target space, while mapping out-of-gamut colors to the closest reproducible ones.<br><br><b>Saturation</b>: Emphasizes color intensity and contrast, useful for graphics and images where vibrant colors are desired.<br><br><b>Absolute colorimetric</b>: Similar to relative colorimetric but includes correction for the illuminant, useful for proofing and color-critical applications."
-msgstr "Určete záměr vykreslení pro převod barev. Záměr vykreslení určuje, jak jsou barvy mapovány při převodu z jednoho barevného prostoru do druhého.<br><br><b>Doporučeno</b>: Automaticky vybere nejvhodnější záměr vykreslení na základě vašeho zdrojového a cílového barevného prostoru.<br><br><b>Percepční</b>: Zachovává vizuální vztah mezi barvami, vhodné pro snímky, kde jsou barevné vztahy důležitější než absolutní přesnost.<br><br><b>Relativní kolorimetrický</b>: Zachovává přesné barevné hodnoty pro barvy, které lze reprodukovat v cílovém prostoru, přičemž barvy mimo gamut mapuje na nejbližší reprodukovatelné.<br><br><b>Sytost</b>: Zvýrazňuje intenzitu barev a kontrast, vhodné pro grafiku a snímky, kde jsou žádoucí živé barvy.<br><br><b>Absolutní kolorimetrický</b>: Podobný relativnímu kolorimetrickému, ale zahrnuje korekci na osvětlení, vhodné pro náhled a aplikace kritické z hlediska barev."
+msgstr "Zvolte způsob převodu barev. Ten určuje, jak se barvy mapují při převodu z jednoho barevného prostoru do druhého.<br><br><b>Doporučeno</b>: Automaticky vybere nejvhodnější způsob převodu podle zdrojového a cílového barevného prostoru.<br><br><b>Perceptuální</b>: Zachovává vizuální vztahy mezi barvami. Hodí se pro snímky, u nichž jsou tyto vztahy důležitější než naprosto přesná reprodukce barev.<br><br><b>Relativní kolorimetrická</b>: Zachovává přesné hodnoty barev, které lze v cílovém prostoru reprodukovat. Barvy mimo jeho gamut mapuje na nejbližší reprodukovatelné barvy.<br><br><b>Sytost</b>: Zdůrazňuje intenzitu barev a kontrast. Hodí se pro grafiku a snímky, u nichž jsou žádoucí výrazné barvy.<br><br><b>Absolutní kolorimetrická</b>: Podobá se relativní kolorimetrické metodě, ale zahrnuje korekci podle osvětlení. Hodí se pro kontrolní nátisky a úlohy vyžadující přesnou reprodukci barev."
 
-#: src/retroshine/gui/control_panel.py:981
+#: src/retroshine/gui/control_panel.py:992
 msgid "Model input adaptation Info"
-msgstr "Info o adaptaci vstupu modelu"
+msgstr "Informace o přizpůsobení vstupu modelu"
 
-#: src/retroshine/gui/control_panel.py:982
+#: src/retroshine/gui/control_panel.py:993
 msgid "Some device ICC profiles with lookup tables produce artifacts that can confuse the curve prediction model for automatic curve correction. This leads to incomplete removal of color casts or artificially high black points.<br><br>In this case, try the <b>Only Gamma</b> option. The <b>Off</b> setting only works for input images that were saved with a display gamma of 2.2."
-msgstr "Některé ICC profily zařízení s vyhledávacími tabulkami vytvářejí artefakty, které mohou zmást model predikce křivky pro automatickou korekci křivky. To vede k neúplnému odstranění barevných odstínů nebo uměle vysokým černým bodům.<br><br>V takovém případě zkuste možnost <b>Pouze gama</b>. Nastavení <b>Vypnuto</b> funguje pouze pro vstupní snímky, které byly uloženy s gama displeje 2,2."
+msgstr "Některé profily ICC zařízení s vyhledávacími tabulkami vytvářejí artefakty, které mohou zmást model pro předpovídání křivek při automatické korekci. To vede k neúplnému odstranění barevného nádechu nebo k nepřirozeně vysokým hodnotám černého bodu.<br><br>V takovém případě zkuste možnost <b>Pouze gama</b>. Nastavení <b>Vypnuto</b> funguje pouze pro vstupní snímky uložené s hodnotou gama displeje 2,2."
 
-#: src/retroshine/gui/control_panel.py:991
+#: src/retroshine/gui/control_panel.py:1002
 msgid "Uninstall RetroShine"
 msgstr "Odinstalovat RetroShine"
 
-#: src/retroshine/gui/control_panel.py:992
+#: src/retroshine/gui/control_panel.py:1003
 msgid "Are you sure you want to uninstall RetroShine from your system?"
 msgstr "Opravdu chcete odinstalovat RetroShine ze svého systému?"
 
-#: src/retroshine/gui/control_panel.py:1011
+#: src/retroshine/gui/control_panel.py:1022
 msgid "Authentication Failed"
-msgstr "Autentizace selhala"
+msgstr "Ověření totožnosti se nezdařilo"
 
-#: src/retroshine/gui/control_panel.py:1012
+#: src/retroshine/gui/control_panel.py:1023
 msgid "Authentication was cancelled or failed. Uninstallation aborted."
-msgstr "Autentizace byla zrušena nebo selhala. Odinstalace přerušena."
+msgstr "Ověření totožnosti bylo zrušeno nebo se nezdařilo. Odinstalace byla přerušena."
 
-#: src/retroshine/gui/control_panel.py:1018
+#: src/retroshine/gui/control_panel.py:1029
 msgid "Uninstall Failed"
 msgstr "Odinstalace selhala"
 
-#: src/retroshine/gui/control_panel.py:1019
+#: src/retroshine/gui/control_panel.py:1030
 msgid "Failed to remove package:"
 msgstr "Nepodařilo se odstranit balíček:"
 
-#: src/retroshine/gui/control_panel.py:1047
+#: src/retroshine/gui/control_panel.py:1058
 msgid "Uninstall Complete"
 msgstr "Odinstalace dokončena"
 
-#: src/retroshine/gui/control_panel.py:1047
+#: src/retroshine/gui/control_panel.py:1058
 msgid "RetroShine has been removed from your system."
 msgstr "RetroShine byl odstraněn z vašeho systému."
 
 #: src/retroshine/gui/file_management_panel.py:115
 msgid "Batch interuption limit reached."
-msgstr "Byl dosažen limit přerušení dávky."
+msgstr "Bylo dosaženo limitu přerušení dávkového zpracování."
 
 #: src/retroshine/gui/file_management_panel.py:138
 msgid "Input Folder"
@@ -406,79 +402,79 @@ msgstr "Vstupní složka"
 msgid "Select folder..."
 msgstr "Vybrat složku..."
 
-#: src/retroshine/gui/file_management_panel.py:155
+#: src/retroshine/gui/file_management_panel.py:153
 msgid "File Filter"
 msgstr "Filtr souborů"
 
-#: src/retroshine/gui/file_management_panel.py:157
+#: src/retroshine/gui/file_management_panel.py:155
 msgid "File pattern (e.g., *.jpeg)"
 msgstr "Vzor souboru (např. *.jpeg)"
 
-#: src/retroshine/gui/file_management_panel.py:168
+#: src/retroshine/gui/file_management_panel.py:167
 msgid "All Files"
 msgstr "Všechny soubory"
 
-#: src/retroshine/gui/file_management_panel.py:169
+#: src/retroshine/gui/file_management_panel.py:168
 msgid "All Images"
-msgstr "Všechny obrázky"
+msgstr "Všechny snímky"
 
-#: src/retroshine/gui/file_management_panel.py:180
+#: src/retroshine/gui/file_management_panel.py:179
 msgid "Input Files"
 msgstr "Vstupní soubory"
 
-#: src/retroshine/gui/file_management_panel.py:186
+#: src/retroshine/gui/file_management_panel.py:185
 msgid "Output Folder"
 msgstr "Výstupní složka"
 
-#: src/retroshine/gui/file_management_panel.py:190
+#: src/retroshine/gui/file_management_panel.py:189
 msgid "Output folder (optional)"
 msgstr "Výstupní složka (nepovinné)"
 
+#: src/retroshine/gui/file_management_panel.py:204
+msgid "Output Format and Suffix"
+msgstr "Výstupní formát a přípona názvu"
+
 #: src/retroshine/gui/file_management_panel.py:206
-msgid "Output Suffix"
-msgstr "Výstupní přípona"
+msgid "Keep"
+msgstr "Zachovat"
 
-#: src/retroshine/gui/file_management_panel.py:208
-msgid "Default: _al.* (keeps original extension)"
-msgstr "Výchozí: _al.* (zachová původní přípona)"
-
-#: src/retroshine/gui/file_management_panel.py:212
+#: src/retroshine/gui/file_management_panel.py:269
 msgid "Output Files"
 msgstr "Výstupní soubory"
 
-#: src/retroshine/gui/file_management_panel.py:218
+#: src/retroshine/gui/file_management_panel.py:275
 msgid "Process Selected"
 msgstr "Zpracovat vybrané"
 
-#: src/retroshine/gui/file_management_panel.py:220
+#: src/retroshine/gui/file_management_panel.py:277
 msgid "Process all Files"
 msgstr "Zpracovat všechny soubory"
 
-#: src/retroshine/gui/file_management_panel.py:222
+#: src/retroshine/gui/file_management_panel.py:279
 msgid "Stop Processing"
 msgstr "Zastavit zpracování"
 
-#: src/retroshine/gui/file_management_panel.py:279
+#: src/retroshine/gui/file_management_panel.py:337
 msgid "Select Input Folder"
 msgstr "Vybrat vstupní složku"
 
-#: src/retroshine/gui/file_management_panel.py:290
+#: src/retroshine/gui/file_management_panel.py:348
 msgid "Select Output Directory"
-msgstr "Vybrat výstupní adresář"
+msgstr "Vybrat výstupní složku"
 
-#: src/retroshine/gui/file_management_panel.py:472
+#: src/retroshine/gui/file_management_panel.py:553
 msgid "No output files to process"
 msgstr "Žádné výstupní soubory ke zpracování"
 
-#: src/retroshine/gui/file_management_panel.py:474
+#: src/retroshine/gui/file_management_panel.py:555
 msgid "No files selected. Use Ctrl+Click or Shift+Click to select files."
 msgstr "Nejsou vybrány žádné soubory. Pro výběr souborů použijte Ctrl+kliknutí nebo Shift+kliknutí."
 
-#: src/retroshine/gui/file_management_panel.py:476
+#: src/retroshine/gui/file_management_panel.py:557
 msgid "No Files"
 msgstr "Žádné soubory"
 
-#: src/retroshine/gui/file_management_panel.py:501
+#: src/retroshine/gui/file_management_panel.py:582
 #, python-brace-format
 msgid ""
 "Process {N} images with current settings?\n"
@@ -486,12 +482,12 @@ msgid ""
 "Outputs will be written to \n"
 "  {folder}"
 msgstr ""
-"Zpracovat {N} obrázků s aktuálním nastavením?\n"
+"Zpracovat snímky s aktuálním nastavením? Počet snímků: {N}\n"
 "\n"
-"Výstupy budou uloženy do \n"
+"Výstupní soubory budou uloženy do \n"
 "  {folder}"
 
-#: src/retroshine/gui/file_management_panel.py:506
+#: src/retroshine/gui/file_management_panel.py:587
 msgid ""
 "\n"
 "\n"
@@ -501,7 +497,7 @@ msgstr ""
 "\n"
 "Vstupní a výstupní složka jsou stejné"
 
-#: src/retroshine/gui/file_management_panel.py:508
+#: src/retroshine/gui/file_management_panel.py:589
 #, python-brace-format
 msgid ""
 "\n"
@@ -512,68 +508,68 @@ msgstr ""
 "\n"
 "Bude přepsáno souborů: {N}"
 
-#: src/retroshine/gui/file_management_panel.py:511
+#: src/retroshine/gui/file_management_panel.py:592
 msgid "Write Output Files"
 msgstr "Zapsat výstupní soubory"
 
-#: src/retroshine/gui/file_management_panel.py:524
+#: src/retroshine/gui/file_management_panel.py:610
 msgid "Error"
 msgstr "Chyba"
 
-#: src/retroshine/gui/file_management_panel.py:524
+#: src/retroshine/gui/file_management_panel.py:610
 msgid "Please select an input folder"
 msgstr "Vyberte prosím vstupní složku"
 
-#: src/retroshine/gui/file_management_panel.py:540
+#: src/retroshine/gui/file_management_panel.py:626
 #, python-brace-format
 msgid "Starting batch processing of {N} images..."
-msgstr "Zahajuje se dávkové zpracování {N} obrázků..."
+msgstr "Zahajuje se dávkové zpracování snímků. Počet snímků: {N}…"
 
-#: src/retroshine/gui/file_management_panel.py:580
+#: src/retroshine/gui/file_management_panel.py:666
 msgid "Batch processing complete."
 msgstr "Dávkové zpracování dokončeno."
 
-#: src/retroshine/gui/file_management_panel.py:582
+#: src/retroshine/gui/file_management_panel.py:668
 msgid "Batch processing stopped."
 msgstr "Dávkové zpracování zastaveno."
 
-#: src/retroshine/gui/file_management_panel.py:584
+#: src/retroshine/gui/file_management_panel.py:670
 msgid "Batch processing aborted."
-msgstr "Dávkové zpracování zastaveno."
+msgstr "Dávkové zpracování přerušeno."
 
-#: src/retroshine/gui/file_management_panel.py:587
+#: src/retroshine/gui/file_management_panel.py:673
 #, python-brace-format
 msgid "{N} files processed, {M} with errors."
 msgstr "Zpracováno souborů: {N}, s chybami: {M}."
 
-#: src/retroshine/gui/file_management_panel.py:592
+#: src/retroshine/gui/file_management_panel.py:678
 #, python-brace-format
 msgid "{N} files processed."
-msgstr "Zpracováno {N} souborů."
+msgstr "Zpracováno souborů: {N}."
 
-#: src/retroshine/gui/file_management_panel.py:597
+#: src/retroshine/gui/file_management_panel.py:683
 #, python-brace-format
 msgid "Last one with {error_message}"
-msgstr "Poslední s chybou: {error_message}"
+msgstr "Chyba u posledního souboru: {error_message}"
 
-#: src/retroshine/gui/file_management_panel.py:633
+#: src/retroshine/gui/file_management_panel.py:719
 #, python-brace-format
 msgid "Processed {n}/{N}: "
 msgstr "Zpracováno {n}/{N}: "
 
-#: src/retroshine/gui/file_management_panel.py:636
+#: src/retroshine/gui/file_management_panel.py:722
 msgid " - Success"
 msgstr " - Úspěch"
 
-#: src/retroshine/gui/file_management_panel.py:638
+#: src/retroshine/gui/file_management_panel.py:724
 msgid " - Failed: "
 msgstr " - Selhalo: "
 
-#: src/retroshine/gui/file_management_panel.py:683
+#: src/retroshine/gui/file_management_panel.py:769
 msgid "Batch Processing Error"
 msgstr "Chyba dávkového zpracování"
 
-#: src/retroshine/gui/file_management_panel.py:685
+#: src/retroshine/gui/file_management_panel.py:771
 #, python-brace-format
 msgid ""
 "Processing of “{file}” failed.\n"
@@ -584,92 +580,120 @@ msgstr ""
 "\n"
 "{error_message}"
 
-#: src/retroshine/gui/file_management_panel.py:688
+#: src/retroshine/gui/file_management_panel.py:774
 msgid "Continue"
 msgstr "Pokračovat"
 
-#: src/retroshine/gui/file_management_panel.py:689
+#: src/retroshine/gui/file_management_panel.py:775
 msgid "Always Continue"
 msgstr "Vždy pokračovat"
 
-#: src/retroshine/gui/file_management_panel.py:690
+#: src/retroshine/gui/file_management_panel.py:776
 msgid "Abort"
 msgstr "Přerušit"
 
-#: src/retroshine/gui/main_window.py:68
+#: src/retroshine/gui/main_window.py:70
 msgid "Ready"
 msgstr "Připraveno"
 
-#: src/retroshine/gui/preview_widget.py:78
+#: src/retroshine/gui/main_window.py:105
+msgid ""
+"onnxruntime failed to load a required DLL. Install the Microsoft Visual C++ Redistributable (x64):\n"
+"https://aka.ms/vs/17/release/vc_redist.x64.exe\n"
+"If it is already installed, please report your issue at\n"
+"https://github.com/yellowdolphin/autolevels/issues/"
+msgstr ""
+"Knihovně onnxruntime se nepodařilo načíst požadovanou knihovnu DLL. Nainstalujte Microsoft Visual C++ Redistributable (x64):\n"
+"https://aka.ms/vs/17/release/vc_redist.x64.exe\n"
+"Pokud je již nainstalován, nahlaste prosím svůj problém na\n"
+"https://github.com/yellowdolphin/autolevels/issues/"
+
+#: src/retroshine/gui/main_window.py:111
+msgid "Model could not be loaded"
+msgstr "Model se nepodařilo načíst"
+
+#: src/retroshine/gui/main_window.py:112
+msgid "Ignore"
+msgstr "Ignorovat"
+
+#: src/retroshine/gui/main_window.py:113
+msgid "Exit"
+msgstr "Ukončit"
+
+#: src/retroshine/gui/preview_widget.py:87
 msgid "Show:"
 msgstr "Zobrazit:"
 
-#: src/retroshine/gui/preview_widget.py:82
+#: src/retroshine/gui/preview_widget.py:92
 msgid "Original"
 msgstr "Originál"
 
-#: src/retroshine/gui/preview_widget.py:84
+#: src/retroshine/gui/preview_widget.py:94
 msgid "Preview"
 msgstr "Náhled"
 
-#: src/retroshine/gui/preview_widget.py:86
+#: src/retroshine/gui/preview_widget.py:96
 msgid "Output"
 msgstr "Výstup"
 
-#: src/retroshine/gui/preview_widget.py:186
+#: src/retroshine/gui/preview_widget.py:101
+msgid "Select region of interest"
+msgstr "Vybrat oblast zájmu"
+
+#: src/retroshine/gui/preview_widget.py:234
 #, python-brace-format
 msgid "Input file does not exist anymore: {path}"
 msgstr "Vstupní soubor již neexistuje: {path}"
 
-#: src/retroshine/gui/preview_widget.py:230
+#: src/retroshine/gui/preview_widget.py:278
 #, python-brace-format
 msgid "Output file does not exist yet: {path}"
 msgstr "Výstupní soubor ještě neexistuje: {path}"
 
-#: src/retroshine/gui/preview_widget.py:465
+#: src/retroshine/gui/preview_widget.py:508
 #, python-brace-format
 msgid "Error: File not found: {path}"
 msgstr "Chyba: Soubor nenalezen: {path}"
 
-#: src/retroshine/gui/preview_widget.py:523
-#: src/retroshine/gui/preview_widget.py:531
+#: src/retroshine/gui/preview_widget.py:568
+#: src/retroshine/gui/preview_widget.py:576
 #, python-brace-format
 msgid "Error: Could not load image {path}"
-msgstr "Chyba: Nelze načíst obrázek {path}"
+msgstr "Chyba: Nelze načíst snímek {path}"
 
-#: src/retroshine/gui/preview_widget.py:561
+#: src/retroshine/gui/preview_widget.py:597
 #, python-brace-format
 msgid "Showing {filename}"
 msgstr "Zobrazuje se {filename}"
 
-#: src/retroshine/gui/preview_widget.py:613
+#: src/retroshine/gui/preview_widget.py:693
 #, python-brace-format
 msgid "Processing preview for {filename}"
 msgstr "Vytváří se náhled pro {filename}"
 
-#: src/retroshine/gui/preview_widget.py:661
+#: src/retroshine/gui/preview_widget.py:741
 #, python-brace-format
 msgid "Error: {message}"
 msgstr "Chyba: {message}"
 
-#: src/retroshine/gui/preview_widget.py:671
+#: src/retroshine/gui/preview_widget.py:751
 msgid "Preview generated for"
 msgstr "Náhled vytvořen pro"
 
-#: src/retroshine/gui/preview_widget.py:786
+#: src/retroshine/gui/preview_widget.py:870
 #, python-brace-format
 msgid "Error: display profile not found: {icc_path}"
-msgstr "Chyba: profil displeje nenalezen: {icc_path}"
+msgstr "Chyba: Profil monitoru nebyl nalezen: {icc_path}"
 
-#: src/retroshine/gui/preview_widget.py:904
+#: src/retroshine/gui/preview_widget.py:988
 msgid "Preview generated successfully"
 msgstr "Náhled byl úspěšně vytvořen"
 
-#: src/retroshine/gui/preview_widget.py:904
+#: src/retroshine/gui/preview_widget.py:988
 msgid "Failed to generate preview"
 msgstr "Vytvoření náhledu se nezdařilo"
 
-#: src/retroshine/utils/autolevels_wrapper.py:136
+#: src/retroshine/utils/autolevels_wrapper.py:139
 msgid "AutoLevels processing complete"
-msgstr "Zpracování AutoLevels dokončeno"
+msgstr "Zpracování pomocí AutoLevels dokončeno"
 

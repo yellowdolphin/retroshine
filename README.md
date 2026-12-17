@@ -101,8 +101,8 @@ No subscriptions. No ads. No data collection. Your privacy is guaranteed.
 
 Clone this repository:
 
-    git clone https://github.com/yellowdolphin/retroshine-gpl.git
-    cd retroshine-gpl
+    git clone https://github.com/yellowdolphin/retroshine.git
+    cd retroshine
 
 Create a virtual environment with all dependencies:
 

@@ -7,9 +7,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: retroshine 1.0\n"
 "Report-Msgid-Bugs-To: translations@retroshine.eu\n"
-"POT-Creation-Date: 2026-11-06 19:48+0100\n"
-"PO-Revision-Date: 2025-12-19 01:06+0100\n"
-"Last-Translator: deepseek/deepseek-v4.1-flash-1017\n"
+"POT-Creation-Date: 2026-12-17 18:50+0100\n"
+"PO-Revision-Date: 2026-11-12 23:30+0100\n"
+"Last-Translator: OpenAI\n"
 "Language-Team: none\n"
 "Language: el\n"
 "MIME-Version: 1.0\n"
@@ -17,468 +17,464 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/retroshine/gui/control_panel.py:78
+#: src/retroshine/gui/control_panel.py:79
 msgid "Curve Correction"
-msgstr "Διόρθωση Καμπύλης"
+msgstr "Διόρθωση καμπυλών"
 
-#: src/retroshine/gui/control_panel.py:90
+#: src/retroshine/gui/control_panel.py:91
 msgid "Manual/Levels"
-msgstr "Χειροκίνητα/Επίπεδα"
+msgstr "Χειροκίνητη/Επίπεδα"
 
-#: src/retroshine/gui/control_panel.py:92
+#: src/retroshine/gui/control_panel.py:93
 msgid "Automatic"
-msgstr "Αυτόματο"
+msgstr "Αυτόματη"
 
-#: src/retroshine/gui/control_panel.py:137
+#: src/retroshine/gui/control_panel.py:138
 msgid "Gamma Correction"
-msgstr "Διόρθωση Γάμμα"
+msgstr "Διόρθωση γάμμα"
 
-#: src/retroshine/gui/control_panel.py:142
+#: src/retroshine/gui/control_panel.py:143
 msgid "Gamma"
 msgstr "Γάμμα"
 
-#: src/retroshine/gui/control_panel.py:158
+#: src/retroshine/gui/control_panel.py:159
 msgid "Red"
 msgstr "Κόκκινο"
 
-#: src/retroshine/gui/control_panel.py:159
+#: src/retroshine/gui/control_panel.py:160
 msgid "Green"
 msgstr "Πράσινο"
 
-#: src/retroshine/gui/control_panel.py:160
+#: src/retroshine/gui/control_panel.py:161
 msgid "Blue"
 msgstr "Μπλε"
 
-#: src/retroshine/gui/control_panel.py:175
-#: src/retroshine/gui/control_panel.py:179
-#: src/retroshine/gui/control_panel.py:465
+#: src/retroshine/gui/control_panel.py:176
+#: src/retroshine/gui/control_panel.py:180
+#: src/retroshine/gui/control_panel.py:462
 msgid "Saturation"
 msgstr "Κορεσμός"
 
-#: src/retroshine/gui/control_panel.py:189
-msgid "Apply saturation before other corrections"
-msgstr "Εφαρμογή κορεσμού πριν από άλλες διορθώσεις"
-
-#: src/retroshine/gui/control_panel.py:204
+#: src/retroshine/gui/control_panel.py:201
 msgid "Target Values for Black/White Point"
-msgstr "Τιμές Στόχου για Σημείο Μαύρου/Λευκού"
+msgstr "Τιμές στόχου για τα σημεία μαύρου και λευκού"
 
-#: src/retroshine/gui/control_panel.py:208
+#: src/retroshine/gui/control_panel.py:205
 msgid "Target black"
-msgstr "Στόχος μαύρου"
+msgstr "Σημείο μαύρου στόχου"
 
-#: src/retroshine/gui/control_panel.py:215
+#: src/retroshine/gui/control_panel.py:212
 msgid "Target white"
-msgstr "Στόχος λευκού"
+msgstr "Σημείο λευκού στόχου"
 
-#: src/retroshine/gui/control_panel.py:221
+#: src/retroshine/gui/control_panel.py:218
 msgid "Preserve original white point"
 msgstr "Διατήρηση αρχικού σημείου λευκού"
 
-#: src/retroshine/gui/control_panel.py:231
+#: src/retroshine/gui/control_panel.py:228
 msgid "Clipping Settings"
-msgstr "Ρυθμίσεις Αποκοπής"
+msgstr "Ρυθμίσεις αποκοπής"
 
-#: src/retroshine/gui/control_panel.py:234
+#: src/retroshine/gui/control_panel.py:231
 msgid "Below black"
-msgstr "Κάτω από το μαύρο"
+msgstr "Κάτω από το σημείο μαύρου"
 
-#: src/retroshine/gui/control_panel.py:242
+#: src/retroshine/gui/control_panel.py:239
 msgid "Above white"
-msgstr "Πάνω από το λευκό"
+msgstr "Πάνω από το σημείο λευκού"
+
+#: src/retroshine/gui/control_panel.py:253
+msgid "Limits for Low-Contrast Images"
+msgstr "Όρια για εικόνες χαμηλής αντίθεσης"
 
 #: src/retroshine/gui/control_panel.py:256
-msgid "Limits for Low-Contrast/Underexposed Images"
-msgstr "Όρια για Εικόνες Χαμηλής Αντίθεσης/Υποεκτεθειμένες"
-
-#: src/retroshine/gui/control_panel.py:259
-#: src/retroshine/gui/control_panel.py:854
+#: src/retroshine/gui/control_panel.py:865
 msgid "Max black for full correction"
-msgstr "Μέγιστο μαύρο για πλήρη διόρθωση"
+msgstr "Μέγιστο σημείο μαύρου για πλήρη διόρθωση"
 
-#: src/retroshine/gui/control_panel.py:267
-#: src/retroshine/gui/control_panel.py:864
+#: src/retroshine/gui/control_panel.py:264
+#: src/retroshine/gui/control_panel.py:875
 msgid "Max black point change"
-msgstr "Μέγιστη αλλαγή σημείου μαύρου"
+msgstr "Μέγιστη μετατόπιση σημείου μαύρου"
 
-#: src/retroshine/gui/control_panel.py:275
-#: src/retroshine/gui/control_panel.py:873
+#: src/retroshine/gui/control_panel.py:272
+#: src/retroshine/gui/control_panel.py:884
 msgid "Min white for full correction"
-msgstr "Ελάχιστο λευκό για πλήρη διόρθωση"
+msgstr "Ελάχιστο σημείο λευκού για πλήρη διόρθωση"
 
-#: src/retroshine/gui/control_panel.py:283
-#: src/retroshine/gui/control_panel.py:893
+#: src/retroshine/gui/control_panel.py:280
+#: src/retroshine/gui/control_panel.py:904
 msgid "Max white point change"
-msgstr "Μέγιστη αλλαγή σημείου λευκού"
+msgstr "Μέγιστη μετατόπιση σημείου λευκού"
 
-#: src/retroshine/gui/control_panel.py:314
-#: src/retroshine/gui/control_panel.py:909
+#: src/retroshine/gui/control_panel.py:311
+#: src/retroshine/gui/control_panel.py:920
 msgid "Black/White Point Sampling Mode"
-msgstr "Λειτουργία Δειγματοληψίας Σημείου Μαύρου/Λευκού"
+msgstr "Μέθοδος δειγματοληψίας σημείων μαύρου και λευκού"
 
-#: src/retroshine/gui/control_panel.py:326
+#: src/retroshine/gui/control_panel.py:323
 msgid "Mode"
 msgstr "Λειτουργία"
 
-#: src/retroshine/gui/control_panel.py:336
+#: src/retroshine/gui/control_panel.py:333
 msgid "Curve Model"
-msgstr "Μοντέλο Καμπύλης"
+msgstr "Μοντέλο καμπυλών"
 
-#: src/retroshine/gui/control_panel.py:340
+#: src/retroshine/gui/control_panel.py:337
 msgid "Select model for automatic correction"
 msgstr "Επιλογή μοντέλου για αυτόματη διόρθωση"
 
-#: src/retroshine/gui/control_panel.py:353
+#: src/retroshine/gui/control_panel.py:350
 msgid "Model"
 msgstr "Μοντέλο"
 
-#: src/retroshine/gui/control_panel.py:364
+#: src/retroshine/gui/control_panel.py:361
 msgid "No Curve Models Found"
-msgstr "Δεν Βρέθηκαν Μοντέλα Καμπύλης"
+msgstr "Δεν βρέθηκαν μοντέλα καμπυλών"
+
+#: src/retroshine/gui/control_panel.py:363
+msgid "No curve model files (*.onnx) were found in the models directory."
+msgstr "Δεν βρέθηκαν αρχεία μοντέλων καμπυλών (*.onnx) στον φάκελο models."
+
+#: src/retroshine/gui/control_panel.py:365
+msgid "Automatic Curve Correction will not be available."
+msgstr "Η αυτόματη διόρθωση καμπυλών δεν θα είναι διαθέσιμη."
 
 #: src/retroshine/gui/control_panel.py:366
-msgid "No curve model files (*.onnx) were found in the models directory."
-msgstr "Δεν βρέθηκαν αρχεία μοντέλων καμπύλης (*.onnx) στον κατάλογο μοντέλων."
-
-#: src/retroshine/gui/control_panel.py:368
-msgid "Automatic Curve Correction will not be available."
-msgstr "Η Αυτόματη Διόρθωση Καμπύλης δεν θα είναι διαθέσιμη."
-
-#: src/retroshine/gui/control_panel.py:369
 msgid "Please download a curve model file and place it in the models directory."
-msgstr "Παρακαλούμε κάντε λήψη ενός αρχείου μοντέλου καμπύλης και τοποθετήστε το στον κατάλογο models."
+msgstr "Κατεβάστε ένα αρχείο μοντέλου καμπυλών και τοποθετήστε το στον φάκελο models."
 
-#: src/retroshine/gui/control_panel.py:378
+#: src/retroshine/gui/control_panel.py:375
 msgid "Automatic Curve Correction unavailable - no models found"
-msgstr "Η Αυτόματη Διόρθωση Καμπύλης δεν είναι διαθέσιμη - δεν βρέθηκαν μοντέλα"
+msgstr "Η αυτόματη διόρθωση καμπυλών δεν είναι διαθέσιμη — δεν βρέθηκαν μοντέλα"
 
-#: src/retroshine/gui/control_panel.py:392
+#: src/retroshine/gui/control_panel.py:389
 msgid "Color Management"
-msgstr "Διαχείριση Χρωμάτων"
+msgstr "Διαχείριση χρωμάτων"
 
-#: src/retroshine/gui/control_panel.py:402
+#: src/retroshine/gui/control_panel.py:399
 msgid "Assign source color profile"
-msgstr "Ανάθεση προφίλ χρώματος πηγής"
+msgstr "Ανάθεση χρωματικού προφίλ προέλευσης"
 
-#: src/retroshine/gui/control_panel.py:411
+#: src/retroshine/gui/control_panel.py:408
 msgid "From input image or sRGB"
-msgstr "Από την εικόνα εισόδου ή sRGB"
+msgstr "Από την εικόνα εισόδου, αλλιώς sRGB"
 
-#: src/retroshine/gui/control_panel.py:429
+#: src/retroshine/gui/control_panel.py:426
 msgid "Set target color profile"
-msgstr "Ορισμός προφίλ χρώματος προορισμού"
+msgstr "Ορισμός χρωματικού προφίλ προορισμού"
 
-#: src/retroshine/gui/control_panel.py:438
+#: src/retroshine/gui/control_panel.py:435
 msgid "Keep source color profile"
-msgstr "Διατήρηση προφίλ χρώματος πηγής"
+msgstr "Διατήρηση χρωματικού προφίλ προέλευσης"
 
-#: src/retroshine/gui/control_panel.py:456
+#: src/retroshine/gui/control_panel.py:453
 msgid "Rendering Intent"
-msgstr "Πρόθεση Απόδοσης"
+msgstr "Τρόπος απόδοσης"
 
-#: src/retroshine/gui/control_panel.py:462
+#: src/retroshine/gui/control_panel.py:459
 msgid "Recommended"
-msgstr "Προτεινόμενο"
+msgstr "Συνιστώμενος"
+
+#: src/retroshine/gui/control_panel.py:460
+msgid "Perceptual"
+msgstr "Αντιληπτικός"
+
+#: src/retroshine/gui/control_panel.py:461
+msgid "Relative colorimetric"
+msgstr "Σχετικός χρωματομετρικός"
 
 #: src/retroshine/gui/control_panel.py:463
-msgid "Perceptual"
-msgstr "Αντιληπτικό"
-
-#: src/retroshine/gui/control_panel.py:464
-msgid "Relative colorimetric"
-msgstr "Σχετικό χρωματομετρικό"
-
-#: src/retroshine/gui/control_panel.py:466
 msgid "Absolute colorimetric"
-msgstr "Απόλυτο χρωματομετρικό"
+msgstr "Απόλυτος χρωματομετρικός"
 
-#: src/retroshine/gui/control_panel.py:476
+#: src/retroshine/gui/control_panel.py:473
 msgid "Model input adaptation"
 msgstr "Προσαρμογή εισόδου μοντέλου"
 
-#: src/retroshine/gui/control_panel.py:483
+#: src/retroshine/gui/control_panel.py:480
 msgid "Default"
 msgstr "Προεπιλογή"
 
-#: src/retroshine/gui/control_panel.py:484
+#: src/retroshine/gui/control_panel.py:481
 msgid "Only Gamma"
-msgstr "Μόνο Γάμμα"
+msgstr "Μόνο γάμμα"
 
-#: src/retroshine/gui/control_panel.py:485
+#: src/retroshine/gui/control_panel.py:482
 msgid "Off"
 msgstr "Ανενεργό"
 
-#: src/retroshine/gui/control_panel.py:540
+#: src/retroshine/gui/control_panel.py:537
 msgid "Privacy Policy"
-msgstr "Πολιτική Απορρήτου"
+msgstr "Πολιτική απορρήτου"
 
-#: src/retroshine/gui/control_panel.py:543
+#: src/retroshine/gui/control_panel.py:540
 msgid "No ads, no trackers, no third-party services.<br>See <a href='https://retroshine.eu/privacy_policy.html'>Privacy Policy</a> for more information."
-msgstr "Χωρίς διαφημίσεις, χωρίς trackers, χωρίς υπηρεσίες τρίτων.<br>Δείτε την <a href='https://retroshine.eu/el/privacy_policy.html'>Πολιτική Απορρήτου</a> για περισσότερες πληροφορίες."
+msgstr "Χωρίς διαφημίσεις, εργαλεία παρακολούθησης ή υπηρεσίες τρίτων.<br>Δείτε την <a href='https://retroshine.eu/el/privacy_policy.html'>πολιτική απορρήτου</a> για περισσότερες πληροφορίες."
 
-#: src/retroshine/gui/control_panel.py:554
+#: src/retroshine/gui/control_panel.py:551
 msgid "License"
 msgstr "Άδεια χρήσης"
 
-#: src/retroshine/gui/control_panel.py:557
+#: src/retroshine/gui/control_panel.py:554
 msgid "RetroShine uses <a href='https://pypi.org/project/autolevels/'>AutoLevels</a> as its backend processing engine."
-msgstr "Το RetroShine χρησιμοποιεί το <a href='https://pypi.org/project/autolevels/'>AutoLevels</a> ως μηχανή επεξεργασίας backend."
+msgstr "Το RetroShine χρησιμοποιεί το <a href='https://pypi.org/project/autolevels/'>AutoLevels</a> για την επεξεργασία εικόνων."
 
-#: src/retroshine/gui/control_panel.py:563
+#: src/retroshine/gui/control_panel.py:560
 msgid "<a href='https://github.com/yellowdolphin/retroshine'>RetroShine</a> and <a href='https://github.com/yellowdolphin/autolevels'>AutoLevels</a> are free, open-source software available on <a href='https://github.com/yellowdolphin'>GitHub</a>. RetroShine is licensed under <a href='https://github.com/yellowdolphin/retroshine/blob/master/LICENSE'>GPL-3.0-only</a>. Licenses of dynamically linked libraries can be found <a href='https://github.com/yellowdolphin/retroshine/blob/master/NOTICE.txt'>here</a>."
 msgstr "Το <a href='https://github.com/yellowdolphin/retroshine'>RetroShine</a> και το <a href='https://github.com/yellowdolphin/autolevels'>AutoLevels</a> είναι δωρεάν λογισμικό ανοικτού κώδικα, διαθέσιμο στο <a href='https://github.com/yellowdolphin'>GitHub</a>. Το RetroShine διατίθεται με άδεια <a href='https://github.com/yellowdolphin/retroshine/blob/master/LICENSE'>GPL-3.0-only</a>. Οι άδειες χρήσης των δυναμικά συνδεδεμένων βιβλιοθηκών υπάρχουν <a href='https://github.com/yellowdolphin/retroshine/blob/master/NOTICE.txt'>εδώ</a>."
 
-#: src/retroshine/gui/control_panel.py:574
+#: src/retroshine/gui/control_panel.py:571
 msgid "Bugs && Feature Requests"
-msgstr "Σφάλματα && Αιτήματα Λειτουργιών"
+msgstr "Αναφορές σφαλμάτων και προτάσεις λειτουργιών"
 
-#: src/retroshine/gui/control_panel.py:576
+#: src/retroshine/gui/control_panel.py:573
 msgid "Bugs and feature requests are welcome! Raise an issue <a href='https://github.com/yellowdolphin/autolevels/issues'>here</a> or send an email to <a href='mailto:contact@retroshine.eu'>contact@retroshine.eu</a>"
-msgstr "Σφάλματα και αιτήματα λειτουργιών είναι ευπρόσδεκτα! Δημιουργήστε ένα issue <a href='https://github.com/yellowdolphin/autolevels/issues'>εδώ</a> ή στείλτε email στο <a href='mailto:contact@retroshine.eu'>contact@retroshine.eu</a>"
+msgstr "Οι αναφορές σφαλμάτων και οι προτάσεις για νέες λειτουργίες είναι ευπρόσδεκτες! Αναφέρετε ένα πρόβλημα <a href='https://github.com/yellowdolphin/autolevels/issues'>εδώ</a> ή στείλτε email στη διεύθυνση <a href='mailto:contact@retroshine.eu'>contact@retroshine.eu</a>"
 
-#: src/retroshine/gui/control_panel.py:593
+#: src/retroshine/gui/control_panel.py:590
 msgid "Uninstall"
 msgstr "Απεγκατάσταση"
 
-#: src/retroshine/gui/control_panel.py:600
+#: src/retroshine/gui/control_panel.py:597
 msgid "Resume sessions"
 msgstr "Συνέχιση συνεδριών"
 
-#: src/retroshine/gui/control_panel.py:603
+#: src/retroshine/gui/control_panel.py:600
 msgid "Show full path of output files"
 msgstr "Εμφάνιση πλήρους διαδρομής αρχείων εξόδου"
 
-#: src/retroshine/gui/control_panel.py:608
+#: src/retroshine/gui/control_panel.py:605
 msgid "Ask before processing files"
-msgstr "Ερώτηση πριν την επεξεργασία αρχείων"
+msgstr "Ερώτηση πριν από την επεξεργασία αρχείων"
 
-#: src/retroshine/gui/control_panel.py:610
+#: src/retroshine/gui/control_panel.py:607
 msgid "Always"
 msgstr "Πάντα"
 
-#: src/retroshine/gui/control_panel.py:611
+#: src/retroshine/gui/control_panel.py:608
 msgid "Only if files are overwritten"
-msgstr "Μόνο αν τα αρχεία αντικαθίστανται"
+msgstr "Μόνο αν πρόκειται να αντικατασταθούν αρχεία"
 
-#: src/retroshine/gui/control_panel.py:612
+#: src/retroshine/gui/control_panel.py:609
 msgid "Only if input and output folder are identical"
-msgstr "Μόνο αν ο φάκελος εισόδου και εξόδου είναι ίδιοι"
+msgstr "Μόνο αν οι φάκελοι εισόδου και εξόδου είναι ίδιοι"
 
-#: src/retroshine/gui/control_panel.py:613
+#: src/retroshine/gui/control_panel.py:610
 msgid "Never"
 msgstr "Ποτέ"
 
-#: src/retroshine/gui/control_panel.py:619
+#: src/retroshine/gui/control_panel.py:616
 msgid "Display ICC profile"
 msgstr "Προφίλ ICC της οθόνης"
 
-#: src/retroshine/gui/control_panel.py:641
+#: src/retroshine/gui/control_panel.py:639
 msgid "Basic"
 msgstr "Βασικά"
 
-#: src/retroshine/gui/control_panel.py:642
+#: src/retroshine/gui/control_panel.py:640
 msgid "Levels"
 msgstr "Επίπεδα"
 
-#: src/retroshine/gui/control_panel.py:643
+#: src/retroshine/gui/control_panel.py:641
 msgid "Advanced"
 msgstr "Για προχωρημένους"
 
-#: src/retroshine/gui/control_panel.py:644
+#: src/retroshine/gui/control_panel.py:642
 msgid "Help"
 msgstr "Βοήθεια"
 
-#: src/retroshine/gui/control_panel.py:657
+#: src/retroshine/gui/control_panel.py:655
 msgid "Reset to Defaults"
 msgstr "Επαναφορά προεπιλογών"
 
-#: src/retroshine/gui/control_panel.py:735
-#: src/retroshine/gui/control_panel.py:736
+#: src/retroshine/gui/control_panel.py:737
+#: src/retroshine/gui/control_panel.py:738
 #, python-brace-format
 msgid "no clipping in mode “{mode}”"
-msgstr "δεν υπάρχει αποκοπή στη λειτουργία «{mode}»"
+msgstr "χωρίς αποκοπή στη λειτουργία «{mode}»"
 
-#: src/retroshine/gui/control_panel.py:838
+#: src/retroshine/gui/control_panel.py:849
 msgid "Select ICC Profile"
 msgstr "Επιλογή προφίλ ICC"
 
-#: src/retroshine/gui/control_panel.py:855
+#: src/retroshine/gui/control_panel.py:866
 msgid "Some images have a very high black point because they show scenes with naturally low contrast. You can use this parameter to set an upper limit for what is considered “black”.<br><br>If the measured black point is higher than this value, it will only be shifted by a smaller amount, defined by the “<code>Max black point change</code>” parameter below."
-msgstr "Ορισμένες εικόνες έχουν πολύ υψηλό μαύρο σημείο επειδή απεικονίζουν σκηνές με φυσικά χαμηλή αντίθεση. Μπορείτε να χρησιμοποιήσετε αυτήν την παράμετρο για να ορίσετε ένα ανώτατο όριο για το τι θεωρείται «μαύρο».<br><br>Εάν το μετρούμενο μαύρο σημείο είναι υψηλότερο από αυτήν την τιμή, θα μετατοπιστεί μόνο κατά ένα μικρότερο ποσό, που ορίζεται από την παράμετρο «<code>Μέγιστη μεταβολή μαύρου σημείου</code>» παρακάτω."
+msgstr "Ορισμένες εικόνες έχουν πολύ υψηλή τιμή σημείου μαύρου, επειδή απεικονίζουν σκηνές με φυσικά χαμηλή αντίθεση. Αυτή η παράμετρος ορίζει ένα ανώτατο όριο για το τι θεωρείται «μαύρο».<br><br>Αν το μετρούμενο σημείο μαύρου υπερβαίνει αυτή την τιμή, μετατοπίζεται μόνο κατά μια μικρότερη τιμή, η οποία καθορίζεται από την παρακάτω παράμετρο «<code>Μέγιστη μετατόπιση σημείου μαύρου</code>»."
 
-#: src/retroshine/gui/control_panel.py:865
+#: src/retroshine/gui/control_panel.py:876
 msgid "If an image has low contrast, this parameter limits the correction of shadows by setting an upper limit for the shift applied to the black point.<br><br>The same limit applies either to all color channels or to none (if no low contrast is detected)."
-msgstr "Εάν μια εικόνα έχει χαμηλή αντίθεση, αυτή η παράμετρος περιορίζει τη διόρθωση των σκιών ορίζοντας ένα ανώτατο όριο για τη μετατόπιση που εφαρμόζεται στο μαύρο σημείο.<br><br>Το ίδιο όριο εφαρμόζεται είτε σε όλα τα κανάλια χρώματος είτε σε κανένα (εάν δεν ανιχνευθεί χαμηλή αντίθεση)."
+msgstr "Σε εικόνες χαμηλής αντίθεσης, αυτή η παράμετρος περιορίζει τη διόρθωση των σκιών ορίζοντας τη μέγιστη μετατόπιση του σημείου μαύρου.<br><br>Το ίδιο όριο εφαρμόζεται σε όλα τα κανάλια χρώματος ή σε κανένα από αυτά, αν δεν ανιχνευτεί χαμηλή αντίθεση."
 
-#: src/retroshine/gui/control_panel.py:874
+#: src/retroshine/gui/control_panel.py:885
 msgid "Most photos (JPEG, 8-bit, sRGB) that were not professionally edited have clipped highlights (areas with a pixel value of 255) or are underexposed. This is particularly true for outdoor scenes, which typically have a much larger dynamic range (range of light intensities) than JPEG can handle. <br><br>Sometimes only some of the three color channels reach a value of 255 because white balance has been adjusted without proper highlight reconstruction. In this case, the best option is to restore the white point (“<code>Target white</code>”) and adjust white balance using <i>Gamma Correction</i>.<br><br>This parameter sets a lower limit for what is considered “white”. If the measured white point is lower than this value (in any channel), RetroShine preserves hue and saturation of the white point instead of shifting all three channels to “<code>Target white</code>”."
-msgstr "Οι περισσότερες φωτογραφίες (JPEG, 8-bit, sRGB) που δεν έχουν υποστεί επαγγελματική επεξεργασία έχουν αποκομμένες φωτεινές περιοχές (περιοχές με τιμή εικονοστοιχείου 255) ή είναι υποφωτισμένες. Αυτό ισχύει ιδιαίτερα για εξωτερικές σκηνές, οι οποίες συνήθως έχουν πολύ μεγαλύτερο δυναμικό εύρος (εύρος εντάσεων φωτός) από ό,τι μπορεί να διαχειριστεί το JPEG. <br><br>Μερικές φορές μόνο ένα από τα τρία κανάλια χρώματος φτάνει σε τιμή 255, επειδή η ισορροπία λευκού έχει ρυθμιστεί χωρίς σωστή ανακατασκευή φωτεινών περιοχών. Σε αυτήν την περίπτωση, η καλύτερη επιλογή είναι να αποκατασταθεί το λευκό σημείο («<code>Στόχος λευκού</code>») και να ρυθμιστεί η ισορροπία λευκού χρησιμοποιώντας <i>Διόρθωση γάμμα</i>.<br><br>Αυτή η παράμετρος ορίζει ένα κατώτατο όριο για το τι θεωρείται «λευκό». Εάν το μετρούμενο λευκό σημείο είναι χαμηλότερο από αυτήν την τιμή (σε οποιοδήποτε κανάλι), το RetroShine διατηρεί την απόχρωση και τον κορεσμό του λευκού σημείου αντί να μετατοπίζει και τα τρία κανάλια στο «<code>Στόχος λευκού</code>»."
+msgstr "Οι περισσότερες φωτογραφίες (JPEG, 8 bit, sRGB) που δεν έχουν υποστεί επαγγελματική επεξεργασία έχουν καμένες φωτεινές περιοχές (περιοχές με τιμή εικονοστοιχείου 255) ή είναι υποεκτεθειμένες. Αυτό ισχύει ιδιαίτερα για σκηνές σε εξωτερικούς χώρους, των οποίων το δυναμικό εύρος (εύρος εντάσεων φωτός) είναι συνήθως πολύ μεγαλύτερο από αυτό που μπορεί να αποδώσει η μορφή JPEG. <br><br>Μερικές φορές μόνο ορισμένα από τα τρία κανάλια χρώματος φτάνουν την τιμή 255, επειδή η ισορροπία λευκού έχει ρυθμιστεί χωρίς κατάλληλη ανακατασκευή των φωτεινών περιοχών. Σε αυτή την περίπτωση, η καλύτερη λύση είναι να αποκατασταθεί το σημείο λευκού («<code>Σημείο λευκού στόχου</code>») και να ρυθμιστεί η ισορροπία λευκού μέσω της <i>Διόρθωσης γάμμα</i>.<br><br>Αυτή η παράμετρος ορίζει ένα κατώτατο όριο για το τι θεωρείται «λευκό». Αν το μετρούμενο σημείο λευκού είναι χαμηλότερο από αυτή την τιμή σε οποιοδήποτε κανάλι, το RetroShine διατηρεί την απόχρωση και τον κορεσμό του σημείου λευκού αντί να μετατοπίζει και τα τρία κανάλια στην τιμή «<code>Σημείο λευκού στόχου</code>»."
 
-#: src/retroshine/gui/control_panel.py:894
+#: src/retroshine/gui/control_panel.py:905
 msgid "This parameter limits the maximum shift applied to the white point in underexposed images."
-msgstr "Αυτή η παράμετρος περιορίζει τη μέγιστη μετατόπιση που εφαρμόζεται στο λευκό σημείο σε υποφωτισμένες εικόνες."
-
-#: src/retroshine/gui/control_panel.py:899
-msgid "Curve Model Info"
-msgstr "Πληροφορίες μοντέλου καμπύλης"
-
-#: src/retroshine/gui/control_panel.py:900
-msgid "The curve model predicts for each image an optimal set of curves, one per color channel. You can download a free curve model from <a href='https://github.com/yellowdolphin/darktable-autolevels-module/releases/download/v1.0.0rc/free_xcittiny_wa14.onnx'>github</a> or our <a href='https://retroshine.eu/download/free_xcittiny_wa14.onnx'>webpage</a>.<br><br>Automatic Curve Correction disables the manual settings on the “Levels” tab."
-msgstr "Το μοντέλο καμπύλης προβλέπει για κάθε εικόνα ένα βέλτιστο σύνολο καμπυλών, μία ανά κανάλι χρώματος. Μπορείτε να κατεβάσετε ένα δωρεάν μοντέλο καμπύλης από το <a href='https://github.com/yellowdolphin/darktable-autolevels-module/releases/download/v1.0.0rc/free_xcittiny_wa14.onnx'>github</a> ή από την <a href='https://retroshine.eu/download/free_xcittiny_wa14.onnx'>ιστοσελίδα μας</a>.<br><br>Η αυτόματη διόρθωση καμπύλης απενεργοποιεί τις μη αυτόματες ρυθμίσεις στην καρτέλα «Επίπεδα»."
+msgstr "Αυτή η παράμετρος περιορίζει τη μέγιστη μετατόπιση του σημείου λευκού σε υποεκτεθειμένες εικόνες."
 
 #: src/retroshine/gui/control_panel.py:910
-msgid "When black and white points are simply calculated as minimum (maximum) pixel values, the result is strongly affected by noise, sharpening, and compression artifacts. To avoid this, select one of the following methods:<dl><dt><b>smooth</b></dt><dd style='margin-bottom: 12px;'>Takes the pixel min/max values from a copy of the image smoothened with a 3×3 envelope to compensate for noise/sharpen effects.</dd><dt><b>smoother</b></dt><dd style='margin-bottom: 12px;'>Does the same with a 5×5 envelope.</dd><dt><b>histogram</b></dt><dd style='margin-bottom: 12px;'>Allows a certain fraction of pixels (clipping threshold) to be darker (brighter) than the black (white) point, respectively. The clipping thresholds can be set on the “Levels” tab (Clipping Settings). </dd><dt><b>perceptive</b></dt><dd style='margin-bottom: 12px;'>Does the same with a weighted histogram, which is slower but can improve the black point of images with color cast.</dd></dl>"
-msgstr "Όταν τα μαύρα και λευκά σημεία υπολογίζονται απλά ως ελάχιστες (μέγιστες) τιμές εικονοστοιχείων, το αποτέλεσμα επηρεάζεται έντονα από τον θόρυβο, την ενίσχυση ευκρίνειας και τα τεχνουργήματα συμπίεσης. Για να το αποφύγετε, επιλέξτε μία από τις ακόλουθες μεθόδους:<dl><dt><b>ομαλή</b></dt><dd style='margin-bottom: 12px;'>Λαμβάνει τις ελάχιστες/μέγιστες τιμές εικονοστοιχείων από ένα αντίγραφο της εικόνας εξομαλυσμένο με περίβλημα 3×3 για αντιστάθμιση των επιπτώσεων θορύβου/ευκρίνειας.</dd><dt><b>πιο ομαλή</b></dt><dd style='margin-bottom: 12px;'>Κάνει το ίδιο με περίβλημα 5×5.</dd><dt><b>ιστόγραμμα</b></dt><dd style='margin-bottom: 12px;'>Επιτρέπει σε ένα ορισμένο ποσοστό εικονοστοιχείων (κατώφλι αποκοπής) να είναι πιο σκοτεινά (φωτεινά) από το μαύρο (λευκό) σημείο, αντίστοιχα. Τα κατώφλια αποκοπής μπορούν να οριστούν στην καρτέλα «Επίπεδα» (Ρυθμίσεις αποκοπής).</dd><dt><b>αντιληπτική</b></dt><dd style='margin-bottom: 12px;'>Κάνει το ίδιο με σταθμισμένο ιστόγραμμα, το οποίο είναι πιο αργό, αλλά μπορεί να βελτιώσει το μαύρο σημείο εικόνων με χρωματική απόχρωση.</dd></dl>"
+msgid "Curve Model Info"
+msgstr "Πληροφορίες μοντέλου καμπυλών"
 
-#: src/retroshine/gui/control_panel.py:931
+#: src/retroshine/gui/control_panel.py:911
+msgid "The curve model predicts for each image an optimal set of curves, one per color channel. You can download a free curve model from <a href='https://github.com/yellowdolphin/darktable-autolevels-module/releases/download/v1.0.0rc/free_xcittiny_wa14.onnx'>github</a> or our <a href='https://retroshine.eu/download/free_xcittiny_wa14.onnx'>webpage</a>.<br><br>Automatic Curve Correction disables the manual settings on the “Levels” tab."
+msgstr "Το μοντέλο καμπυλών προβλέπει ένα βέλτιστο σύνολο καμπυλών για κάθε εικόνα, μία για κάθε κανάλι χρώματος. Μπορείτε να κατεβάσετε ένα δωρεάν μοντέλο καμπυλών από το <a href='https://github.com/yellowdolphin/darktable-autolevels-module/releases/download/v1.0.0rc/free_xcittiny_wa14.onnx'>GitHub</a> ή από την <a href='https://retroshine.eu/download/free_xcittiny_wa14.onnx'>ιστοσελίδα μας</a>.<br><br>Η αυτόματη διόρθωση καμπυλών απενεργοποιεί τις χειροκίνητες ρυθμίσεις στην καρτέλα «Επίπεδα»."
+
+#: src/retroshine/gui/control_panel.py:921
+msgid "When black and white points are simply calculated as minimum (maximum) pixel values, the result is strongly affected by noise, sharpening, and compression artifacts. To avoid this, select one of the following methods:<dl><dt><b>smooth</b></dt><dd style='margin-bottom: 12px;'>Takes the pixel min/max values from a copy of the image smoothened with a 3×3 envelope to compensate for noise/sharpen effects.</dd><dt><b>smoother</b></dt><dd style='margin-bottom: 12px;'>Does the same with a 5×5 envelope.</dd><dt><b>histogram</b></dt><dd style='margin-bottom: 12px;'>Allows a certain fraction of pixels (clipping threshold) to be darker (brighter) than the black (white) point, respectively. The clipping thresholds can be set on the “Levels” tab (Clipping Settings). </dd><dt><b>perceptive</b></dt><dd style='margin-bottom: 12px;'>Does the same with a weighted histogram, which is slower but can improve the black point of images with color cast.</dd></dl>"
+msgstr "Όταν τα σημεία μαύρου και λευκού υπολογίζονται απλώς ως η ελάχιστη και η μέγιστη τιμή των εικονοστοιχείων, το αποτέλεσμα επηρεάζεται έντονα από τον θόρυβο, την όξυνση και τα τεχνουργήματα συμπίεσης. Για να περιορίσετε αυτή την επίδραση, επιλέξτε μία από τις ακόλουθες μεθόδους:<dl><dt><b>smooth</b></dt><dd style='margin-bottom: 12px;'>Χρησιμοποιεί τις ελάχιστες και μέγιστες τιμές εικονοστοιχείων από ένα αντίγραφο της εικόνας που έχει εξομαλυνθεί με φίλτρο 3×3 εικονοστοιχείων, ώστε να μειωθούν οι επιδράσεις του θορύβου και της όξυνσης.</dd><dt><b>smoother</b></dt><dd style='margin-bottom: 12px;'>Λειτουργεί με τον ίδιο τρόπο, αλλά χρησιμοποιεί φίλτρο 5×5 εικονοστοιχείων.</dd><dt><b>histogram</b></dt><dd style='margin-bottom: 12px;'>Επιτρέπει σε ένα ορισμένο ποσοστό εικονοστοιχείων (κατώφλι αποκοπής) να είναι πιο σκοτεινά από το σημείο μαύρου ή πιο φωτεινά από το σημείο λευκού. Τα κατώφλια αποκοπής ορίζονται στην καρτέλα «Επίπεδα», στις «Ρυθμίσεις αποκοπής». </dd><dt><b>perceptive</b></dt><dd style='margin-bottom: 12px;'>Λειτουργεί με τον ίδιο τρόπο, αλλά χρησιμοποιεί σταθμισμένο ιστόγραμμα. Ο υπολογισμός είναι πιο αργός, αλλά μπορεί να βελτιώσει τον προσδιορισμό του σημείου μαύρου σε εικόνες με χρωματική απόκλιση.</dd></dl>"
+
+#: src/retroshine/gui/control_panel.py:942
 msgid "Input ICC Profile Info"
 msgstr "Πληροφορίες προφίλ ICC εισόδου"
 
-#: src/retroshine/gui/control_panel.py:933
+#: src/retroshine/gui/control_panel.py:944
 msgid "Color profiles help to correctly display and process images.<br><br>By default, RetroShine looks for an ICC profile embedded in your input images as metadata. If none is found, sRGB is used as the default. You can assign a different profile (for all images) by selecting either a built-in profile or browsing for an ICC/ICM file or another image that contains an embedded ICC profile (its pixel content is ignored).<br><br><em>Pro Tip</em>: When scanning images, the raw data is usually converted to sRGB color space by the scan software using a generic device ICC profile for your scanner model. This conversion loses information and is irreversible. Alternatively, you can disable color adaptation in the scan program and save the images in the original/RAW color space. Then you can specify the ICC file for your scanner here to apply it <em>after</em> curve corrections, which yields better results.<br><br>If you still experience high black points or color casts, try changing <em>Model input adaptation</em>."
-msgstr "Τα χρωματικά προφίλ βοηθούν στη σωστή εμφάνιση και επεξεργασία εικόνων.<br><br>Από προεπιλογή, το RetroShine αναζητά ένα ενσωματωμένο προφίλ ICC στα μεταδεδομένα των εικόνων εισόδου. Εάν δεν βρεθεί, χρησιμοποιείται το sRGB ως προεπιλογή. Μπορείτε να εκχωρήσετε διαφορετικό προφίλ (για όλες τις εικόνες) επιλέγοντας είτε ένα ενσωματωμένο προφίλ, είτε περιηγούμενοι για ένα αρχείο ICC/ICM, είτε μια άλλη εικόνα που περιέχει ενσωματωμένο προφίλ ICC (το περιεχόμενο των εικονοστοιχείων της αγνοείται).<br><br><em>Επαγγελματική συμβουλή</em>: Κατά τη σάρωση εικόνων, τα πρωτογενή δεδομένα συνήθως μετατρέπονται σε χρωματικό χώρο sRGB από το λογισμικό σάρωσης, χρησιμοποιώντας ένα γενικό προφίλ ICC συσκευής για το μοντέλο του σαρωτή σας. Αυτή η μετατροπή χάνει πληροφορίες και είναι μη αναστρέψιμη. Εναλλακτικά, μπορείτε να απενεργοποιήσετε τη χρωματική προσαρμογή στο πρόγραμμα σάρωσης και να αποθηκεύσετε τις εικόνες στον αρχικό/RAW χρωματικό χώρο. Στη συνέχεια, μπορείτε να καθορίσετε το αρχείο ICC για τον σαρωτή σας εδώ για να εφαρμοστεί <em>μετά</em> τις διορθώσεις καμπύλης, με αποτέλεσμα καλύτερα αποτελέσματα.<br><br>Εάν εξακολουθείτε να αντιμετωπίζετε υψηλά μαύρα σημεία ή χρωματικές αποχρώσεις, δοκιμάστε να αλλάξετε την <em>Προσαρμογή εισόδου μοντέλου</em>."
+msgstr "Τα χρωματικά προφίλ βοηθούν στη σωστή εμφάνιση και επεξεργασία των εικόνων.<br><br>Από προεπιλογή, το RetroShine αναζητά ένα προφίλ ICC ενσωματωμένο στα μεταδεδομένα των εικόνων εισόδου. Αν δεν βρει κανένα, χρησιμοποιεί το sRGB. Μπορείτε να αναθέσετε διαφορετικό προφίλ σε όλες τις εικόνες επιλέγοντας ένα προφίλ που παρέχεται με το πρόγραμμα, ένα αρχείο ICC/ICM ή μια άλλη εικόνα με ενσωματωμένο προφίλ ICC. Το περιεχόμενο των εικονοστοιχείων αυτής της εικόνας αγνοείται.<br><br><em>Συμβουλή για προχωρημένους</em>: Κατά τη σάρωση, το λογισμικό σάρωσης συνήθως μετατρέπει τα πρωτογενή δεδομένα στον χρωματικό χώρο sRGB χρησιμοποιώντας ένα γενικό προφίλ ICC για το μοντέλο του σαρωτή σας. Αυτή η μετατροπή προκαλεί απώλεια πληροφοριών και είναι μη αναστρέψιμη. Εναλλακτικά, μπορείτε να απενεργοποιήσετε τη χρωματική προσαρμογή στο πρόγραμμα σάρωσης και να αποθηκεύσετε τις εικόνες στον αρχικό χρωματικό χώρο (RAW). Στη συνέχεια, ορίστε εδώ το αρχείο ICC του σαρωτή, ώστε το προφίλ να εφαρμοστεί <em>μετά</em> τις διορθώσεις καμπυλών και να προκύψουν καλύτερα αποτελέσματα.<br><br>Αν οι τιμές του σημείου μαύρου παραμένουν υψηλές ή εξακολουθούν να εμφανίζονται χρωματικές αποκλίσεις, δοκιμάστε να αλλάξετε τη ρύθμιση <em>Προσαρμογή εισόδου μοντέλου</em>."
 
-#: src/retroshine/gui/control_panel.py:951
+#: src/retroshine/gui/control_panel.py:962
 msgid "Output ICC Profile Info"
 msgstr "Πληροφορίες προφίλ ICC εξόδου"
 
-#: src/retroshine/gui/control_panel.py:952
-msgid "Specify a color profile for the processed image. By default, the color profile is not changed. You can convert the output images to a different ICC profile by selecting either a built-in profile, browsing for an ICC/ICM file, or another image file that contains the ICC profile you want.<br><br>The processed images are always saved with their ICC profiles embedded (as long as the profile is known)."
-msgstr "Καθορίστε ένα χρωματικό προφίλ για την επεξεργασμένη εικόνα. Από προεπιλογή, το χρωματικό προφίλ δεν αλλάζει. Μπορείτε να μετατρέψετε τις εικόνες εξόδου σε διαφορετικό προφίλ ICC επιλέγοντας είτε ένα ενσωματωμένο προφίλ, είτε περιηγούμενοι για ένα αρχείο ICC/ICM, είτε ένα άλλο αρχείο εικόνας που περιέχει το προφίλ ICC που θέλετε.<br><br>Οι επεξεργασμένες εικόνες αποθηκεύονται πάντα με ενσωματωμένα τα προφίλ ICC τους (εφόσον το προφίλ είναι γνωστό)."
-
-#: src/retroshine/gui/control_panel.py:962
-msgid "Rendering Intent Info"
-msgstr "Πληροφορίες πρόθεσης απόδοσης"
-
 #: src/retroshine/gui/control_panel.py:963
-msgid "Specify the rendering intent for color conversion. The rendering intent determines how colors are mapped when converting from one color space to another.<br><br><b>Recommended</b>: Automatically selects the most appropriate rendering intent based on your source and target color spaces.<br><br><b>Perceptual</b>: Preserves the visual relationship between colors, useful for images where color relationships are more important than absolute accuracy.<br><br><b>Relative colorimetric</b>: Maintains the exact color values for colors that can be reproduced in the target space, while mapping out-of-gamut colors to the closest reproducible ones.<br><br><b>Saturation</b>: Emphasizes color intensity and contrast, useful for graphics and images where vibrant colors are desired.<br><br><b>Absolute colorimetric</b>: Similar to relative colorimetric but includes correction for the illuminant, useful for proofing and color-critical applications."
-msgstr "Καθορίστε την πρόθεση απόδοσης για τη χρωματική μετατροπή. Η πρόθεση απόδοσης καθορίζει τον τρόπο αντιστοίχισης των χρωμάτων κατά τη μετατροπή από έναν χρωματικό χώρο σε άλλον.<br><br><b>Συνιστώμενη</b>: Επιλέγει αυτόματα την καταλληλότερη πρόθεση απόδοσης βάσει των χρωματικών χώρων πηγής και προορισμού.<br><br><b>Αντιληπτική</b>: Διατηρεί την οπτική σχέση μεταξύ των χρωμάτων, χρήσιμη για εικόνες όπου οι χρωματικές σχέσεις είναι πιο σημαντικές από την απόλυτη ακρίβεια.<br><br><b>Σχετική χρωματομετρική</b>: Διατηρεί τις ακριβείς χρωματικές τιμές για χρώματα που μπορούν να αναπαραχθούν στον χώρο προορισμού, ενώ αντιστοιχίζει τα χρώματα εκτός γκάμας στα πλησιέστερα αναπαραγώγιμα.<br><br><b>Κορεσμός</b>: Δίνει έμφαση στην ένταση και την αντίθεση των χρωμάτων, χρήσιμη για γραφικά και εικόνες όπου επιθυμείτε ζωηρά χρώματα.<br><br><b>Απόλυτη χρωματομετρική</b>: Παρόμοια με τη σχετική χρωματομετρική αλλά περιλαμβάνει διόρθωση για τη φωτεινότητα, χρήσιμη για δοκιμές και εφαρμογές με κρίσιμη χρωματική απόδοση."
+msgid "Specify a color profile for the processed image. By default, the color profile is not changed. You can convert the output images to a different ICC profile by selecting either a built-in profile, browsing for an ICC/ICM file, or another image file that contains the ICC profile you want.<br><br>The processed images are always saved with their ICC profiles embedded (as long as the profile is known)."
+msgstr "Ορίστε ένα χρωματικό προφίλ για την επεξεργασμένη εικόνα. Από προεπιλογή, το χρωματικό προφίλ δεν αλλάζει. Μπορείτε να μετατρέψετε τις εικόνες εξόδου σε άλλο προφίλ ICC επιλέγοντας ένα προφίλ που παρέχεται με το πρόγραμμα, ένα αρχείο ICC/ICM ή μια άλλη εικόνα που περιέχει το επιθυμητό προφίλ ICC.<br><br>Οι επεξεργασμένες εικόνες αποθηκεύονται πάντα με ενσωματωμένα τα προφίλ ICC τους, εφόσον το προφίλ είναι γνωστό."
 
-#: src/retroshine/gui/control_panel.py:981
+#: src/retroshine/gui/control_panel.py:973
+msgid "Rendering Intent Info"
+msgstr "Πληροφορίες τρόπου απόδοσης"
+
+#: src/retroshine/gui/control_panel.py:974
+msgid "Specify the rendering intent for color conversion. The rendering intent determines how colors are mapped when converting from one color space to another.<br><br><b>Recommended</b>: Automatically selects the most appropriate rendering intent based on your source and target color spaces.<br><br><b>Perceptual</b>: Preserves the visual relationship between colors, useful for images where color relationships are more important than absolute accuracy.<br><br><b>Relative colorimetric</b>: Maintains the exact color values for colors that can be reproduced in the target space, while mapping out-of-gamut colors to the closest reproducible ones.<br><br><b>Saturation</b>: Emphasizes color intensity and contrast, useful for graphics and images where vibrant colors are desired.<br><br><b>Absolute colorimetric</b>: Similar to relative colorimetric but includes correction for the illuminant, useful for proofing and color-critical applications."
+msgstr "Ορίστε τον τρόπο απόδοσης για τη μετατροπή χρωμάτων. Αυτός καθορίζει πώς αντιστοιχίζονται τα χρώματα κατά τη μετατροπή από έναν χρωματικό χώρο σε άλλον.<br><br><b>Συνιστώμενος</b>: Επιλέγει αυτόματα τον καταλληλότερο τρόπο απόδοσης βάσει των χρωματικών χώρων προέλευσης και προορισμού.<br><br><b>Αντιληπτικός</b>: Διατηρεί τις οπτικές σχέσεις μεταξύ των χρωμάτων. Είναι χρήσιμος για εικόνες στις οποίες αυτές οι σχέσεις είναι πιο σημαντικές από την απόλυτη χρωματική ακρίβεια.<br><br><b>Σχετικός χρωματομετρικός</b>: Διατηρεί τις ακριβείς τιμές των χρωμάτων που μπορούν να αναπαραχθούν στον χώρο προορισμού. Αντιστοιχίζει τα χρώματα εκτός του εύρους του στα πλησιέστερα αναπαραγώγιμα χρώματα.<br><br><b>Κορεσμός</b>: Δίνει έμφαση στην ένταση και την αντίθεση των χρωμάτων. Είναι χρήσιμος για γραφικά και εικόνες όπου επιθυμούνται ζωηρά χρώματα.<br><br><b>Απόλυτος χρωματομετρικός</b>: Μοιάζει με τον σχετικό χρωματομετρικό τρόπο, αλλά περιλαμβάνει διόρθωση για την πηγή φωτισμού. Είναι χρήσιμος για χρωματικά δοκίμια και εργασίες που απαιτούν ακριβή αναπαραγωγή χρωμάτων."
+
+#: src/retroshine/gui/control_panel.py:992
 msgid "Model input adaptation Info"
 msgstr "Πληροφορίες προσαρμογής εισόδου μοντέλου"
 
-#: src/retroshine/gui/control_panel.py:982
+#: src/retroshine/gui/control_panel.py:993
 msgid "Some device ICC profiles with lookup tables produce artifacts that can confuse the curve prediction model for automatic curve correction. This leads to incomplete removal of color casts or artificially high black points.<br><br>In this case, try the <b>Only Gamma</b> option. The <b>Off</b> setting only works for input images that were saved with a display gamma of 2.2."
-msgstr "Ορισμένα προφίλ ICC συσκευών με πίνακες αναζήτησης παράγουν τεχνουργήματα που μπορεί να μπερδέψουν το μοντέλο πρόβλεψης καμπύλης για αυτόματη διόρθωση καμπύλης. Αυτό οδηγεί σε ελλιπή αφαίρεση χρωματικών αποχρώσεων ή τεχνητά υψηλά μαύρα σημεία.<br><br>Σε αυτήν την περίπτωση, δοκιμάστε την επιλογή <b>Μόνο Gamma</b>. Η ρύθμιση <b>Απενεργοποιημένο</b> λειτουργεί μόνο για εικόνες εισόδου που αποθηκεύτηκαν με gamma οθόνης 2,2."
+msgstr "Ορισμένα προφίλ ICC συσκευών με πίνακες αναζήτησης παράγουν τεχνουργήματα που μπορεί να επηρεάσουν το μοντέλο πρόβλεψης καμπυλών που χρησιμοποιείται στην αυτόματη διόρθωση. Αυτό μπορεί να εμποδίσει την πλήρη αφαίρεση των χρωματικών αποκλίσεων ή να οδηγήσει σε τεχνητά υψηλές τιμές του σημείου μαύρου.<br><br>Σε αυτή την περίπτωση, δοκιμάστε την επιλογή <b>Μόνο γάμμα</b>. Η ρύθμιση <b>Ανενεργό</b> λειτουργεί μόνο με εικόνες εισόδου που έχουν αποθηκευτεί με γάμμα οθόνης 2,2."
 
-#: src/retroshine/gui/control_panel.py:991
+#: src/retroshine/gui/control_panel.py:1002
 msgid "Uninstall RetroShine"
 msgstr "Απεγκατάσταση του RetroShine"
 
-#: src/retroshine/gui/control_panel.py:992
+#: src/retroshine/gui/control_panel.py:1003
 msgid "Are you sure you want to uninstall RetroShine from your system?"
 msgstr "Είστε βέβαιοι ότι θέλετε να απεγκαταστήσετε το RetroShine από το σύστημά σας;"
 
-#: src/retroshine/gui/control_panel.py:1011
+#: src/retroshine/gui/control_panel.py:1022
 msgid "Authentication Failed"
 msgstr "Αποτυχία ελέγχου ταυτότητας"
 
-#: src/retroshine/gui/control_panel.py:1012
+#: src/retroshine/gui/control_panel.py:1023
 msgid "Authentication was cancelled or failed. Uninstallation aborted."
 msgstr "Ο έλεγχος ταυτότητας ακυρώθηκε ή απέτυχε. Η απεγκατάσταση ματαιώθηκε."
 
-#: src/retroshine/gui/control_panel.py:1018
+#: src/retroshine/gui/control_panel.py:1029
 msgid "Uninstall Failed"
 msgstr "Αποτυχία απεγκατάστασης"
 
-#: src/retroshine/gui/control_panel.py:1019
+#: src/retroshine/gui/control_panel.py:1030
 msgid "Failed to remove package:"
 msgstr "Αποτυχία αφαίρεσης πακέτου:"
 
-#: src/retroshine/gui/control_panel.py:1047
+#: src/retroshine/gui/control_panel.py:1058
 msgid "Uninstall Complete"
 msgstr "Η απεγκατάσταση ολοκληρώθηκε"
 
-#: src/retroshine/gui/control_panel.py:1047
+#: src/retroshine/gui/control_panel.py:1058
 msgid "RetroShine has been removed from your system."
 msgstr "Το RetroShine έχει αφαιρεθεί από το σύστημά σας."
 
 #: src/retroshine/gui/file_management_panel.py:115
 msgid "Batch interuption limit reached."
-msgstr "Έφτασε το όριο διακοπής της παρτίδας."
+msgstr "Συμπληρώθηκε το όριο διακοπών της μαζικής επεξεργασίας."
 
 #: src/retroshine/gui/file_management_panel.py:138
 msgid "Input Folder"
-msgstr "Φάκελος Εισόδου"
+msgstr "Φάκελος εισόδου"
 
 #: src/retroshine/gui/file_management_panel.py:142
 msgid "Select folder..."
 msgstr "Επιλογή φακέλου..."
 
-#: src/retroshine/gui/file_management_panel.py:155
+#: src/retroshine/gui/file_management_panel.py:153
 msgid "File Filter"
-msgstr "Φίλτρο Αρχείων"
+msgstr "Φίλτρο αρχείων"
 
-#: src/retroshine/gui/file_management_panel.py:157
+#: src/retroshine/gui/file_management_panel.py:155
 msgid "File pattern (e.g., *.jpeg)"
-msgstr "Μοτίβο αρχείου (π.χ., *.jpeg)"
+msgstr "Μοτίβο ονόματος αρχείου (π.χ. *.jpeg)"
+
+#: src/retroshine/gui/file_management_panel.py:167
+msgid "All Files"
+msgstr "Όλα τα αρχεία"
 
 #: src/retroshine/gui/file_management_panel.py:168
-msgid "All Files"
-msgstr "Όλα τα Αρχεία"
-
-#: src/retroshine/gui/file_management_panel.py:169
 msgid "All Images"
-msgstr "Όλες οι Εικόνες"
+msgstr "Όλες οι εικόνες"
 
-#: src/retroshine/gui/file_management_panel.py:180
+#: src/retroshine/gui/file_management_panel.py:179
 msgid "Input Files"
-msgstr "Αρχεία Εισόδου"
+msgstr "Αρχεία εισόδου"
 
-#: src/retroshine/gui/file_management_panel.py:186
+#: src/retroshine/gui/file_management_panel.py:185
 msgid "Output Folder"
-msgstr "Φάκελος Εξόδου"
+msgstr "Φάκελος εξόδου"
 
-#: src/retroshine/gui/file_management_panel.py:190
+#: src/retroshine/gui/file_management_panel.py:189
 msgid "Output folder (optional)"
-msgstr "Φάκελος εξόδου (προαιρετικό)"
+msgstr "Φάκελος εξόδου (προαιρετικός)"
+
+#: src/retroshine/gui/file_management_panel.py:204
+msgid "Output Format and Suffix"
+msgstr "Μορφή εξόδου και επίθημα ονόματος αρχείου"
 
 #: src/retroshine/gui/file_management_panel.py:206
-msgid "Output Suffix"
-msgstr "Επίθημα Εξόδου"
+msgid "Keep"
+msgstr "Διατήρηση"
 
-#: src/retroshine/gui/file_management_panel.py:208
-msgid "Default: _al.* (keeps original extension)"
-msgstr "Προεπιλογή: _al.* (διατηρεί την αρχική επέκταση)"
-
-#: src/retroshine/gui/file_management_panel.py:212
+#: src/retroshine/gui/file_management_panel.py:269
 msgid "Output Files"
-msgstr "Αρχεία Εξόδου"
+msgstr "Αρχεία εξόδου"
 
-#: src/retroshine/gui/file_management_panel.py:218
+#: src/retroshine/gui/file_management_panel.py:275
 msgid "Process Selected"
-msgstr "Επεξεργασία Επιλεγμένων"
+msgstr "Επεξεργασία επιλεγμένων"
 
-#: src/retroshine/gui/file_management_panel.py:220
+#: src/retroshine/gui/file_management_panel.py:277
 msgid "Process all Files"
-msgstr "Επεξεργασία Όλων των Αρχείων"
-
-#: src/retroshine/gui/file_management_panel.py:222
-msgid "Stop Processing"
-msgstr "Διακοπή Επεξεργασίας"
+msgstr "Επεξεργασία όλων των αρχείων"
 
 #: src/retroshine/gui/file_management_panel.py:279
+msgid "Stop Processing"
+msgstr "Διακοπή επεξεργασίας"
+
+#: src/retroshine/gui/file_management_panel.py:337
 msgid "Select Input Folder"
-msgstr "Επιλογή Φακέλου Εισόδου"
+msgstr "Επιλογή φακέλου εισόδου"
 
-#: src/retroshine/gui/file_management_panel.py:290
+#: src/retroshine/gui/file_management_panel.py:348
 msgid "Select Output Directory"
-msgstr "Επιλογή Καταλόγου Εξόδου"
+msgstr "Επιλογή φακέλου εξόδου"
 
-#: src/retroshine/gui/file_management_panel.py:472
+#: src/retroshine/gui/file_management_panel.py:553
 msgid "No output files to process"
 msgstr "Δεν υπάρχουν αρχεία εξόδου για επεξεργασία"
 
-#: src/retroshine/gui/file_management_panel.py:474
+#: src/retroshine/gui/file_management_panel.py:555
 msgid "No files selected. Use Ctrl+Click or Shift+Click to select files."
-msgstr "Δεν έχουν επιλεγεί αρχεία. Χρησιμοποιήστε Ctrl+Click ή Shift+Click για να επιλέξετε αρχεία."
+msgstr "Δεν έχουν επιλεγεί αρχεία. Χρησιμοποιήστε Ctrl+κλικ ή Shift+κλικ για να επιλέξετε αρχεία."
 
-#: src/retroshine/gui/file_management_panel.py:476
+#: src/retroshine/gui/file_management_panel.py:557
 msgid "No Files"
-msgstr "Δεν Υπάρχουν Αρχεία"
+msgstr "Δεν υπάρχουν αρχεία"
 
-#: src/retroshine/gui/file_management_panel.py:501
+#: src/retroshine/gui/file_management_panel.py:582
 #, python-brace-format
 msgid ""
 "Process {N} images with current settings?\n"
@@ -486,12 +482,12 @@ msgid ""
 "Outputs will be written to \n"
 "  {folder}"
 msgstr ""
-"Επεξεργασία {N} εικόνων με τις τρέχουσες ρυθμίσεις;\n"
+"Να γίνει επεξεργασία των εικόνων με τις τρέχουσες ρυθμίσεις; Πλήθος εικόνων: {N}\n"
 "\n"
-"Τα αρχεία εξόδου θα εγγραφούν στο \n"
+"Τα αρχεία εξόδου θα αποθηκευτούν στον φάκελο \n"
 "  {folder}"
 
-#: src/retroshine/gui/file_management_panel.py:506
+#: src/retroshine/gui/file_management_panel.py:587
 msgid ""
 "\n"
 "\n"
@@ -499,9 +495,9 @@ msgid ""
 msgstr ""
 "\n"
 "\n"
-"Ο Φάκελος Εισόδου και Εξόδου είναι ο ίδιος"
+"Ο φάκελος εισόδου και ο φάκελος εξόδου είναι ο ίδιος"
 
-#: src/retroshine/gui/file_management_panel.py:508
+#: src/retroshine/gui/file_management_panel.py:589
 #, python-brace-format
 msgid ""
 "\n"
@@ -510,70 +506,70 @@ msgid ""
 msgstr ""
 "\n"
 "\n"
-"{N} αρχεία θα αντικατασταθούν"
+"Πλήθος αρχείων που θα αντικατασταθούν: {N}"
 
-#: src/retroshine/gui/file_management_panel.py:511
+#: src/retroshine/gui/file_management_panel.py:592
 msgid "Write Output Files"
-msgstr "Εγγραφή Αρχείων Εξόδου"
+msgstr "Αποθήκευση αρχείων εξόδου"
 
-#: src/retroshine/gui/file_management_panel.py:524
+#: src/retroshine/gui/file_management_panel.py:610
 msgid "Error"
 msgstr "Σφάλμα"
 
-#: src/retroshine/gui/file_management_panel.py:524
+#: src/retroshine/gui/file_management_panel.py:610
 msgid "Please select an input folder"
 msgstr "Παρακαλώ επιλέξτε έναν φάκελο εισόδου"
 
-#: src/retroshine/gui/file_management_panel.py:540
+#: src/retroshine/gui/file_management_panel.py:626
 #, python-brace-format
 msgid "Starting batch processing of {N} images..."
-msgstr "Έναρξη μαζικής επεξεργασίας {N} εικόνων..."
+msgstr "Έναρξη μαζικής επεξεργασίας. Πλήθος εικόνων: {N}…"
 
-#: src/retroshine/gui/file_management_panel.py:580
+#: src/retroshine/gui/file_management_panel.py:666
 msgid "Batch processing complete."
-msgstr "Η ομαδική επεξεργασία ολοκληρώθηκε."
+msgstr "Η μαζική επεξεργασία ολοκληρώθηκε."
 
-#: src/retroshine/gui/file_management_panel.py:582
+#: src/retroshine/gui/file_management_panel.py:668
 msgid "Batch processing stopped."
-msgstr "Η μαζική επεξεργασία διακόπηκε."
+msgstr "Η μαζική επεξεργασία σταμάτησε."
 
-#: src/retroshine/gui/file_management_panel.py:584
+#: src/retroshine/gui/file_management_panel.py:670
 msgid "Batch processing aborted."
-msgstr "Η μαζική επεξεργασία διακόπηκε."
+msgstr "Η μαζική επεξεργασία ακυρώθηκε."
 
-#: src/retroshine/gui/file_management_panel.py:587
+#: src/retroshine/gui/file_management_panel.py:673
 #, python-brace-format
 msgid "{N} files processed, {M} with errors."
-msgstr "{N} αρχεία υποβλήθηκαν σε επεξεργασία, {M} με σφάλματα."
+msgstr "Πλήθος επεξεργασμένων αρχείων: {N}, εκ των οποίων με σφάλματα: {M}."
 
-#: src/retroshine/gui/file_management_panel.py:592
+#: src/retroshine/gui/file_management_panel.py:678
 #, python-brace-format
 msgid "{N} files processed."
-msgstr "{N} αρχεία επεξεργάστηκαν."
+msgstr "Πλήθος επεξεργασμένων αρχείων: {N}."
 
-#: src/retroshine/gui/file_management_panel.py:597
+#: src/retroshine/gui/file_management_panel.py:683
 #, python-brace-format
 msgid "Last one with {error_message}"
-msgstr "Το τελευταίο με {error_message}"
+msgstr "Σφάλμα στο τελευταίο αρχείο: {error_message}"
 
-#: src/retroshine/gui/file_management_panel.py:633
+#: src/retroshine/gui/file_management_panel.py:719
 #, python-brace-format
 msgid "Processed {n}/{N}: "
-msgstr "Επεξεργασία {n}/{N}: "
+msgstr "Επεξεργασμένα αρχεία {n}/{N}: "
 
-#: src/retroshine/gui/file_management_panel.py:636
+#: src/retroshine/gui/file_management_panel.py:722
 msgid " - Success"
 msgstr " - Επιτυχία"
 
-#: src/retroshine/gui/file_management_panel.py:638
+#: src/retroshine/gui/file_management_panel.py:724
 msgid " - Failed: "
 msgstr " - Αποτυχία: "
 
-#: src/retroshine/gui/file_management_panel.py:683
+#: src/retroshine/gui/file_management_panel.py:769
 msgid "Batch Processing Error"
-msgstr "Σφάλμα Μαζικής Επεξεργασίας"
+msgstr "Σφάλμα μαζικής επεξεργασίας"
 
-#: src/retroshine/gui/file_management_panel.py:685
+#: src/retroshine/gui/file_management_panel.py:771
 #, python-brace-format
 msgid ""
 "Processing of “{file}” failed.\n"
@@ -584,92 +580,120 @@ msgstr ""
 "\n"
 "{error_message}"
 
-#: src/retroshine/gui/file_management_panel.py:688
+#: src/retroshine/gui/file_management_panel.py:774
 msgid "Continue"
 msgstr "Συνέχεια"
 
-#: src/retroshine/gui/file_management_panel.py:689
+#: src/retroshine/gui/file_management_panel.py:775
 msgid "Always Continue"
-msgstr "Συνέχεια Πάντα"
+msgstr "Συνέχεια σε κάθε σφάλμα"
 
-#: src/retroshine/gui/file_management_panel.py:690
+#: src/retroshine/gui/file_management_panel.py:776
 msgid "Abort"
-msgstr "Διακοπή"
+msgstr "Ακύρωση"
 
-#: src/retroshine/gui/main_window.py:68
+#: src/retroshine/gui/main_window.py:70
 msgid "Ready"
 msgstr "Έτοιμο"
 
-#: src/retroshine/gui/preview_widget.py:78
+#: src/retroshine/gui/main_window.py:105
+msgid ""
+"onnxruntime failed to load a required DLL. Install the Microsoft Visual C++ Redistributable (x64):\n"
+"https://aka.ms/vs/17/release/vc_redist.x64.exe\n"
+"If it is already installed, please report your issue at\n"
+"https://github.com/yellowdolphin/autolevels/issues/"
+msgstr ""
+"Το onnxruntime απέτυχε να φορτώσει ένα απαιτούμενο αρχείο DLL. Εγκαταστήστε το Microsoft Visual C++ Redistributable (x64):\n"
+"https://aka.ms/vs/17/release/vc_redist.x64.exe\n"
+"Εάν είναι ήδη εγκατεστημένο, αναφέρετε το πρόβλημά σας στη διεύθυνση\n"
+"https://github.com/yellowdolphin/autolevels/issues/"
+
+#: src/retroshine/gui/main_window.py:111
+msgid "Model could not be loaded"
+msgstr "Δεν ήταν δυνατή η φόρτωση του μοντέλου"
+
+#: src/retroshine/gui/main_window.py:112
+msgid "Ignore"
+msgstr "Παράβλεψη"
+
+#: src/retroshine/gui/main_window.py:113
+msgid "Exit"
+msgstr "Έξοδος"
+
+#: src/retroshine/gui/preview_widget.py:87
 msgid "Show:"
 msgstr "Εμφάνιση:"
 
-#: src/retroshine/gui/preview_widget.py:82
+#: src/retroshine/gui/preview_widget.py:92
 msgid "Original"
 msgstr "Αρχικό"
 
-#: src/retroshine/gui/preview_widget.py:84
+#: src/retroshine/gui/preview_widget.py:94
 msgid "Preview"
 msgstr "Προεπισκόπηση"
 
-#: src/retroshine/gui/preview_widget.py:86
+#: src/retroshine/gui/preview_widget.py:96
 msgid "Output"
 msgstr "Έξοδος"
 
-#: src/retroshine/gui/preview_widget.py:186
+#: src/retroshine/gui/preview_widget.py:101
+msgid "Select region of interest"
+msgstr "Επιλογή περιοχής ενδιαφέροντος"
+
+#: src/retroshine/gui/preview_widget.py:234
 #, python-brace-format
 msgid "Input file does not exist anymore: {path}"
 msgstr "Το αρχείο εισόδου δεν υπάρχει πλέον: {path}"
 
-#: src/retroshine/gui/preview_widget.py:230
+#: src/retroshine/gui/preview_widget.py:278
 #, python-brace-format
 msgid "Output file does not exist yet: {path}"
 msgstr "Το αρχείο εξόδου δεν υπάρχει ακόμα: {path}"
 
-#: src/retroshine/gui/preview_widget.py:465
+#: src/retroshine/gui/preview_widget.py:508
 #, python-brace-format
 msgid "Error: File not found: {path}"
 msgstr "Σφάλμα: Το αρχείο δεν βρέθηκε: {path}"
 
-#: src/retroshine/gui/preview_widget.py:523
-#: src/retroshine/gui/preview_widget.py:531
+#: src/retroshine/gui/preview_widget.py:568
+#: src/retroshine/gui/preview_widget.py:576
 #, python-brace-format
 msgid "Error: Could not load image {path}"
 msgstr "Σφάλμα: Δεν ήταν δυνατή η φόρτωση της εικόνας {path}"
 
-#: src/retroshine/gui/preview_widget.py:561
+#: src/retroshine/gui/preview_widget.py:597
 #, python-brace-format
 msgid "Showing {filename}"
 msgstr "Εμφάνιση {filename}"
 
-#: src/retroshine/gui/preview_widget.py:613
+#: src/retroshine/gui/preview_widget.py:693
 #, python-brace-format
 msgid "Processing preview for {filename}"
 msgstr "Δημιουργία προεπισκόπησης για {filename}"
 
-#: src/retroshine/gui/preview_widget.py:661
+#: src/retroshine/gui/preview_widget.py:741
 #, python-brace-format
 msgid "Error: {message}"
 msgstr "Σφάλμα: {message}"
 
-#: src/retroshine/gui/preview_widget.py:671
+#: src/retroshine/gui/preview_widget.py:751
 msgid "Preview generated for"
 msgstr "Η προεπισκόπηση δημιουργήθηκε για"
 
-#: src/retroshine/gui/preview_widget.py:786
+#: src/retroshine/gui/preview_widget.py:870
 #, python-brace-format
 msgid "Error: display profile not found: {icc_path}"
-msgstr "Σφάλμα: το προφίλ οθόνης δεν βρέθηκε: {icc_path}"
+msgstr "Σφάλμα: Δεν βρέθηκε το προφίλ οθόνης: {icc_path}"
 
-#: src/retroshine/gui/preview_widget.py:904
+#: src/retroshine/gui/preview_widget.py:988
 msgid "Preview generated successfully"
 msgstr "Η προεπισκόπηση δημιουργήθηκε με επιτυχία"
 
-#: src/retroshine/gui/preview_widget.py:904
+#: src/retroshine/gui/preview_widget.py:988
 msgid "Failed to generate preview"
 msgstr "Αποτυχία δημιουργίας προεπισκόπησης"
 
-#: src/retroshine/utils/autolevels_wrapper.py:136
+#: src/retroshine/utils/autolevels_wrapper.py:139
 msgid "AutoLevels processing complete"
-msgstr "Η επεξεργασία AutoLevels ολοκληρώθηκε"
+msgstr "Η επεξεργασία με το AutoLevels ολοκληρώθηκε"
 
