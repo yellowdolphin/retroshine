@@ -47,8 +47,8 @@ dpkg-deb --build retroshine
 cd -
 
 if [ -f build/retroshine.deb ]; then
-    mv build/retroshine.deb dist/retroshine_${version}_amd64.deb
-    echo "successfully built dist/retroshine_${version}_amd64.deb"
+    mv build/retroshine.deb dist/retroshine_${version}rc_amd64.deb
+    echo "successfully built dist/retroshine_${version}rc_amd64.deb"
 else
     echo "debian package build failed"
 fi

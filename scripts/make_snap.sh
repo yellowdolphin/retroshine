@@ -106,13 +106,27 @@ cd build
 echo "Building snap package..."
 set +e
 snapcraft clean && snapcraft -v pack > craft.log 2>&1
+#snapcraft -v pack > craft.log 2>&1
 set -e
 cd -
 
 if [ -f "build/retroshine_${version}_amd64.snap" ]; then
     mv "build/retroshine_${version}_amd64.snap" "dist/retroshine_${version}rc_amd64.snap"
     echo "Successfully built dist/retroshine_${version}rc_amd64.snap"
+    echo 'To submit to snapstore:'
+    echo "  mv dist/retroshine_${version}rc_amd64.snap dist/retroshine_${version}_amd64.snap"
+    echo '  snapcraft login'
+    echo "  snapcraft upload --release=stable dist/retroshine_${version}_amd64.snap"
 else
     echo "Snap package build failed"
+    cat build/craft.log
+    echo
+    echo "see leftover containers with"
+    echo "    sudo lxc list --project snapcraft"
 fi
 echo "Logfile: build/craft.log"
+echo "Cleanup LXD containers:"
+echo "    lxc list --project snapcraft"
+echo "    lxc list --project snapcraft '^snapcraft-retroshine-amd64-.*$' status=stopped --format csv -c n | xargs"
+echo "    lxc list --project snapcraft '^snapcraft-retroshine-amd64-.*$' status=stopped --format csv -c n | xargs -r lxc delete --project snapcraft"
+

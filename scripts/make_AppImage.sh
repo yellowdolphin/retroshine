@@ -59,13 +59,14 @@ if [ ! -f "$HOME/.local/share/applications/retroshine.desktop" ] && \
             sudo cp "$APPIMAGE_PATH" "/opt/retroshine/retroshine.AppImage"
 
             # Copy desktop file (sudo has no access to files inside AppDir)
-            cp "$APPDIR/retroshine.desktop" /tmp/
-            sudo mv /tmp/retroshine.desktop /usr/share/applications/
-            sudo sed -i 's/retroshine$/retroshine.png/' /usr/share/applications/retroshine.desktop
+            install_tmp="$(mktemp -d)" || exit 1
+            cp "$APPDIR/retroshine.desktop" "$install_tmp/" || exit 1
+            sudo mv "$install_tmp/retroshine.desktop" /usr/share/applications/ || exit 1
+            sudo sed -i 's|^Exec=.*|Exec=/opt/retroshine/retroshine.AppImage|; s|^Icon=.*|Icon=/opt/retroshine/retroshine.png|' /usr/share/applications/retroshine.desktop
 
             # Copy icon (sudo has no access to files inside AppDir)
-            cp "$APPDIR/opt/retroshine/retroshine.png" /tmp/
-            sudo mv /tmp/retroshine.png /opt/retroshine/
+            cp "$APPDIR/opt/retroshine/retroshine.png" "$install_tmp/" || exit
+            sudo mv "$install_tmp/retroshine.png" /opt/retroshine/ || exit 1
 
             zenity --info --width=400 --text="RetroShine has been installed in /opt/retroshine.\nUse the Uninstall button in RetroShine for clean removal."
         else
@@ -92,7 +93,7 @@ fi
 # Run the PyInstaller app
 HERE="$(dirname "$(readlink -f "${0}")")"
 export PATH="${HERE}"/usr/bin/:"${PATH}"
-export LD_LIBRARY_PATH="${HERE}/usr/lib/x86_64-linux-gnu:${LD_LIBRARY_PATH}"
+export LD_LIBRARY_PATH="${HERE}/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
 exec "$APPDIR/usr/bin/retroshine" "$@"
 EOF
 chmod +x ${AppDir}/AppRun
@@ -100,10 +101,13 @@ chmod +x ${AppDir}/AppRun
 cat << 'EOF' > ${AppDir}/retroshine.desktop
 [Desktop Entry]
 Name=RetroShine
-Exec=/opt/retroshine/retroshine.AppImage
-Icon=/opt/retroshine/retroshine
+Exec=retroshine
+Icon=retroshine
 Type=Application
-Categories=Graphics;
+Terminal=false
+StartupNotify=true
+StartupWMClass=retroshine
+Categories=Graphics;Photography;
 EOF
 
 # uninstaller for global installs
@@ -119,4 +123,4 @@ cp icons/icon128.png "${AppDir}/retroshine.png"
 ln -s retroshine.png "${AppDir}/.DirIcon"
 
 echo "Running appimagetool to create AppImage file system..."
-ARCH=x86_64 appimagetool-x86_64.AppImage $AppDir dist/RetroShine-${version}-x86_64.AppImage
+ARCH=x86_64 appimagetool-x86_64.AppImage $AppDir dist/RetroShine-${version}rc-x86_64.AppImage
