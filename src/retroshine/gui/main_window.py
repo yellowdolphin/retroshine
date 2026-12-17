@@ -23,11 +23,11 @@ class MainWindow(QMainWindow):
         super().__init__()
 
         self.resize(*window_size)
-        self.setMinimumSize(1366, 768)  # allows window to be smaller (squeeze)
+        #self.setMinimumSize(1366, 720)  # allows window to be squeezed (smaller) on wayland but not X11
 
         self.setWindowTitle("RetroShine")
-        icon_path = resource_path('_internal/icons/icon128.png')
-        self.setWindowIcon(QIcon(str(icon_path)))  # On GNOME there are no title bar icons
+        icon_path = resource_path('icons/icon128.png')
+        self.setWindowIcon(QIcon(str(icon_path)))  # on GNOME there are no title bar icons
 
         # Create splitter for resizable panels
         splitter = QSplitter(Qt.Orientation.Horizontal)
@@ -81,18 +81,6 @@ class MainWindow(QMainWindow):
         self.file_panel.progress_bar_updated.connect(self.file_panel.progress_bar.setValue)
 
         print("Signal connection complete.")
-
-        # Don't use tempfile.gettempdir(): causes access violation in snaps
-        # Use tempfile.mkdtemp(prefix="retroshine_cache_") instead
-
-        # Test ways to convert fuse paths
-        #print("Environment variables:")
-        #import os
-        #for key, value in os.environ.items():
-        #    if not ('/user/' in value or f'{os.environ['USER']}' in value):
-        #        continue
-        #    print(f"{key:<20}: {value}")
-        #print("realpath:", os.path.realpath(__file__))
 
         # Resume last session
         self.restore_session_data()

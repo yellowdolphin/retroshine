@@ -1,1 +1,1 @@
-"""RetroShine GUI components""" 
+"""RetroShine GUI components"""

@@ -354,7 +354,7 @@ class ControlPanel(QWidget):
         self.model_combo = QComboBox()
 
         # Scan for model files
-        models_dir = resource_path("_internal/models")
+        models_dir = resource_path("models")
         if models_dir.exists():
             for model_file in sorted(models_dir.glob("*.onnx")):
                 self.model_combo.addItem(model_file.name, str(model_file))
@@ -364,6 +364,7 @@ class ControlPanel(QWidget):
                 _("No Curve Models Found"),
                 "\n\n".join([
                     _("No curve model files (*.onnx) were found in the models directory."),
+                    str(models_dir),
                     _("Automatic Curve Correction will not be available."),
                     _("Please download a curve model file and place it in the models directory."),
                 ]),
@@ -512,10 +513,10 @@ class ControlPanel(QWidget):
         # Add logo
         logo_label = QLabel()
         icon_size = 64 if small_screen else 128
-        logo_pixmap = QPixmap(str(resource_path(f"_internal/icons/icon{icon_size}.png")))
+        logo_pixmap = QPixmap(str(resource_path(f"icons/icon{icon_size}.png")))
         if logo_pixmap.isNull():
             print("DEBUG: logo_pixmap is null")
-            icon_path = resource_path(f"_internal/icons/icon{icon_size}.png")
+            icon_path = resource_path(f"icons/icon{icon_size}.png")
             print(f"icon path: {icon_path}")
             print(f"exists: {icon_path.exists()}")
         logo_label.setPixmap(logo_pixmap)
@@ -606,10 +607,10 @@ class ControlPanel(QWidget):
         ask_before_processing_combo_layout = QHBoxLayout()
         ask_before_processing_label = QLabel(_("Ask before processing files"))
         self.ask_before_processing = QComboBox()
-        self.ask_before_processing.addItem(_("Always"))
-        self.ask_before_processing.addItem(_("Only if files are overwritten"))
-        self.ask_before_processing.addItem(_("Only if input and output folder are identical"))
-        self.ask_before_processing.addItem(_("Never"))
+        self.ask_before_processing.addItem(_("Always"), userData="always")
+        self.ask_before_processing.addItem(_("Only if files are overwritten"), userData="only if files are overwritten")
+        self.ask_before_processing.addItem(_("Only if input and output folder are identical"), userData="only if input and output folder are identical")
+        self.ask_before_processing.addItem(_("Never"), userData="never")
         self.ask_before_processing.currentIndexChanged.connect(self._on_parameters_changed)
         ask_before_processing_layout.addWidget(ask_before_processing_label)
         ask_before_processing_combo_layout.addStretch()

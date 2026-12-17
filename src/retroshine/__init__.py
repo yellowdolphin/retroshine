@@ -1,1 +1,1 @@
-"""RetroShine - GUI application for autolevels image processing""" 
+"""RetroShine - GUI application for autolevels image processing"""

@@ -13,7 +13,8 @@
     {"code": "sv_SE", "name": "Swedish", "native_name": "Svenska"},
     {"code": "fi_FI", "name": "Finnish", "native_name": "Suomi"},
     {"code": "cs_CZ", "name": "Czech", "native_name": "Čeština"},
-    {"code": "el_GR", "name": "Greek", "native_name": "Νέα Ελληνικά"}
+    {"code": "el_GR", "name": "Greek", "native_name": "Νέα Ελληνικά"},
+    {"code": "hu_HU", "name": "Hungarian", "native_name": "Magyar"}
   ],
   "default_language": "en"
 }

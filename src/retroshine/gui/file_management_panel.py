@@ -1,8 +1,7 @@
 import os
 from pathlib import Path
 from PIL import Image
-
-import threading
+from concurrent.futures import Future
 
 from retroshine.i18n import _
 from PyQt6.QtWidgets import (
@@ -16,128 +15,111 @@ from PyQt6.QtWidgets import (
     QLabel,
     QFrame,
     QHBoxLayout,
-    QFileDialog,
     QProgressBar,
     QMessageBox,
     QComboBox,
     QAbstractItemView,
 )
-from PyQt6.QtCore import pyqtSignal, Qt, QDir, QThread, QLocale, QObject, QCollator
+from PyQt6.QtCore import pyqtSignal, Qt, QDir, QThread, QObject, QCollator, pyqtSlot
 from retroshine.utils.autolevels_wrapper import process_image
-#from retroshine.utils.async_processor import AsyncProcessor
-from retroshine.utils.packaging import resource_path
+from retroshine.utils.session import DeFuse, get_existing_directory
 from autolevels import next_free_path
 
 
-class DeFuse():
-    map = {}
-
-    @classmethod
-    def get_ui_path(cls, path):
-        # TODO: remove this once xdg-desktop-portal 1.19 is out
-        if not str(path).startswith("/run/user/"):
-            return path
-
-        s = str(path) if isinstance(path, Path) else path
-        s = '/'.join(s.split('/')[6:])
-        home_path = os.getenv("SNAP_REAL_HOME")
-        if home_path:
-            s = home_path + "/" + s
-
-        cls.map[s] = str(path)
-
-        return Path(s) if isinstance(path, Path) else s
-
-    @classmethod
-    def get_portal_path(cls, path):
-        # TODO: remove this once xdg-desktop-portal 1.19 is out
-        if str(path) in cls.map:
-            s = cls.map[str(path)]
-            return Path(s) if isinstance(path, Path) else s
-        return path
-
-
 class Worker(QObject):
-    """Thread for calling autolevels on multiple images and --model option"""
-    error_occurred = pyqtSignal(str, str, object)
-    last_one_failed = pyqtSignal(str)
-    wrap_up_after_error = pyqtSignal()
-    finished = pyqtSignal()
-    callback_invoke = pyqtSignal(str, bool, str)
+    """Run a batch and report file results to the GUI."""
 
-    def __init__(self, panel,
-                 input_paths: str, input_folder: str, parameters: dict,
-                 output_folder: str = None, output_suffix: str = None,
-                 loaded_model = None,
-                 callback: callable = None):
+    error_occurred = pyqtSignal(str, str, object)
+    callback_invoke = pyqtSignal(str, bool, str)
+    finished = pyqtSignal(str, str)  # outcome, optional detail
+
+    def __init__(
+        self,
+        input_paths: list[str],
+        input_folder: str,
+        parameters: dict,
+        output_folder: str | None = None,
+        output_suffix: str | None = None,
+        loaded_model=None,
+    ):
         super().__init__()
-        self.panel = panel
         self.input_paths = input_paths
         self.input_folder = input_folder
         self.parameters = parameters
         self.output_folder = output_folder
         self.output_suffix = output_suffix
         self.loaded_model = loaded_model
-        self.callback = callback
-        self._resume = True  # continue/resume processing
-        self._resume_all = False # always continue on errors
-        #assert callback is not None, 'callback is None!'  # DEBUG
+        self._num_processed = 0
 
+    def _report_file(self, input_path, success, message) -> bool:
+        self._num_processed += 1
+        self.callback_invoke.emit(str(input_path), success, str(message))
+        return not QThread.currentThread().isInterruptionRequested()
+
+    @pyqtSlot()
     def run(self):
-        input_paths = self.input_paths
-        self._resume = True
-        self._resume_all = False
+        self._num_processed = 0
+        always_continue = False
+        outcome = "failed"
+        detail = ""
+        thread = QThread.currentThread()
+
         try:
-            for _attempts in range(100):
-                success, message = process_image(input_paths, self.input_folder, self.parameters,
-                    self.output_folder, self.output_suffix, self.loaded_model, self.callback)
+            for _attempt in range(1000):
+                if thread.isInterruptionRequested():
+                    outcome = "stopped"
+                    return
+
+                success, message = process_image(
+                    self.input_paths[self._num_processed:],
+                    self.input_folder,
+                    self.parameters,
+                    self.output_folder,
+                    self.output_suffix,
+                    self.loaded_model,
+                    self._report_file,
+                )
 
                 if success:
+                    outcome = "complete"
                     return
-                elif 'user abort' in message:
-                    print("worker shutting down after user abort")
+
+                if "user abort" in message:
+                    outcome = "stopped"
                     return
-                else:
-                    # Get input_path of the image that triggered the error and some stats
-                    num_processed = int(self.panel.completed_files)
-                    input_path = self.input_paths[num_processed]
-                    num_total = int(len(self.input_paths))
-                    num_errors = int(self.panel.files_with_errors)
 
-                    # Update progress bar, status bar via signal to main thread
-                    self.callback_invoke.emit(input_path, False, message)
-                    num_processed += 1
-                    num_errors += 1
+                # process_image returned a failure before reporting this file.
+                input_path = self.input_paths[self._num_processed]
+                keep_going = self._report_file(input_path, False, message)
 
-                    if num_processed == num_total:
-                        # The last image in batch failed, the callback has already wrapped up.
-                        # Don't ask the user what to do, just inform (without blocking) via status update
-                        messages = []
-                        messages.append(_("Batch processing complete."))
-                        messages.append(_("{N} files processed, {M} with errors.").format(N=num_processed, M=num_errors))
-                        messages.append(_("Last one with {error_message}").format(error_message=message))
-                        self.last_one_failed.emit(" ".join(messages))
+                if self._num_processed == len(self.input_paths):
+                    outcome = "complete"
+                    detail = message
+                    return
+
+                if not keep_going:
+                    outcome = "stopped"
+                    return
+
+                if not always_continue:
+                    reply = Future()
+                    self.error_occurred.emit(message, str(input_path), reply)
+                    decision = reply.result()
+
+                    if decision == "abort" or thread.isInterruptionRequested():
+                        outcome = "stopped"
                         return
 
-                    if not self._resume_all:
-                        # Ask user whether to resume or abort
-                        event = threading.Event()
-                        self.error_occurred.emit(message, input_path, event)
-                        event.wait()  # worker blocks here until main thread responds
+                    always_continue = decision == "always_continue"
 
-                    if self._resume:
-                        input_paths = self.input_paths[num_processed:]
-                    else:
-                        self.wrap_up_after_error.emit()
-                        return
+            detail = _("Batch interuption limit reached.")
 
-        except Exception as e:
-            print(f"autolevels_wrapper.process_image raised an Exception: {e}")
-            self.callback(input_path, False, str(e))
-            self.wrap_up_after_error.emit()
+        except Exception as exc:
+            detail = str(exc)
+            print(f"autolevels_wrapper.process_image raised an exception: {exc}")
 
         finally:
-            self.finished.emit()
+            self.finished.emit(outcome, detail)
 
 
 class FileManagementPanel(QWidget):
@@ -275,10 +257,6 @@ class FileManagementPanel(QWidget):
         layout.addWidget(self.progress_bar)
         layout.addLayout(write_layout)
 
-        # Create async processor for batch processing (no --model)
-        #self.async_processor = AsyncProcessor(max_threads=2)
-        #self.async_processor.processing_complete.connect(self._on_batch_processing_complete)
-
         # Tracking variables for batch processing
         self.total_files = 0
         self.completed_files = 0
@@ -287,35 +265,33 @@ class FileManagementPanel(QWidget):
 
         # Panel default state
         self.defaults = {
-            "folder_path": "",
+            "folder_path_portal": "",
             "file_filter": "*.*",
             "filter_combo": 1,
-            "output_dir": "",
+            "output_dir_portal": "",
             "output_suffix": "",
         }
 
     def _browse_folder(self):
-        # print(f'trying to open QFileDialog.getExistingDirectory with dir="{self.folder_path_portal}"...')
-        s = QFileDialog.getExistingDirectory(
+        start_folder = self.folder_path_portal or os.getenv('SNAP_REAL_HOME') or QDir.homePath()
+        s = get_existing_directory(
             self,
             _("Select Input Folder"),
-            self.folder_path_portal or os.getenv('SNAP_REAL_HOME') or QDir.homePath()
+            start_folder,
         )
-        # print("return value:", s)
         self.folder_path_portal = s or self.folder_path_portal  # keep if cancelled
-        folder_path_ui = DeFuse.get_ui_path(self.folder_path_portal)  # make transparent once xdg-desktop-portal 1.19 is out
+        folder_path_ui = DeFuse.get_ui_path(self.folder_path_portal)
         self.folder_path.setText(folder_path_ui)
 
     def _browse_output_dir(self):
-        # print(f"opening QFileDialog.getExistingDirectory with dir={dir}")
-        s = QFileDialog.getExistingDirectory(
+        start_folder = self.output_dir_portal or self.folder_path_portal or os.getenv('SNAP_REAL_HOME') or QDir.homePath()
+        s = get_existing_directory(
             self,
             _("Select Output Directory"),
-            self.output_dir_portal or self.folder_path_portal or os.getenv('SNAP_REAL_HOME') or QDir.homePath()
+            start_folder,
         )
-        # print("return value:", s)
         self.output_dir_portal = s or self.output_dir_portal  # keep if cancelled
-        output_dir_ui = DeFuse.get_ui_path(self.output_dir_portal)  # make transparent once xdg-desktop-portal 1.19 is out
+        output_dir_ui = DeFuse.get_ui_path(self.output_dir_portal)
         self.output_dir.setText(output_dir_ui)
 
     def _update_file_filter(self, current_text):
@@ -334,7 +310,6 @@ class FileManagementPanel(QWidget):
         self.output_list.clear()
 
         # Get input folder and filter
-        # print(f"Updating input folder, portal: {self.folder_path_portal} ui: {self.folder_path.text()}")
         self.folder_path_portal = DeFuse.get_portal_path(self.folder_path.text())
         folder = self.folder_path_portal
         if not folder:
@@ -349,7 +324,6 @@ class FileManagementPanel(QWidget):
         patterns = pattern_str.split('|')
 
         # Get output directory (use input directory if not specified)
-        # print(f"Updating outdir, portal: {self.output_dir_portal}, ui: {self.output_dir.text()}")
         self.output_dir_portal = DeFuse.get_portal_path(self.output_dir.text())
         output_dir = Path(self.output_dir_portal) if self.output_dir_portal else folder_path
 
@@ -408,7 +382,14 @@ class FileManagementPanel(QWidget):
             # Add to output list with status indicator
             exists = output_path.exists()
             status = "[✓]" if exists else "[✗]"
-            item_text = f"{status} {output_path if self.show_output_path else output_path.name}"
+            if self.show_output_path:
+                # DeFuse does not work on non-existing output files, replace output_dir-part instead
+                rel_path = output_path.relative_to(output_dir)
+                output_dir_ui = self.output_dir.text() or self.folder_path.text()
+                display_path = os.path.join(output_dir_ui, rel_path)
+                item_text = f"{status} {display_path}"
+            else:
+                item_text = f"{status} {output_path.name}"
             item = QListWidgetItem(item_text)
             item.setData(Qt.ItemDataRole.UserRole, str(output_path))
             self.output_list.addItem(item)
@@ -448,19 +429,6 @@ class FileManagementPanel(QWidget):
             if idx.row() < self.output_list.count():
                 self.output_list.item(idx.row()).setSelected(True)
         self.output_list.blockSignals(False)
-
-        # Debug: What is the current item after multi-selection?
-        if False:
-            print("\ncurrent input_list properties:")
-            print(f"  currentRow: {self.input_list.currentRow()}")  # int (last clicked)
-            print(f"  currentItem: {self.input_list.currentItem()}")  # QListWidgetItem
-            print(f"  currentIndex: {self.input_list.currentIndex()}")  # QModelIndex
-
-            print("\ncurrent output_list properties:")
-            print(f"  currentRow: {self.output_list.currentRow()}")  # -1
-            print(f"  currentItem: {self.output_list.currentItem()}")  # None
-            print(f"  currentIndex: {self.output_list.currentIndex()}")  # is input_list currentIndex!
-            return
 
         # Emit signal to update preview if a single item is selected
         current = self.input_list.currentItem()
@@ -511,13 +479,13 @@ class FileManagementPanel(QWidget):
         N = len(indices)
 
         # Confirm with the user based on ask_before_processing setting
-        ask_mode = main_window.control_panel.ask_before_processing.currentText()
+        ask_mode = main_window.control_panel.ask_before_processing.currentData()
         should_ask = False
         num_overwitten = 0
         input_and_output_folder_are_identical = Path(self.output_dir_portal) == Path(self.folder_path_portal)
-        if ask_mode == "Always":
+        if ask_mode == "always":
             should_ask = True
-        elif ask_mode == "Only if files are overwritten":
+        elif ask_mode == "only if files are overwritten":
             # Check if any output files already exist
             for i in indices:
                 item = self.output_list.item(i)
@@ -525,15 +493,15 @@ class FileManagementPanel(QWidget):
                 if output_path.exists():
                     should_ask = True
                     num_overwitten += 1
-        elif ask_mode == "Only if input and output folder are identical":
+        elif ask_mode == "only if input and output folder are identical":
             if self.output_dir_portal is None or input_and_output_folder_are_identical:
                 should_ask = True
 
         if should_ask:
             message = _("Process {N} images with current settings?\n\n"
-                "Outputs will be written to \n  {filename}").format(
+                "Outputs will be written to \n  {folder}").format(
                     N=N,
-                    filename=self.output_dir_portal or 'original folder')
+                    folder=self.output_dir.text() or 'original folder')
             if input_and_output_folder_are_identical:
                 message += _("\n\nInput and Output Folder are the same")
             if num_overwitten > 0:
@@ -574,50 +542,81 @@ class FileManagementPanel(QWidget):
         input_paths = [self.input_list.item(i).text() for i in indices]
 
         # If free curve model(s) are used, process all images in a single autolevels run
-        #if "model" in self.current_parameters and self.current_parameters["model"]:
-        if True:  # use for all batch processing
+        thread = QThread()
+        worker = Worker(
+            input_paths,
+            folder_path,
+            parameters=self.current_parameters,
+            output_folder=self.output_dir_portal,
+            output_suffix=self.output_suffix.text(),
+        )
 
-            # Run autolevels with batch-processing callback
-            self.batch_processor_with_model_thread = QThread()
-            self.batch_processor_with_model_worker = Worker(
-                self,
-                input_paths,
-                folder_path,
-                parameters=self.current_parameters,
-                output_folder=self.output_dir_portal,
-                output_suffix=self.output_suffix.text(),
-                callback=self._on_batch_processing_complete
-            )
-            self.batch_processor_with_model_worker.moveToThread(self.batch_processor_with_model_thread)
+        self.batch_processor_with_model_thread = thread
+        self.batch_processor_with_model_worker = worker
+        worker.moveToThread(thread)
 
-            self.batch_processor_with_model_thread.started.connect(self.batch_processor_with_model_worker.run)
-            self.batch_processor_with_model_worker.error_occurred.connect(self._on_batch_processing_error)
-            self.batch_processor_with_model_worker.last_one_failed.connect(self._on_last_batch_image_failed)
-            self.batch_processor_with_model_worker.wrap_up_after_error.connect(self._wrap_up_after_processing_error)
-            self.batch_processor_with_model_worker.callback_invoke.connect(self._on_batch_processing_complete)
-            self.batch_processor_with_model_worker.finished.connect(self.batch_processor_with_model_thread.quit)
-            self.batch_processor_with_model_worker.finished.connect(self.batch_processor_with_model_worker.deleteLater)
-            self.batch_processor_with_model_thread.finished.connect(self.batch_processor_with_model_thread.deleteLater)
+        queued = Qt.ConnectionType.QueuedConnection
+        thread.started.connect(worker.run)
+        worker.callback_invoke.connect(self._on_batch_processing_complete, queued)
+        worker.error_occurred.connect(self._on_batch_processing_error, queued)
+        worker.finished.connect(self._report_batch_outcome, queued)
+        worker.finished.connect(thread.quit)
+        thread.finished.connect(worker.deleteLater)
+        thread.finished.connect(self._reset_batch_ui, queued)
+        thread.finished.connect(worker.deleteLater)
+        thread.finished.connect(self._reset_batch_ui, Qt.ConnectionType.QueuedConnection)
 
-            self.batch_processor_with_model_thread.start()
-            return
-
-        # Queue all files for async processing
-        #for input_path in input_paths:
-        #    self.async_processor.process_image(
-        #        process_image,
-        #        input_path,
-        #        folder_path,
-        #        self.current_parameters,
-        #        output_folder=self.output_dir_portal,
-        #        output_suffix=self.output_suffix.text()
-        #    )
+        thread.start()
 
     def _abort_processing(self):
-        """Stop image processing after the currently processed image"""
-        if hasattr(self, 'batch_processor_with_model_worker'):
-            self.batch_processor_with_model_worker._resume = False
-        self.abort_button.setEnabled(False)  # disable while waiting for worker shutdown
+        thread = getattr(self, "batch_processor_with_model_thread", None)
+        if thread is not None:
+            thread.requestInterruption()
+            self.abort_button.setEnabled(False)
+
+    @pyqtSlot(str, str)
+    def _report_batch_outcome(self, outcome, detail):
+        if outcome == "complete":
+            heading = _("Batch processing complete.")
+        elif outcome == "stopped":
+            heading = _("Batch processing stopped.")
+        else:
+            heading = _("Batch processing aborted.")
+
+        if self.files_with_errors:
+            counts = _("{N} files processed, {M} with errors.").format(
+                N=self.completed_files,
+                M=self.files_with_errors,
+            )
+        else:
+            counts = _("{N} files processed.").format(N=self.completed_files)
+
+        messages = [heading, counts]
+        if detail:
+            if outcome == "complete":
+                messages.append(_("Last one with {error_message}").format(
+                    error_message=detail,
+                ))
+            else:
+                messages.append(detail)
+
+        self.status_updated.emit(" ".join(messages))
+
+    @pyqtSlot()
+    def _reset_batch_ui(self):
+        thread = self.batch_processor_with_model_thread
+        if thread is None or self.sender() is not thread:
+            return
+
+        thread.wait()
+        thread.deleteLater()
+
+        self.batch_processor_with_model_worker = None
+        self.batch_processor_with_model_thread = None
+        self.write_selected_button.show()
+        self.write_all_button.show()
+        self.abort_button.hide()
+        self.progress_bar.hide()
 
     def _on_batch_processing_complete(self, input_path, success, message):
         """Called when a batch processing task completes.
@@ -632,10 +631,11 @@ class FileManagementPanel(QWidget):
 
         # Update status
         status = _("Processed {n}/{N}: ").format(n=self.completed_files, N=self.total_files)
+        input_path_ui = DeFuse.get_ui_path(input_path)
         if success:
-            status += str(input_path) + _(" - Success")
+            status += str(input_path_ui) + _(" - Success")
         else:
-            status += str(input_path) + _(" - Failed: ") + str(message)
+            status += str(input_path_ui) + _(" - Failed: ") + str(message)
             self.files_with_errors += 1
             print(message)  # console output for debugging
 
@@ -654,69 +654,51 @@ class FileManagementPanel(QWidget):
                 if input_list_file_name == Path(input_path).name:
                     exists = output_path.exists()
                     status = "[✓]" if exists else "[✗]"
-                    item_text = f"{status} {output_path if self.show_output_path else output_path.name}"
+                    # DeFuse is slow and does not work on non-existing output files, just replace status
+                    display_path = item.text()[4:]
+                    item_text = f"{status} {display_path}" if self.show_output_path else f"{status} {output_path.name}"
                     item.setText(item_text)
+
+                    # Emit signal to update output view if it shows this image
+                    if success and exists:
+                        main_window = self.window()
+                        preview_panel = main_window.preview
+                        view_mode = preview_panel.current_view_mode
+                        displayed_output = preview_panel.current_output_path  # FUSE path
+                        if view_mode == "output" and displayed_output == output_path:
+                            self.file_selected.emit(input_path, output_path)
                     break
 
-        # Wrap up on user abort or when all files have been processed
-        if hasattr(self, 'batch_processor_with_model_worker'):
-            aborted = self.batch_processor_with_model_worker._resume is False
-        else:
-            aborted = False
-        if aborted or self.completed_files >= self.total_files:
-            self.write_selected_button.show()
-            self.write_all_button.show()
-            self.abort_button.hide()
-            messages = []
-            messages.append(_("Batch processing stopped.") if aborted else _("Batch processing complete."))
-            if self.files_with_errors > 0:
-                messages.append(_("{N} files processed, {M} with errors.").format(N=self.completed_files, M=self.files_with_errors))
-            else:
-                messages.append(_("{N} files processed.").format(N=self.completed_files))
-            self.status_updated.emit(' '.join(messages))
-            self.progress_bar.hide()
-            return False if aborted else True
-        else:
-            return True
-
-    def _on_batch_processing_error(self, message: str, input_path: str, event: threading.Event):
+    @pyqtSlot(str, str, object)
+    def _on_batch_processing_error(self, message, input_path, reply):
         """Handle batch processing error when autolevels was called with --model option and multiple input files"""
-        # Ask user whether to continue
-        msgBox = QMessageBox(self.window())
-        msgBox.setText(_("Batch Processing Error"))
-        msgBox.setInformativeText(
-            _('Processing of “{file}” failed.\n\n{error_message}').format(
-                file=input_path,
-                error_message=message))
-        continueButton = msgBox.addButton(_("Continue"), QMessageBox.ButtonRole.AcceptRole)
-        continue_allButton = msgBox.addButton(_("Always Continue"), QMessageBox.ButtonRole.YesRole)
-        abortButton = msgBox.addButton(_("Abort"), QMessageBox.ButtonRole.RejectRole)
-        msgBox.setDefaultButton(continueButton)
-        msgBox.layout().setColumnMinimumWidth(1, 500)
-        msgBox.exec()
+        decision = "abort"
+        try:
+            thread = self.batch_processor_with_model_thread
+            if thread is None or thread.isInterruptionRequested():
+                return
 
-        self.batch_processor_with_model_worker._resume_all = (msgBox.clickedButton() == continue_allButton)
-        self.batch_processor_with_model_worker._resume = (msgBox.clickedButton() in {continueButton, continue_allButton})
-        event.set()  # unblocks the worker
+            # Ask user whether to continue
+            msgBox = QMessageBox(self.window())
+            msgBox.setText(_("Batch Processing Error"))
+            msgBox.setInformativeText(
+                _('Processing of “{file}” failed.\n\n{error_message}').format(
+                    file=input_path,
+                    error_message=message))
+            continueButton = msgBox.addButton(_("Continue"), QMessageBox.ButtonRole.AcceptRole)
+            continue_allButton = msgBox.addButton(_("Always Continue"), QMessageBox.ButtonRole.YesRole)
+            abortButton = msgBox.addButton(_("Abort"), QMessageBox.ButtonRole.RejectRole)
+            msgBox.setDefaultButton(continueButton)
+            msgBox.layout().setColumnMinimumWidth(1, 500)
+            msgBox.exec()
 
-    def _on_last_batch_image_failed(self, status_message: str):
-        self.status_updated.emit(status_message)
-
-    def _wrap_up_after_processing_error(self):
-        self.write_selected_button.show()
-        self.write_all_button.show()
-        self.abort_button.hide()
-        status_message = _("Batch processing aborted. {N} files processed, {M} with errors.").format(
-            N=self.completed_files,
-            M=self.files_with_errors)
-        self.status_updated.emit(status_message)
-        self.progress_bar.hide()
-
-    #def closeEvent(self, event):
-    #    """Clean up resources before closing."""
-    #    if hasattr(self, 'async_processor'):
-    #        self.async_processor.shutdown()
-    #    super().closeEvent(event)
+            clicked = msgBox.clickedButton()
+            if clicked == continue_allButton:
+                decision = "always_continue"
+            elif clicked == continueButton:
+                decision = "continue"
+        finally:
+            reply.set_result(decision)
 
     def get_processing_parameters(self) -> dict:
         """Get parameters needed for autolevels processing."""

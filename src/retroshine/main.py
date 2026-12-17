@@ -2,8 +2,15 @@
 import sys
 
 from PyQt6.QtWidgets import QApplication
+from PyQt6.QtCore import QLoggingCategory
+QLoggingCategory.setFilterRules("qt.qpa.wayland.textinput=false")  # avoid focus-change messages
+
 
 def main():
+    if sys.argv[1:] == ["--self-test"]:
+        from retroshine.self_test import run
+        sys.exit(run())
+
     app = QApplication(sys.argv)
 
     from retroshine import i18n  # import after app instantiation, before importing UI modules
@@ -15,9 +22,11 @@ def main():
     # Decide layout based on screen size
     screen = app.primaryScreen()
     if screen:
-        size = screen.availableSize()  # Wayland: same as size
+        size = screen.availableSize()
         if size.height() != screen.size().height():
             print(f"Info: detected availableSize {size}")
+            # X11: start_menu height is subtracted from availableSize
+            # Wayland: size and availableSize are the same
         screen_width = size.width()
         screen_height = size.height()
     else:
@@ -29,7 +38,7 @@ def main():
     if screen_width < 1600 or screen_height < 890:
         # Adapt to screensize of older laptops (1366x768)
         small_screen = True
-        window_size = 1366, 768 - max_window_decoration_height
+        window_size = min(1366, screen_width), min(768, screen_height) - max_window_decoration_height
     else:
         small_screen = False
         window_size = 1600, 890 - max_window_decoration_height

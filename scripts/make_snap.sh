@@ -13,6 +13,16 @@ fi
 if [ -d build ]; then rm -r build; fi
 mkdir -p build/snap
 cp -rp dist/RetroShine build/
+# wrapper with proper perl env for exiftool
+mv build/RetroShine/_internal/exiftool/exiftool build/RetroShine/_internal/exiftool/exiftool.pl
+cat << "EOF" > build/RetroShine/_internal/exiftool/exiftool
+#!/bin/bash
+# OK # PERL5LIB="$SNAP/usr/share/perl/5.38:$SNAP/usr/lib/x86_64-linux-gnu/perl-base:$SNAP/usr/lib/x86_64-linux-gnu/perl/5.38:$SNAP/etc/perl"
+PERL5LIB="$SNAP/usr/share/perl/5.38:$SNAP/usr/lib/x86_64-linux-gnu/perl-base:$SNAP/usr/lib/x86_64-linux-gnu/perl/5.38"
+export PERL5LIB
+exec $SNAP/usr/bin/perl $SNAP/usr/bin/_internal/exiftool/exiftool.pl "$@"
+EOF
+chmod +x build/RetroShine/_internal/exiftool/exiftool
 
 mkdir build/resources
 cp -rp icons build/resources/
@@ -41,7 +51,8 @@ description: |
   - Smart color correction based on image content
   - Optional manual correction tools for advanced users
   - Fast batch processing for entire folders
-  - Preserves JPEG quality and metadata
+  - Preserves EXIF, IPTC, XMP metadata and ICC profile
+  - Color management and 16-bit support
   - Simple interface – no editing experience needed
 
 grade: stable
@@ -77,6 +88,9 @@ parts:
     organize:
       RetroShine: usr/bin/retroshine
       _internal: usr/bin/_internal
+    stage-packages:
+      - perl       # for exiftool
+      - perl-base  # optional
 
   resources:
     plugin: dump

@@ -7,7 +7,7 @@ def init_gettext():
     language_code = locale.name()  # e.g., "de_DE"
     language = language_code.split('_')[0]
 
-    locale_path = resource_path("_internal/locale")
+    locale_path = resource_path("locale")
 
     translation = gettext.translation(
         "retroshine",

@@ -1,4 +1,12 @@
 # Changelog
+### v1.3.1
+Release date: 2026-11-06
+- Add flatpak pipeline with FUSE path translation (os.getxattr)
+- Fix: Window too tall on small displays
+- Fix: Alt+Tab crashes flatpak due to bundled libxkbcommon incompatibility
+- Fix: No keyboard input in flatpak (same cause)
+- Fix: Browser starts in incorrect folder (flatpak)
+
 ### v1.3.0
 Release date: 2026-07-12
 - Complete color management: source, target, display ICC profiles

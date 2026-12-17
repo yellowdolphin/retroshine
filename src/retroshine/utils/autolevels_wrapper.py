@@ -71,9 +71,13 @@ def process_image(input_paths: str, input_folder: str, parameters: dict,
         cmd.extend(["--model", parameters["model"]])
 
     # Always add exiftool path
-    exiftool_executable = 'exiftool.exe' if os.name == 'nt' else 'exiftool'
-    exiftool_path = resource_path(f'_internal/exiftool/{exiftool_executable}')
-    if exiftool_path:
+    exiftool_executable = "exiftool.exe" if os.name == "nt" else "exiftool"
+    exiftool_path = resource_path(f"exiftool/{exiftool_executable}")
+    if exiftool_path is None or not exiftool_path.is_file():
+        print(f"Warning: Bundled ExifTool not found: {exiftool_path}")
+    elif os.name != "nt" and not os.access(exiftool_path, os.X_OK):
+        print(f"Bundled ExifTool is not executable: {exiftool_path}")
+    else:
         cmd.extend(["--exiftool", str(exiftool_path)])
 
     if viewport:

@@ -1,4 +1,4 @@
-from multiprocessing import Value
+import os
 from types import SimpleNamespace
 import tempfile
 import threading
@@ -6,7 +6,6 @@ import h5py
 import numpy as np
 from PIL import Image, ImageCms
 import imageio.v3 as iio
-from io import BytesIO
 import lcms2
 import cv2
 
@@ -26,6 +25,7 @@ from PyQt6.QtCore import Qt, pyqtSignal, QThread, QObject
 from PyQt6.QtGui import QPixmap, QPalette, QImage, QColorSpace
 from pathlib import Path
 from retroshine.utils.autolevels_wrapper import process_image
+from retroshine.utils.session import DeFuse
 
 
 QIMAGE_FORMAT_TABLE = {
@@ -109,6 +109,9 @@ class PreviewWidget(QWidget):
         self.current_input_path = self.current_output_path = None
         self.current_parameters = {}
         self.model = ModelWrapper()
+
+        # don't use tempfile.gettempdir(): causes access violation in snaps,
+        # use tempfile.mkdtemp(prefix="retroshine_cache_") instead
         self.temp_dir = Path(tempfile.mkdtemp(prefix="retroshine_cache_"))
         print(f"Preview images will be cached in {self.temp_dir}")
         self.exported_curves = self.temp_dir / '.autolevels_exported_curves.h5'
@@ -180,7 +183,7 @@ class PreviewWidget(QWidget):
                     plot_data_item.setData(range(-1, 256), self.histograms[idx])
             else:
                 self.status_updated.emit(
-                    _("Input file does not exist anymore: {path}").format(path=input_path))
+                    _("Input file does not exist anymore: {path}").format(path=Path(input_path).name))
                 self.image_display.clear()
                 for plot_data_item in curve_plot[:3]:
                     plot_data_item.setData([])
@@ -224,7 +227,7 @@ class PreviewWidget(QWidget):
                     plot_data_item.setData(range(-1, 256), self.histograms[idx])
             else:
                 self.status_updated.emit(
-                    _("Output file does not exist yet: {path}").format(path=output_path))
+                    _("Output file does not exist yet: {path}").format(path=Path(output_path).name))
                 self.image_display.clear()
                 for plot_data_item in curve_plot[:3]:
                     plot_data_item.setData([])
@@ -259,7 +262,7 @@ class PreviewWidget(QWidget):
 
         DANGER: All preview images must have output_suffix '_al.jpg'.
         """
-        return self.temp_dir / (input_path.stem + '_al.jpg')
+        return self.temp_dir / (Path(input_path).stem + '_al.jpg')
 
     def update_preview(self, input_path: Path, output_path: Path):
         if not (input_path and output_path):
@@ -555,7 +558,7 @@ class PreviewWidget(QWidget):
             # Hence, test channel-equality, which takes ~1 ms for gray, much less for color images.
             self.is_grayscale = (array[..., 0] == array[..., 1]).all() and (array[..., 1] == array[..., 2]).all()
 
-        self.status_updated.emit(_("Showing {filename}").format(filename=path))
+        self.status_updated.emit(_("Showing {filename}").format(filename=DeFuse.get_ui_path(path)))
 
     def _resize_preview(self):
         # Skip if nothing is displayed or pixmap is not cached
@@ -603,11 +606,11 @@ class PreviewWidget(QWidget):
         current_params = self.current_parameters.copy()
         if not (input_path and output_path):
             return
-        if not input_path.is_absolute():
+        if not Path(input_path).is_absolute():
             raise ValueError("_show_processing: self.current_input_path must be absolute")
 
         # Update status but don't clear the current image
-        self.status_updated.emit(_("Processing preview for {filename}").format(filename=output_path))
+        self.status_updated.emit(_("Processing preview for {filename}").format(filename=output_path.name))
 
         # Make sure .autolevels_exported_curves.h5 exists
         self.exported_curves.touch(exist_ok=True)
@@ -665,11 +668,11 @@ class PreviewWidget(QWidget):
             if message:
                 self.status_updated.emit(message)
             else:
-                self.status_updated.emit(_("Preview generated for") + self.current_output_path)
+                self.status_updated.emit(_("Preview generated for") + self.current_output_path.name)
         else:
             # Why success and message "Processing complete" but preview file does not exist?
             print(f"Warning: Preview file does not exist at {preview_path}")
-            self.status_updated.emit(f"Processing failed, no preview for {input_path}.")
+            self.status_updated.emit(f"Processing failed, no preview for {Path(input_path).name}.")
             return
 
         # After showing the preview, update the curve_plot
@@ -846,10 +849,10 @@ class PreviewProcessor(QObject):
 
         # Make local copies for thread safety
         _process_func = process_func
-        _input_path = input_path.name
-        _input_folder = str(input_path.parent)
+        _input_path = Path(input_path).name
+        _input_folder = os.fspath(Path(input_path).parent)
         _params = params.copy() if params else {}
-        _output_folder = str(output_folder)
+        _output_folder = os.fspath(output_folder)
         _output_suffix = output_suffix
         _viewport = viewport
 

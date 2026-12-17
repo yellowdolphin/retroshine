@@ -1,1 +1,1 @@
-"""RetroShine utility functions""" 
+"""RetroShine utility functions"""

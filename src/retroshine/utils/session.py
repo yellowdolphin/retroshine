@@ -1,5 +1,70 @@
+import os
+import sys
+from pathlib import Path
+
 from PyQt6.QtWidgets import QDoubleSpinBox, QWidget, QLineEdit, QComboBox, QCheckBox, QSpinBox
+from PyQt6.QtCore import QUrl
+from PyQt6.QtWidgets import QDialog, QFileDialog
 from retroshine.custom.animated_toggle import AnimatedToggle
+
+
+class DeFuse:
+    _host_to_portal = {}
+
+    @classmethod
+    def get_ui_path(cls, path):
+        if sys.platform != "linux":
+            return path
+
+        original = os.fspath(path)
+
+        try:
+            raw = os.getxattr(
+                original,
+                "user.document-portal.host-path",
+            )
+        except OSError:
+            return path
+
+        host_path = os.fsdecode(raw.rstrip(b"\0"))
+        if not host_path:
+            return path
+
+        cls._host_to_portal[host_path] = original
+        return Path(host_path) if isinstance(path, Path) else host_path
+
+    @classmethod
+    def get_portal_path(cls, path):
+        portal_path = cls._host_to_portal.get(os.fspath(path))
+
+        if portal_path is None:
+            return path
+
+        return Path(portal_path) if isinstance(path, Path) else portal_path
+
+
+def get_existing_directory(parent, title, start_folder=""):
+    """Open file browser, return the selected directory, or an empty string on cancellation.
+
+    Set the initial directory after dialog construction to bypass Qt's
+    static-helper path validation, which can reject portal FUSE paths
+    when their parent directories are inaccessible inside the sandbox.
+
+    Use DeFuse's host path, when available, as the initial-location hint
+    to avoid portal versions translating a FUSE directory to its parent.
+    The selected path is returned unchanged for filesystem access.
+    """
+    dialog = QFileDialog(parent, title)
+    dialog.setFileMode(QFileDialog.FileMode.Directory)
+    dialog.setOption(QFileDialog.Option.ShowDirsOnly, True)
+
+    if start_folder:
+        hint = DeFuse.get_ui_path(os.fspath(start_folder))
+        dialog.setDirectoryUrl(QUrl.fromLocalFile(str(hint)))
+
+    if dialog.exec() == QDialog.DialogCode.Accepted:
+        return dialog.selectedUrls()[0].toLocalFile()
+    return ""
 
 
 def get_state(parent: QWidget, parameter_list: list) -> dict:
@@ -32,6 +97,9 @@ def get_state(parent: QWidget, parameter_list: list) -> dict:
                 "items": items,
                 "index": widget.currentIndex()
             }
+        elif isinstance(widget, str):
+            # folder_path_portal, output_dir_portal are just str
+            state[name] = widget
         else:
             print(f"No state getter for {name}: unknown type {type(widget)}")
     return state
@@ -71,5 +139,14 @@ def set_state(parent: QWidget, parameter_dict: dict):
                 widget.blockSignals(False)
             elif isinstance(value, int):
                 widget.setCurrentIndex(value)
+        elif isinstance(widget, str):
+            # folder_path_portal, output_dir_portal are just str
+            setattr(parent, name, value)
+            if name == 'folder_path_portal':
+                folder_path_ui = DeFuse.get_ui_path(value)
+                parent.folder_path.setText(folder_path_ui)
+            if name == 'output_dir_portal':
+                output_dir_ui = DeFuse.get_ui_path(value)
+                parent.output_dir.setText(output_dir_ui)
         else:
             print(f"No state setter for {name}: unknown type {type(widget)}")
