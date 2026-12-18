@@ -1,11 +1,12 @@
 # Changelog
 ### v1.4.0
-Release date:
+Release date: 2026-12-18
+- Based on Python 3.14.11, autolevels 1.6.0
 - Add region of interest
 - Add Output Format selection and smart Suffix (`*` and `?` substitution)
 - Add export for darktable, RawTherapee, ACV, CUBE, Adobe Lightroom Classic (XMP develop presets)
 - Remove `saturation_first` option
-- Migrate to python-lcms2 0.4
+- Migrate to python-lcms2 0.7
 
 ### v1.3.1
 Release date: 2026-11-06

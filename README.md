@@ -156,7 +156,7 @@ To update NOTICE.txt, run:
         --add-data=models:models --add-data=icons:icons \
         --add-data=LICENSE:. --add-data=NOTICE.txt:. \
         --add-data=translations/mo:locale \
-        --add-data=exiftool/Image-ExifTool-13.58:exiftool \
+        --add-data=exiftool/Image-ExifTool-13.69:exiftool \
         --collect-data autolevels --hidden-import autolevels.data --collect-submodules=autolevels.export \
         --copy-metadata imageio --collect-all imagecodecs --collect-data lcms2
 
@@ -171,7 +171,7 @@ To update NOTICE.txt, run:
         --add-data=models:models --add-data=icons:icons ^
         --add-data=LICENSE:. --add-data=NOTICE.txt:. ^
         --add-data=translations/mo:locale ^
-        --add-data=exiftool\exiftool-13.58_64:exiftool ^
+        --add-data=exiftool\exiftool-13.69_64:exiftool ^
         --collect-data autolevels --hidden-import autolevels.data --collect-submodules=autolevels.export ^
         --copy-metadata imageio --collect-all imagecodecs --collect-data lcms2
 
