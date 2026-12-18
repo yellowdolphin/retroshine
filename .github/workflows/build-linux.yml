@@ -34,12 +34,14 @@ jobs:
 
       - name: Download and verify ExifTool
         env:
-          EXIFTOOL_SHA256: 668ea3acececb7235fbd0f4900e72d5f12c9b07e5c778fd36cb1e9b5828fd65a
+          EXIFTOOL_VERSION: 13.69
+          EXIFTOOL_SHA256: 6426f72d4c1e4f5893f0d00da7b4131512c31722bed07fc15f189f50b2c9af36
+
         run: |
-          archive="$RUNNER_TEMP/Image-ExifTool-13.69.tar.gz"
+          archive="$RUNNER_TEMP/Image-ExifTool-${EXIFTOOL_VERSION}.tar.gz"
           curl --fail --location --retry 3 \
             --connect-timeout 30 --max-time 180 \
-            "https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.69.tar.gz/download" \
+            "https://sourceforge.net/projects/exiftool/files/Image-ExifTool-${EXIFTOOL_VERSION}.tar.gz/download" \
             --output "$archive"
 
           printf '%s  %s\n' "$EXIFTOOL_SHA256" "$archive" \
@@ -48,7 +50,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/exiftool"
           tar -xzf "$archive" -C "$RUNNER_TEMP/exiftool"
 
-          exiftool_dir="$RUNNER_TEMP/exiftool/Image-ExifTool-13.69"
+          exiftool_dir="$RUNNER_TEMP/exiftool/Image-ExifTool-${EXIFTOOL_VERSION}"
           test -x "$exiftool_dir/exiftool"
           test -d "$exiftool_dir/lib"
           "$exiftool_dir/exiftool" -ver
