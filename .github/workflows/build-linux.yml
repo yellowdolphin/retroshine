@@ -58,7 +58,7 @@ jobs:
           printf 'EXIFTOOL_DIR=%s\n' "$exiftool_dir" >> "$GITHUB_ENV"
 
       - name: Build translation mo files
-        run: bash scripts/build-mo.py
+        run: python scripts/build-mo.py
 
       - name: Build RetroShine
         run: bash scripts/build-linux.sh
