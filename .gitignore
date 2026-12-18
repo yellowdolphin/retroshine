@@ -46,9 +46,6 @@ build/
 .DS_Store
 Thumbs.db
 
-# Models
-models
-
 # Bundle
 exiftool
 

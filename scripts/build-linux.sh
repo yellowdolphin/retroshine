@@ -25,10 +25,13 @@ uv pip check --python "$PYTHON"
   --paths src \
   --add-data "models:models" \
   --add-data "icons:icons" \
+  --add-data "LICENSE:." \
+  --add-data "NOTICE.txt:." \
   --add-data "translations/mo:locale" \
   --add-data "$EXIFTOOL_DIR:exiftool" \
   --collect-data autolevels \
   --hidden-import autolevels.data \
+  --collect-submodules autolevels.export \
   --copy-metadata imageio \
   --collect-data lcms2 \
   --collect-all imagecodecs
