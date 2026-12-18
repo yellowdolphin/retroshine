@@ -10,6 +10,10 @@ DOMAIN = "retroshine"
 
 
 def main() -> int:
+    result = subprocess.run(['sudo', 'apt-get', 'install', '-y', 'gettext'])
+    if result.returncode != 0:
+        print(f"  could not install gettext", file=sys.stderr)
+        failures += 1
     msgfmt = shutil.which("msgfmt")
     if msgfmt is None:
         print("Error: msgfmt not found on PATH (install GNU gettext tools).", file=sys.stderr)
