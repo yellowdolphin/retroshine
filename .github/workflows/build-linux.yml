@@ -1,0 +1,98 @@
+name: Build Linux
+
+on:
+  workflow_dispatch:                                                                                                                                                                      
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-linux-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Check out private repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install uv and enable dependency cache
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
+          cache-suffix: linux-x64-py314
+
+      - name: Download and verify ExifTool
+        env:
+          EXIFTOOL_SHA256: 668ea3acececb7235fbd0f4900e72d5f12c9b07e5c778fd36cb1e9b5828fd65a
+        run: |
+          archive="$RUNNER_TEMP/Image-ExifTool-13.69.tar.gz"
+          curl --fail --location --retry 3 \
+            --connect-timeout 30 --max-time 180 \
+            "https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.69.tar.gz/download" \
+            --output "$archive"
+
+          printf '%s  %s\n' "$EXIFTOOL_SHA256" "$archive" \
+            | sha256sum --check -
+
+          mkdir -p "$RUNNER_TEMP/exiftool"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/exiftool"
+
+          exiftool_dir="$RUNNER_TEMP/exiftool/Image-ExifTool-13.69"
+          test -x "$exiftool_dir/exiftool"
+          test -d "$exiftool_dir/lib"
+          "$exiftool_dir/exiftool" -ver
+
+          printf 'EXIFTOOL_DIR=%s\n' "$exiftool_dir" >> "$GITHUB_ENV"
+
+      - name: Build RetroShine
+        run: bash scripts/build-linux.sh
+
+      - name: Check bundled files and ExifTool
+        run: |
+          bundle="dist/RetroShine"
+          test -x "$bundle/RetroShine"
+          test -s "$bundle/_internal/models/free_xcittiny_wa14.onnx"
+          test -s "$bundle/_internal/icons/icon128.png"
+
+          translation="$(find "$bundle/_internal/locale" \
+            -type f -name retroshine.mo -print -quit)"
+          test -n "$translation"
+
+          "$bundle/_internal/exiftool/exiftool" -ver
+
+      - name: Archive application with permissions and symlinks
+        run: |
+          set -euo pipefail
+          VERSION=$(python -c 'import runpy; print(runpy.run_path("src/retroshine/version.py")["__version__"])')
+          COMMIT=$(git rev-parse --short=7 HEAD)
+          TGZ="RetroShine-${VERSION}-${COMMIT}-x86_64.tar.gz"
+
+          tar -czf "$TGZ" -C dist RetroShine
+          ls -lh "$TGZ"
+          sha256sum "$TGZ" > "$TGZ.sha256"
+          cat "$TGZ.sha256"
+
+          printf 'TGZ=%s\n' "$TGZ" >> "$GITHUB_ENV"
+          printf 'ARTIFACT_STEM=%s\n' "${TGZ%.tar.gz}" >> "$GITHUB_ENV"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.ARTIFACT_STEM }}-gh${{ github.run_number }}
+          path: |
+            ${{ env.TGZ }}
+            ${{ env.TGZ }}.sha256
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
