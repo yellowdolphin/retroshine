@@ -407,19 +407,16 @@ class PreviewWidget(QWidget):
         if target_description == source_description:
             return False
 
-        if True:
-            # Complete profile comparison takes up to 1 ms
-            from autolevels.icc.icc import profiles_differ, get_icc_profile
-            source_profile = get_icc_profile(assigned_profile) if assigned_profile else embedded_profile
-            if display_profile:
-                target_profile = lcms2.Profile(ImageCms.ImageCmsProfile(display_profile).tobytes())
-            else:
-                target_profile = lcms2.Profile('sRGB')
-            return profiles_differ(source_profile, target_profile)
-        else:
-            # Quick check: Use AutoLevels criterion for equivalent profile descriptions
-            from autolevels.icc.icc import profiles_differ
-            return profiles_differ(SimpleNamespace(description=target_description), SimpleNamespace(description=source_description))
+        # Complete profile comparison takes up to 1 ms
+        from autolevels.icc.icc import profiles_differ, get_icc_profile
+        source_profile = (
+            get_icc_profile(assigned_profile) if assigned_profile else
+            embedded_profile if hasattr(embedded_profile, 'color_space') else
+            lcms2.Profile('sRGB'))
+        target_profile = (
+            lcms2.Profile(ImageCms.ImageCmsProfile(display_profile).tobytes()) if display_profile else
+            lcms2.Profile('sRGB'))
+        return profiles_differ(source_profile, target_profile)
 
     @staticmethod
     def _qpixmap_from_array(array: np.ndarray, display_profile: ImageCms.core.CmsProfile, input_profile: str=None, icc_bytes: bytes=None) -> QPixmap:
