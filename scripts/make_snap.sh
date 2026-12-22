@@ -49,11 +49,11 @@ description: |
 
   **Features**
   - Smart color correction based on image content
-  - Optional manual correction tools for advanced users
+  - Simple interface – no editing experience needed
   - Fast batch processing for entire folders
   - Preserves EXIF, IPTC, XMP metadata and ICC profile
-  - Color management and 16-bit support
-  - Simple interface – no editing experience needed
+  - Color management (input/output/display) and 16-bit support
+  - Export RGB curves to darktable, RawTherapee, ACV, CUBE, Adobe Lightroom Classic (XMP develop presets)
 
 grade: stable
 confinement: strict
@@ -65,10 +65,14 @@ contact:
   - https://retroshine.eu/contact.html
 website:
   - https://retroshine.eu
-issues:
-  - https://retroshine.eu/contact.html
 donation:
   - https://retroshine.eu/donate.html
+source-code: https://github.com/yellowdolphin/retroshine
+issues:
+  - https://retroshine.eu/contact.html
+  - https://github.com/yellowdolphin/retroshine/issues
+  - https://github.com/yellowdolphin/autolevels/issues
+license: GPL-3.0-only
 
 # App configuration
 apps:
