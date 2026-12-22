@@ -40,6 +40,7 @@ jobs:
           STEM="RetroShine-${VERSION}-${COMMIT}-x86_64"
           {
             printf 'APP_VERSION=%s\n' "$VERSION"
+            printf 'STEM=%s\n' "$STEM"
             printf 'SOURCE_TGZ=%s.tar.gz\n' "$STEM"
             printf 'SOURCE_ARTIFACT=%s-gh%s\n' "$STEM" "$SOURCE_RUN_NUMBER"
           } >> "$GITHUB_ENV"
@@ -59,6 +60,8 @@ jobs:
           tar -xzf "incoming/$SOURCE_TGZ" -C dist
           test -x dist/RetroShine/RetroShine
           test -s dist/RetroShine/_internal/models/free_xcittiny_wa14.onnx
+          test -s dist/RetroShine/_internal/LICENSE
+          test -s dist/RetroShine/_internal/NOTICE.txt
 
       - name: Install packaging dependencies
         run: |
@@ -79,7 +82,8 @@ jobs:
 
       - name: Check AppImage contents and archive with executable permission
         run: |
-          image="RetroShine-${APP_VERSION}-x86_64.AppImage"
+          
+          image="${STEM}.AppImage"
           file "output/$image"
           mkdir -p "$RUNNER_TEMP/appimage-check"
           (
@@ -107,7 +111,7 @@ jobs:
       - name: Upload AppImage artifact
         uses: actions/upload-artifact@v7
         with:
-          name: RetroShine-AppImage-${{ env.APP_VERSION }}-${{ github.run_number }}
+          name: ${{ env.STEM }}-gh${{ github.run_number }}
           path: output/*.AppImage.tar
           compression-level: 0
           retention-days: 1

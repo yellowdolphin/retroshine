@@ -37,11 +37,11 @@ APPIMAGE_PATH="$(readlink -f "${APPIMAGE:-$0}")"
 if [ ! -f "$HOME/.local/share/applications/retroshine.desktop" ] && \
     [ ! -f "/usr/share/applications/retroshine.desktop" ] && \
     command -v zenity >/dev/null 2>&1; then
-    # Show installer dialog
-    zenity --question --text="Run or Install?" \
+    # Show installer dialog for 10 sec, then continue without installation
+    timeout 10s zenity --question --text="Run or Install?" \
         --ok-label="Install" --cancel-label="Run"
     if [ $? -eq 0 ]; then
-        # Install
+        # Ask whether to do user or global install
         zenity --question --text="For all users on this computer (requires sudo password) or just for you?" \
             --ok-label="For all users" --cancel-label="Just for me"
         if [ $? -eq 0 ]; then
@@ -103,6 +103,36 @@ StartupNotify=true
 StartupWMClass=retroshine
 Categories=Graphics;Photography;
 EOF
+desktop-file-validate ${AppDir}/retroshine.desktop
+
+# Write metadata for AppStream (appimage.github.io)
+cat << 'EOF' > ${AppDir}/usr/share/metainfo
+<?xml version="1.0" encoding="utf-8"?>
+<component>
+  <id>org.example.SoftwareName</id>
+  <name>RetroShine</name>
+  <summary>Restore your old photos with one click</summary>
+  <metadata_license>FSFAP</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <description>
+    <p>RetroShine is an image batch-processing program with advanced automatic color correction.</p>
+    <p>RetroShine restores colors and contrast to bring analog memories back to life, naturally and beautifully.</p>
+    <p>Features:</p>
+    <ul>
+      <li>Smart color correction based on image content</li>
+      <li>Simple interface – no editing experience needed</li>
+      <li>Fast batch processing for entire folders</li>
+      <li>Preserves EXIF, IPTC, XMP metadata and ICC profile</li>
+      <li>Color management (input/output/display) and 16-bit support</li>
+      <li>Export RGB curves to darktable, RawTherapee, ACV, CUBE, Adobe Lightroom Classic (XMP develop presets)</li>
+    </ul>
+  </description>
+  <developer>
+    <name>Marius Wanko</name>
+  </developer>
+</component>
+EOF
+appstreamcli validate ${AppDir}/usr/share/metainfo
 
 # uninstaller for global installs
 cat << 'EOF' > ${AppDir}/usr/bin/uninstall.sh
