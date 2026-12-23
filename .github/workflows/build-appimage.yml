@@ -93,8 +93,8 @@ jobs:
             bash -n squashfs-root/AppRun
             test -x squashfs-root/usr/bin/retroshine
             test -s squashfs-root/usr/bin/_internal/models/free_xcittiny_wa14.onnx
-            desktop-file-validate squashfs-root/retroshine.desktop
-            test -s squashfs-root/retroshine.png
+            desktop-file-validate squashfs-root/eu.retroshine.RetroShine.desktop
+            test -s squashfs-root/eu.retroshine.RetroShine.png
             squashfs-root/usr/bin/_internal/exiftool/exiftool -ver
           )
           (

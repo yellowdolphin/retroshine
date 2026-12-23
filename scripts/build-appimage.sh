@@ -5,6 +5,8 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 # SOURCE_ROOT may point to a checkout of the original Linux build's commit.
 SOURCE_ROOT="${SOURCE_ROOT:-$PWD}"
 APP_VERSION="${APP_VERSION:?Set APP_VERSION to the source version}"
+RELEASE_DATE="$(git -C "$SOURCE_ROOT" log -1 --format=%cs)"
+APP_ID=eu.retroshine.RetroShine
 APPIMAGETOOL="${APPIMAGETOOL:?Set APPIMAGETOOL to the appimagetool executable}"
 [[ "$APP_VERSION" =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*$ ]] || exit 1
 test -x "$APPIMAGETOOL"
@@ -32,6 +34,7 @@ cat << 'EOF' > ${AppDir}/AppRun
 #!/bin/bash
 
 APPIMAGE_PATH="$(readlink -f "${APPIMAGE:-$0}")"
+APPDIR="${APPDIR:-$(dirname "$(readlink -f "$0")")}"
 
 # Check if already installed
 if [ ! -f "$HOME/.local/share/applications/retroshine.desktop" ] && \
@@ -40,26 +43,27 @@ if [ ! -f "$HOME/.local/share/applications/retroshine.desktop" ] && \
     # Show installer dialog for 10 sec, then continue without installation
     timeout 10s zenity --question --text="Run or Install?" \
         --ok-label="Install" --cancel-label="Run"
-    if [ $? -eq 0 ]; then
+    if [ $? -eq 0 ] && [ -n "$APPIMAGE" ]; then
         # Ask whether to do user or global install
         zenity --question --text="For all users on this computer (requires sudo password) or just for you?" \
             --ok-label="For all users" --cancel-label="Just for me"
         if [ $? -eq 0 ]; then
             # Install globally in /opt/retroshine
-            sudo mkdir -p "/opt/retroshine" "/usr/share/applications"
+            sudo install -d -m 755 /opt/retroshine /usr/share/applications
 
             # Copy AppImage
-            sudo cp "$APPIMAGE_PATH" "/opt/retroshine/retroshine.AppImage"
+            sudo install -m 755 "$APPIMAGE_PATH" /opt/retroshine/retroshine.AppImage
 
             # Copy desktop file (sudo has no access to files inside AppDir)
             install_tmp="$(mktemp -d)" || exit 1
-            cp "$APPDIR/retroshine.desktop" "$install_tmp/" || exit 1
-            sudo cp "$install_tmp/retroshine.desktop" /usr/share/applications/ || exit 1
-            sudo sed -i 's|^Exec=.*|Exec=/opt/retroshine/retroshine.AppImage|; s|^Icon=.*|Icon=/opt/retroshine/retroshine.png|' /usr/share/applications/retroshine.desktop
+            cp "$APPDIR/eu.retroshine.RetroShine.desktop" "$install_tmp/retroshine.desktop" || exit 1
+            sudo install -m 644 "$install_tmp/retroshine.desktop" /usr/share/applications/ || exit
+            sudo sed -i 's|^Exec=.*|Exec=/opt/retroshine/retroshine.AppImage|; \
+                         s|^Icon=.*|Icon=/opt/retroshine/retroshine.png|' /usr/share/applications/retroshine.desktop
 
             # Copy icon (sudo has no access to files inside AppDir)
-            cp "$APPDIR/opt/retroshine/retroshine.png" "$install_tmp/" || exit 1
-            sudo cp "$install_tmp/retroshine.png" /opt/retroshine/ || exit 1
+            cp "$APPDIR/opt/retroshine/eu.retroshine.RetroShine.png" "$install_tmp/retroshine.png" || exit 1
+            sudo install -m 644 "$install_tmp/retroshine.png" /opt/retroshine/ || exit 1
             rm -rf "$install_tmp"
 
             zenity --info --width=400 --text="RetroShine has been installed in /opt/retroshine.\nUse the Uninstall button in RetroShine for clean removal."
@@ -73,11 +77,12 @@ if [ ! -f "$HOME/.local/share/applications/retroshine.desktop" ] && \
             cp "$APPIMAGE_PATH" "$HOME/.local/bin/retroshine.AppImage"
 
             # Adopt desktop file
-            sed "s_Exec=.*_Exec=$HOME/.local/bin/retroshine.AppImage_" "$APPDIR/retroshine.desktop" | sed \
-                "s_Icon=.*_Icon=$HOME/.local/share/icons/retroshine.png_" > "$HOME/.local/share/applications/retroshine.desktop"
+            sed -e "s|^Exec=.*|Exec=$HOME/.local/bin/retroshine.AppImage|" \
+                -e "s|^Icon=.*|Icon=$HOME/.local/share/icons/retroshine.png|" \
+                "$APPDIR/eu.retroshine.RetroShine.desktop" > "$HOME/.local/share/applications/retroshine.desktop"
 
             # Copy icon
-            cp "$APPDIR/opt/retroshine/retroshine.png" "$HOME/.local/share/icons/"
+            cp "$APPDIR/opt/retroshine/eu.retroshine.RetroShine.png" "$HOME/.local/share/icons/retroshine.png"
 
             zenity --info --width=400 --text="RetroShine has been installed in $HOME/.local/bin.\nUse the Uninstall button in RetroShine for clean removal."
         fi
@@ -92,28 +97,35 @@ exec "$APPDIR/usr/bin/retroshine" "$@"
 EOF
 chmod +x ${AppDir}/AppRun
 
-cat << 'EOF' > ${AppDir}/retroshine.desktop
+echo "Creating desktop file in usr/share/applications..."
+mkdir -p "${AppDir}/usr/share/applications"
+cat << EOF > "${AppDir}/usr/share/applications/${APP_ID}.desktop"
 [Desktop Entry]
 Name=RetroShine
 Exec=retroshine
-Icon=retroshine
+Icon=${APP_ID}
 Type=Application
 Terminal=false
 StartupNotify=true
 StartupWMClass=retroshine
 Categories=Graphics;Photography;
 EOF
-desktop-file-validate ${AppDir}/retroshine.desktop
+desktop-file-validate "${AppDir}/usr/share/applications/${APP_ID}.desktop"
 
-# Write metadata for AppStream (appimage.github.io)
+echo "Creating link to desktop file at root..."
+ln -s "usr/share/applications/${APP_ID}.desktop" "${AppDir}/${APP_ID}.desktop"
+
+echo "Creating metainfo/${APP_ID}.appdata.xml for AppStream (appimage.github.io)..."
 # template: generated on https://docs.appimage.org/packaging-guide/optional/appstream.html
-# <ul> group is my experiment
-APP_ID=retroshine
+# See https://www.freedesktop.org/software/appstream/docs/chap-Quickstart.html#sect-Quickstart-DesktopApps
+# generator: <id> is stem of desktop file, but appstreamcli validate warns if "cid-desktopapp-is-not-rdns"
+# To satisfy both, desktop file must be named "eu.retroshine.RetroShine"
+# <translation> may fail as freedesktop.org expects mo-files in ${prefix}/share/locale/${locale}/LC_MESSAGES/${id}.mo
 mkdir -p ${AppDir}/usr/share/metainfo
-cat << 'EOF' > ${AppDir}/usr/share/metainfo/${APP_ID}.appdata.xml
+cat << EOF > ${AppDir}/usr/share/metainfo/${APP_ID}.appdata.xml
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>retroshine</id>
+  <id>${APP_ID}</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-only</project_license>
   <name>RetroShine</name>
@@ -131,16 +143,27 @@ cat << 'EOF' > ${AppDir}/usr/share/metainfo/${APP_ID}.appdata.xml
       <li>Export RGB curves to darktable, RawTherapee, ACV, CUBE, Adobe Lightroom Classic (XMP develop presets)</li>
     </ul>
   </description>
-  <launchable type="desktop-id">retroshine.desktop</launchable>
+  <launchable type="desktop-id">${APP_ID}.desktop</launchable>
   <url type="homepage">https://retroshine.eu/</url>
   <screenshots>
     <screenshot type="default">
       <image>https://retroshine.eu/screenshots/linux_1.4_a.png</image>
     </screenshot>
+    <screenshot>
+      <image>https://retroshine.eu/screenshots/linux_1.4_b.png</image>
+    </screenshot>
+    <screenshot>
+      <image>https://retroshine.eu/screenshots/linux_1.4_c.png</image>
+    </screenshot>
   </screenshots>
-  <provides>
-    <id>retroshine.desktop</id>
-  </provides>
+  <developer id="eu.retroshine">
+    <name>Marius Wanko</name>
+  </developer>
+  <translation type="gettext">retroshine</translation>
+  <content_rating type="oars-1.0" />
+  <releases>
+    <release version="${APP_VERSION}" date="${RELEASE_DATE}"></release>
+  </releases>
 </component>
 EOF
 appstreamcli validate ${AppDir}/usr/share/metainfo/${APP_ID}.appdata.xml
@@ -153,13 +176,20 @@ sudo rm /usr/share/applications/retroshine.desktop
 EOF
 
 echo "Copying icon PNG..."
-cp "$SOURCE_ROOT/icons/icon128.png" "${AppDir}/opt/retroshine/retroshine.png"
-cp "${AppDir}/opt/retroshine/retroshine.png" "${AppDir}/retroshine.png"
-ln -s retroshine.png "${AppDir}/.DirIcon"
+cp "$SOURCE_ROOT/icons/icon128.png" "${AppDir}/opt/retroshine/${APP_ID}.png"
+cp "${AppDir}/opt/retroshine/${APP_ID}.png" "${AppDir}/${APP_ID}.png"
+ln -s ${APP_ID}.png "${AppDir}/.DirIcon"
 
 echo "Running appimagetool to create AppImage file system..."
 mkdir -p output
+if [ -n "STEM" ]; then
+  image="output/${STEM}.AppImage"
+else
+  echo "STEM not set, inferring image name from APP_VERSION and git"
+  COMMIT=$(git rev-parse --short=7 HEAD)
+  image="output/RetroShine-${APP_VERSION}-${COMMIT}-x86_64.AppImage"
+fi
 # Extract-and-run avoids a FUSE dependency on the CI host.
 ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$APPIMAGETOOL" \
-  "$AppDir" "output/RetroShine-${APP_VERSION}-x86_64.AppImage"
-chmod +x "output/RetroShine-${APP_VERSION}-x86_64.AppImage"
+  "$AppDir" "${image}"
+chmod +x "${image}"
