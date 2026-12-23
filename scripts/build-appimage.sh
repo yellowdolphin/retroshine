@@ -106,14 +106,18 @@ EOF
 desktop-file-validate ${AppDir}/retroshine.desktop
 
 # Write metadata for AppStream (appimage.github.io)
-cat << 'EOF' > ${AppDir}/usr/share/metainfo
-<?xml version="1.0" encoding="utf-8"?>
-<component>
-  <id>org.example.SoftwareName</id>
+# template: generated on https://docs.appimage.org/packaging-guide/optional/appstream.html
+# <ul> group is my experiment
+APP_ID=retroshine
+mkdir -p ${AppDir}/usr/share/metainfo
+cat << 'EOF' > ${AppDir}/usr/share/metainfo/${APP_ID}.appdata.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>retroshine</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
   <name>RetroShine</name>
   <summary>Restore your old photos with one click</summary>
-  <metadata_license>FSFAP</metadata_license>
-  <project_license>GPL-3.0-only</project_license>
   <description>
     <p>RetroShine is an image batch-processing program with advanced automatic color correction.</p>
     <p>RetroShine restores colors and contrast to bring analog memories back to life, naturally and beautifully.</p>
@@ -127,12 +131,19 @@ cat << 'EOF' > ${AppDir}/usr/share/metainfo
       <li>Export RGB curves to darktable, RawTherapee, ACV, CUBE, Adobe Lightroom Classic (XMP develop presets)</li>
     </ul>
   </description>
-  <developer>
-    <name>Marius Wanko</name>
-  </developer>
+  <launchable type="desktop-id">retroshine.desktop</launchable>
+  <url type="homepage">https://retroshine.eu/</url>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://retroshine.eu/screenshots/linux_1.4_a.png</image>
+    </screenshot>
+  </screenshots>
+  <provides>
+    <id>retroshine.desktop</id>
+  </provides>
 </component>
 EOF
-appstreamcli validate ${AppDir}/usr/share/metainfo
+appstreamcli validate ${AppDir}/usr/share/metainfo/${APP_ID}.appdata.xml
 
 # uninstaller for global installs
 cat << 'EOF' > ${AppDir}/usr/bin/uninstall.sh
