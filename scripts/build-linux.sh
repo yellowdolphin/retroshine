@@ -14,6 +14,7 @@ uv venv --python 3.14 .venv-py314
 
 PYTHON="$PWD/.venv-py314/bin/python"
 uv pip install --python "$PYTHON" -e .
+uv pip install --python "$PYTHON" git+https://github.com/yellowdolphin/autolevels.git@debug-core22
 uv pip check --python "$PYTHON"
 
 "$PYTHON" -m PyInstaller \
@@ -36,4 +37,3 @@ uv pip check --python "$PYTHON"
   --collect-data lcms2 \
   --collect-all imagecodecs \
   --exclude-module tkinter
-
