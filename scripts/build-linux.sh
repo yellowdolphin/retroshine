@@ -34,5 +34,6 @@ uv pip check --python "$PYTHON"
   --collect-submodules autolevels.export \
   --copy-metadata imageio \
   --collect-data lcms2 \
-  --collect-all imagecodecs
+  --collect-all imagecodecs \
+  --exclude-module tkinter
 
