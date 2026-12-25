@@ -136,6 +136,7 @@ def process_image(input_paths: str, input_folder: str, parameters: dict,
         os.chdir(output_folder)  # export curves in temp_dir
         print(f'  calling autolevels {" ".join(cmd)}')
         error = al.main(callback=callback, loaded_model=loaded_model, argv=cmd, viewport=viewport)
+        print(f'autolevels returned {error}')
         return (False, error) if error else (True, _("AutoLevels processing complete"))
     except Exception as e:
         return False, f'AutoLevels: "{e}"'

@@ -53,6 +53,7 @@ class Worker(QObject):
 
     def _report_file(self, input_path, success, message) -> bool:
         self._num_processed += 1
+        print(f"_report_file: success={success}, message={message}, _num_processed={self._num_processed}")
         self.callback_invoke.emit(str(input_path), success, str(message))
         return not QThread.currentThread().isInterruptionRequested()
 
@@ -79,6 +80,7 @@ class Worker(QObject):
                     self.loaded_model,
                     self._report_file,
                 )
+                print(f"process_image returned sucess={success}, message={message}")
 
                 if success:
                     outcome = "complete"
