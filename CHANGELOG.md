@@ -1,4 +1,9 @@
 # Changelog
+### v1.4.1
+Release date:
+- Based on Python 3.14.11, autolevels 1.6.1
+- Support AppStream
+
 ### v1.4.0
 Release date: 2026-12-18
 - Based on Python 3.14.11, autolevels 1.6.0
