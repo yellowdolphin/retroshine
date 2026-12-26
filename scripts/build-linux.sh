@@ -36,4 +36,5 @@ uv pip check --python "$PYTHON"
   --copy-metadata imageio \
   --collect-data lcms2 \
   --collect-all imagecodecs \
-  --exclude-module tkinter
+  --exclude-module tkinter \
+  --runtime-hook scripts/rthook_ldlibpath.py
