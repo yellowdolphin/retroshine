@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 3
 
     defaults:
@@ -58,7 +58,7 @@ jobs:
           printf 'EXIFTOOL_DIR=%s\n' "$exiftool_dir" >> "$GITHUB_ENV"
 
       - name: Build translation mo files
-        run: python scripts/build-mo.py
+        run: python3 scripts/build-mo.py
 
       - name: Build RetroShine
         run: bash scripts/build-linux.sh
@@ -79,7 +79,7 @@ jobs:
       - name: Archive application with permissions and symlinks
         run: |
           set -euo pipefail
-          VERSION=$(python -c 'import runpy; print(runpy.run_path("src/retroshine/version.py")["__version__"])')
+          VERSION=$(python3 -c 'import runpy; print(runpy.run_path("src/retroshine/version.py")["__version__"])')
           COMMIT=$(git rev-parse --short=7 HEAD)
           TGZ="RetroShine-${VERSION}-${COMMIT}-x86_64.tar.gz"
 
