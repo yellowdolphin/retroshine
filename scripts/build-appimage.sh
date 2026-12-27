@@ -181,8 +181,11 @@ ln -s retroshine.png "${AppDir}/.DirIcon"
 
 echo "Running appimagetool to create AppImage file system..."
 mkdir -p output
-image="output/${STEM}.AppImage"
+cd output
 # Extract-and-run avoids a FUSE dependency on the CI host.
 ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$APPIMAGETOOL" \
-  "$AppDir" "${image}"
-chmod +x "${image}"
+  -u "gh-releases-zsync|yellowdolphin|retroshine|latest|RetroShine-*x86_64.AppImage.zsync" \
+  "$GITHUB_WORKSPACE/$AppDir" "${STEM}.AppImage"
+chmod +x "${STEM}.AppImage"
+ls -l
+

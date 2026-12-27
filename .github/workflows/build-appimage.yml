@@ -77,9 +77,11 @@ jobs:
           chmod +x "$tool"
           printf 'APPIMAGETOOL=%s\n' "$tool" >> "$GITHUB_ENV"
 
-      - name: Install appstreamcli
+      - name: Install appstreamcli, zsyncmake
         run: |
-          sudo apt-get install -y appstream
+          sudo apt-get install -y appstream zsync
+          appstreamcli --version
+          zsyncmake --version
 
       - name: Build AppImage from the existing bundle
         run: bash scripts/build-appimage.sh
@@ -104,7 +106,7 @@ jobs:
           (
             cd output
             sha256sum "$image" > "$image.sha256"
-            tar -cf "$image.tar" "$image" "$image.sha256"
+            tar -cf "$image.tar" "$image" "$image.sha256" "$image.zsync"
           )
           {
             echo "Source Linux run: ${{ github.event.workflow_run.id }}"
